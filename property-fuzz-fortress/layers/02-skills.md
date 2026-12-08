@@ -1,0 +1,24 @@
+# Layer 2: Skills (Codec Construction, Canonicalization, Shrinking)
+
+## Skill A: Building a strict decoder (checklist in order)
+1. Type and empty checks. 2. Read tag/header with remaining-length checks before every slice. 3. Parse integers with a byte budget (for example at most 10 bytes for a 64-bit varint) and a value budget; recompute the canonical encoding of the parsed value and compare byte-for-byte to reject overlong forms. 4. For strings: length check against remaining bytes, then strict UTF-8 decode inside try/except, then reject surrogates and forbidden controls if pinned. 5. For lists: count check against remaining bytes, depth check before descending, then items. 6. End: cursor must sit exactly at end of input; trailing bytes are an error. 7. Convert every internal exception (`IndexError`, `UnicodeDecodeError`, `OverflowError`, `RecursionError`) to the documented error at the boundary; a bare `except Exception` that swallows programming bugs in valid paths is refused, so keep translations raises-specific where practical.
+
+## Skill B: Canonical JSON serializer
+- Recursive emit with an explicit helper per type. Order of checks: `None`, `bool` (before `int`), `int`, `float`, `str`, `list`, `dict`; anything else is a type error. Tuples and sets are rejected unless the contract says lists only.
+- Dict keys: require `type(k) is str`, reject surrogates (`0xD800 <= ord(c) <= 0xDFFF` for any char), sort by `k.encode("utf-16-be")`. This differs from code-point sort exactly for astral characters versus high BMP characters: a surrogate pair starting with `0xD83D` sorts before `0xFFFD`.
+- Strings: emit `"` then per character: quote and backslash escaped; `\b \t \n \f \r` short escapes; other code points below `0x20` as `\u00xx` lowercase; everything else raw (including DEL and non-ASCII). Surrogates rejected before encoding to UTF-8 (a lone surrogate would otherwise raise a raw `UnicodeEncodeError`).
+- Numbers: reject non-finite floats. `-0.0` becomes `0`. Integral floats within the pinned bound become integer decimal. Otherwise take `repr(x)`, split mantissa/exponent, strip a trailing `.0` from the mantissa, and reformat the exponent via `int()` so `1e-07` becomes `1e-7` and `1e+21` keeps its plus sign.
+- Hashing canonical output: `hashlib.sha256(text.encode("utf-8")).hexdigest()`. Any single-character mutation in a nested key, string, or number must change the digest; tests exploit exactly that.
+
+## Skill C: Streaming frame decoder
+- State is a small buffer plus a poisoned flag. `feed` appends bytes, then loops: if fewer than header-size bytes are buffered, stop and return collected messages; parse the declared length, reject over-cap lengths immediately (even with no payload buffered); if fewer than length bytes follow, stop; otherwise emit the payload and continue. On any error, set poisoned; every later `feed`/`finish` raises the documented error again instead of resuming.
+- `finish` succeeds only with an empty buffer (no partial header, no partial payload); otherwise it raises. Concatenated frames, empty frames, and split headers are the three classic regressions; test all three plus byte-at-a-time feeding of a multi-frame stream.
+
+## Skill D: Tree codec with tags
+- One-byte tags per type keeps bool distinct from int and None distinct from 0. Signed integers: zigzag then unsigned varint. Strings: byte-length varint plus UTF-8 bytes. Lists: count varint plus items, depth incremented per nesting level.
+- Encode: check depth before recursing, check int range, check string encoding (surrogates raise the documented error, not a raw encode error). Decode: iterative or depth-capped recursion; count sanity (`count` greater than remaining bytes means instant rejection, since each item needs at least one byte); unknown tag rejection; exact end-of-input check.
+
+## Skill E: Model-based state-machine testing and ddmin shrinking
+- Model first: write the expected state transition table (legal ops per state, rejection conditions, effect on each field). Generate seeded random op sequences; for each prefix, either the model predicts rejection (assert the documented error) or acceptance (assert the full returned state equals the model state). Never assert only the final state; assert after every step, because late-step divergence hides step-zero bugs.
+- Aliasing probes: mutate nested values inside returned structures and inside inputs after the call; re-run and compare. Shallow copies fail here.
+- ddmin: implement classic delta debugging (ddmin with granularity doubling) followed by a final single-element removal loop until 1-minimal. Guard: predicate false on the original input is a caller error (raise `ValueError`); predicate true on empty input returns empty immediately. Count predicate calls in tests; a correct ddmin on 64 elements stays in the low hundreds of calls for monotone predicates and always terminates for non-monotone ones after the 1-minimal pass.

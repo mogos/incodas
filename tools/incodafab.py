@@ -30,6 +30,7 @@ import sys
 import tempfile
 import time
 import unicodedata
+import urllib.error
 import urllib.request
 
 DEFAULT_ROOT = str(pathlib.Path(__file__).resolve().parent.parent)
@@ -644,32 +645,50 @@ def call_ember_eval(
     )
     parts: list[str] = []
     usage: dict = {}
-    try:
-        with urllib.request.urlopen(req) as resp:
-            if resp.status >= 400:
-                raise InfraError(f"http_{resp.status}")
-            for raw_ln in resp:
-                if not raw_ln.startswith(b"data:"):
+    last_err: Exception | None = None
+    for attempt in range(5):
+        parts.clear()
+        usage = {}
+        try:
+            with urllib.request.urlopen(req) as resp:
+                if resp.status == 429 and attempt < 4:
+                    time.sleep(2.0 * (attempt + 1))
                     continue
-                ds = raw_ln[5:].strip()
-                if not ds or ds == b"[DONE]":
-                    continue
-                try:
-                    ev = json.loads(ds)
-                    if isinstance(ev.get("usage"), dict) and ev["usage"]:
-                        usage = ev["usage"]
-                    choices = ev.get("choices")
-                    if isinstance(choices, list) and choices:
-                        c = (choices[0].get("delta") or {}).get("content")
-                        if isinstance(c, str) and c:
-                            parts.append(c)
-                except Exception:
-                    pass
-    except InfraError:
-        raise
-    except Exception as e:
-        raise InfraError(f"gateway_transport_err:{type(e).__name__}:{e}") from e
-    return "".join(parts), usage
+                if resp.status >= 400:
+                    raise InfraError(f"http_{resp.status}")
+                for raw_ln in resp:
+                    if not raw_ln.startswith(b"data:"):
+                        continue
+                    ds = raw_ln[5:].strip()
+                    if not ds or ds == b"[DONE]":
+                        continue
+                    try:
+                        ev = json.loads(ds)
+                        if isinstance(ev.get("usage"), dict) and ev["usage"]:
+                            usage = ev["usage"]
+                        choices = ev.get("choices")
+                        if isinstance(choices, list) and choices:
+                            c = (choices[0].get("delta") or {}).get("content")
+                            if isinstance(c, str) and c:
+                                parts.append(c)
+                    except Exception:
+                        pass
+            return "".join(parts), usage
+        except urllib.error.HTTPError as e:
+            last_err = e
+            if e.code == 429 and attempt < 4:
+                time.sleep(2.5 * (attempt + 1))
+                continue
+            raise InfraError(f"gateway_transport_err:HTTPError:{e}") from e
+        except InfraError:
+            raise
+        except Exception as e:
+            last_err = e
+            if attempt < 2:
+                time.sleep(2.0 * (attempt + 1))
+                continue
+            raise InfraError(f"gateway_transport_err:{type(e).__name__}:{e}") from e
+    raise InfraError(f"gateway_transport_err:{last_err}")
 
 
 def eval_pack_split(

@@ -1,29 +1,31 @@
 {
-  "schema": "mogos.incoda/1",
+  "schema": "mogos.incoda/2.1",
   "id": "incoda_01a257d49c707f12abf60cb31d876a80",
   "slug": "grandos-relos-osmos-specs",
-  "title": "GRANDOS / RELOS / OSMOS Open Spec Conformance",
-  "version": "1.0.0",
+  "title": "GRANDOS / RELOS / OSMOS Open Spec Conformance (5-Layer CachePack)",
+  "version": "2.1.0",
+  "tier": "full",
   "domain": "foundational_specs",
   "oracle_kind": "python_exec",
   "target_models": [
     "meta-muse/muse-ember-1.1"
   ],
-  "token_budget": 2500,
-  "actual_tokens_est": 409,
-  "byte0_sha256": "ce6b3b6aa926eeb0ddcbca6911c38fb5226f375e4e0cc5a702e082c43f6410a0",
+  "token_budget": 15000,
+  "actual_tokens_est": 4038,
+  "byte0_sha256": "ee9d5730abf2068b1f86629221eaf19222803d4e0b5f80459a3ae595e8ae821e",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
-  "status": "verified",
+  "status": "candidate",
   "metrics": {
-    "baseline_dev_pass": 100.0,
-    "adapted_dev_pass": 100.0,
+    "baseline_dev_pass": null,
+    "adapted_dev_pass": null,
     "baseline_unseen_pass": null,
     "adapted_unseen_pass": null,
-    "lift_pp": 0.0,
-    "last_eval_ts": "2026-12-08T22:54:46Z"
+    "lift_pp": null,
+    "last_eval_ts": null
   },
   "used_by": [
     "V2-10 SpecTwinFab"
-  ]
+  ],
+  "layers_sha256": "ee9d5730abf2068b1f86629221eaf19222803d4e0b5f80459a3ae595e8ae821e"
 }

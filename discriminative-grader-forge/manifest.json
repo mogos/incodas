@@ -1,17 +1,18 @@
 {
-  "schema": "mogos.incoda/1",
+  "schema": "mogos.incoda/2.1",
   "id": "incoda_01a257d49c6f769c8534fb17982d06e4",
   "slug": "discriminative-grader-forge",
-  "title": "Discriminative Executable Grader & D7 Repair-Arc Forge",
-  "version": "1.0.0",
+  "title": "Discriminative Executable Grader and D7 Repair-Arc Forge (5-Layer CachePack)",
+  "version": "2.1.0",
+  "tier": "full",
   "domain": "evaluation_oracles",
   "oracle_kind": "grader_discriminative",
   "target_models": [
     "meta-muse/muse-ember-1.1"
   ],
-  "token_budget": 2500,
-  "actual_tokens_est": 488,
-  "byte0_sha256": "42de16f037f294bbfd18c3312e9681231c74875d015fa6bdc25ff59001963b8e",
+  "token_budget": 15000,
+  "actual_tokens_est": 3824,
+  "byte0_sha256": "56fc542f748df0a5d92689f60cf98d5dc162f7720a4a20f67dec3865fb85c914",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
   "status": "candidate",
@@ -26,5 +27,6 @@
   "used_by": [
     "V2-03 GraderForge+D7",
     "V2-07 BenchGen"
-  ]
+  ],
+  "layers_sha256": "56fc542f748df0a5d92689f60cf98d5dc162f7720a4a20f67dec3865fb85c914"
 }
