@@ -1,27 +1,27 @@
 {
   "schema": "mogos.incoda-eval/1",
-  "ts": "2026-12-08T22:46:26Z",
+  "ts": "2026-12-08T23:02:25Z",
   "slug": "unistruct-starscript",
-  "split": "dev",
+  "split": "unseen",
   "model": "meta-muse/muse-ember-1.1",
-  "byte0_sha256": "015c85f7781491f3560358d425b1c36aa2fa2c6308bc852aa52ef14c119a0338",
+  "byte0_sha256": "828f86099eac19230790d3944d8b6082206f34365344adf458d93424552b2669",
   "baseline": {
     "mode": "baseline",
-    "split": "dev",
+    "split": "unseen",
     "passed": 0,
-    "total": 3,
+    "total": 2,
     "pass_rate": 0.0,
     "results": [
       {
-        "id": "dev-01",
+        "id": "unseen-01",
         "pass": false,
-        "detail": "nostics\n/data/tmp/incoda_uni_ygonlf9p/prog.uni.ts\tc\trefused\t-\t-\t-\tcompiler exit 1: /data/tmp/incoda_uni_ygonlf9p/prog.uni.ts:12:5 SSC1203: control-flow terminator: A cycle needs a canonical counted-loop proof.; /data/tmp/incoda_uni_ygonlf9p",
+        "detail": " diagnostics\n/data/tmp/incoda_uni_fh0bsfo_/prog.uni.ts\tc\trefused\t-\t-\t-\tcompiler exit 1: /data/tmp/incoda_uni_fh0bsfo_/prog.uni.ts:4:46 SSC1203: binding assignment: A cycle needs a canonical counted-loop proof.; /data/tmp/incoda_uni_fh0bsfo_",
         "usage": {
-          "completion_tokens": 1209,
-          "prompt_tokens": 93,
-          "total_tokens": 1302,
+          "completion_tokens": 1287,
+          "prompt_tokens": 64,
+          "total_tokens": 1351,
           "completion_tokens_details": {
-            "reasoning_tokens": 1051
+            "reasoning_tokens": 1186
           },
           "prompt_tokens_details": {
             "cached_tokens": 0
@@ -29,31 +29,15 @@
         }
       },
       {
-        "id": "dev-02",
+        "id": "unseen-02",
         "pass": false,
-        "detail": "stdout mismatch: got 'run: refused - /data/tmp/incoda_uni_fmd_asqr/prog.uni.ts:3:3: error[SSC7007]: counted loop bounds must be compile-time integral literals\\n  |   for (let k = 1; k < n + 1; k++) {\\n  |   ^\\n  = note: Declare a literal up",
+        "detail": "source diagnostics\n/data/tmp/incoda_uni_wn2wp9kp/prog.uni.ts\tc\trefused\t-\t-\t-\tcompiler exit 1: /data/tmp/incoda_uni_wn2wp9kp/prog.uni.ts:5:5 SSC1203: Core loop local initializer does not match its declared type; /data/tmp/incoda_uni_wn2wp9kp",
         "usage": {
-          "completion_tokens": 371,
-          "prompt_tokens": 91,
-          "total_tokens": 462,
+          "completion_tokens": 1016,
+          "prompt_tokens": 71,
+          "total_tokens": 1087,
           "completion_tokens_details": {
-            "reasoning_tokens": 296
-          },
-          "prompt_tokens_details": {
-            "cached_tokens": 0
-          }
-        }
-      },
-      {
-        "id": "dev-03",
-        "pass": false,
-        "detail": "d\t-\t-\t-\tcompiler exit 1: /data/tmp/incoda_uni_pjinxf8k/prog.uni.ts:5:10 SSC4107: unprofiled while requires a finite exact start and a fixed scalar or stable collection-length bound; use app/v1 for runtime fuel; /data/tmp/incoda_uni_pjinxf8k",
-        "usage": {
-          "completion_tokens": 569,
-          "prompt_tokens": 65,
-          "total_tokens": 634,
-          "completion_tokens_details": {
-            "reasoning_tokens": 477
+            "reasoning_tokens": 895
           },
           "prompt_tokens_details": {
             "cached_tokens": 0
@@ -64,53 +48,37 @@
   },
   "adapted": {
     "mode": "adapted",
-    "split": "dev",
+    "split": "unseen",
     "passed": 1,
-    "total": 3,
-    "pass_rate": 33.33,
+    "total": 2,
+    "pass_rate": 50.0,
     "results": [
       {
-        "id": "dev-01",
+        "id": "unseen-01",
         "pass": true,
-        "detail": "program\ttarget\tstatus\texit\tstdout bytes\tstderr bytes\n/data/tmp/incoda_uni_mly070xx/prog.uni.ts\tts\tidentical\t0\t2\t0\tinput 0\n/data/tmp/incoda_uni_mly070xx/prog.uni.ts\tc\tidentical\t0\t2\t0\tinput 0\nall-targets identical 1/1 programs; different 0; r",
+        "detail": "program\ttarget\tstatus\texit\tstdout bytes\tstderr bytes\n/data/tmp/incoda_uni_c6fcu5k0/prog.uni.ts\tts\tidentical\t0\t2\t0\tinput 0\n/data/tmp/incoda_uni_c6fcu5k0/prog.uni.ts\tc\tidentical\t0\t2\t0\tinput 0\nall-targets identical 1/1 programs; different 0; r",
         "usage": {
-          "completion_tokens": 539,
-          "prompt_tokens": 2354,
-          "total_tokens": 2893,
+          "completion_tokens": 1256,
+          "prompt_tokens": 2436,
+          "total_tokens": 3692,
           "completion_tokens_details": {
-            "reasoning_tokens": 324
+            "reasoning_tokens": 1136
           },
           "prompt_tokens_details": {
-            "cached_tokens": 2164
+            "cached_tokens": 2292
           }
         }
       },
       {
-        "id": "dev-02",
+        "id": "unseen-02",
         "pass": false,
-        "detail": "stdout mismatch: got 'run: refused - /data/tmp/incoda_uni_9pcg9pfr/prog.uni.ts:3:3: error[SSC7007]: counted loop bounds must be compile-time integral literals\\n  |   for (let k = 1; k < n + 1; k++) {\\n  |   ^\\n  = note: Declare a literal up",
+        "detail": "stdout mismatch: got 'run: refused - /data/tmp/incoda_uni_e8xwsi4m/prog.uni.ts:6:9: error[SSC1203]: Core instruction: The kernel profile refuses an unqualified operation or value type.\\n  |     if (item !== undefined && item >= n) {\\n  |   ",
         "usage": {
-          "completion_tokens": 246,
-          "prompt_tokens": 2352,
-          "total_tokens": 2598,
+          "completion_tokens": 608,
+          "prompt_tokens": 2443,
+          "total_tokens": 3051,
           "completion_tokens_details": {
-            "reasoning_tokens": 169
-          },
-          "prompt_tokens_details": {
-            "cached_tokens": 0
-          }
-        }
-      },
-      {
-        "id": "dev-03",
-        "pass": false,
-        "detail": "stdout mismatch: got 'run: refused - /data/tmp/incoda_uni_xb5_ufa6/prog.uni.ts:10:3: error[SSC7007]: counted loop bounds must be compile-time integral literals\\n  |   for (let i = 2; i < n + 1; i++) {\\n  |   ^\\n  = note: Declare a literal u",
-        "usage": {
-          "completion_tokens": 442,
-          "prompt_tokens": 2326,
-          "total_tokens": 2768,
-          "completion_tokens_details": {
-            "reasoning_tokens": 324
+            "reasoning_tokens": 501
           },
           "prompt_tokens_details": {
             "cached_tokens": 0
@@ -119,5 +87,5 @@
       }
     ]
   },
-  "lift_pp": 33.33
+  "lift_pp": 50.0
 }

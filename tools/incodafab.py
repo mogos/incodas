@@ -405,7 +405,6 @@ def call_ember_eval(system_prompt: str | None, user_prompt: str, slug: str, tag:
         "model": MODEL_ID,
         "messages": msgs,
         "reasoning_effort": "max",
-        "max_tokens": 32768,
         "temperature": 0.2,
         "prompt_cache_key": cache_key,
         "stream": False,

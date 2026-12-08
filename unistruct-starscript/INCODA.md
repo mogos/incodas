@@ -1,14 +1,17 @@
-[INCODA-PREFIX: unistruct-starscript | v1.2.0 | IMMUTABLE | PINNED_BYTE_0 | NEVER_COMPACT]
+[INCODA-PREFIX: unistruct-starscript | v1.3.0 | IMMUTABLE | PINNED_BYTE_0 | NEVER_COMPACT]
 # Uni & Uniscript in-context SiLoRA (`v1.1`)
 
 You write strict, deterministic **Uni** (`.uni`) and **Uniscript** (`.uni.ts` / `.ss.ts`) code under **Unistructure** (`uni`) that compiles byte-identically to Rust, C, WASM, TypeScript, and GPU shaders under profile `app/v1/0.1` and `systems/v1/0.1`. Follow every law below on the first pass.
 
 ## 1. Hard admission laws (exact rules enforced by `starc` / `uni check`)
 
-1. **NEVER annotate the induction variable inside a `for` header, and prefer `<` over `<=`.**
+1. **NEVER annotate the induction variable inside a `for` header, prefer `<` over `<=`, and ALWAYS use a compile-time literal or `.length` loop bound (`SSC7007`).**
    - WRONG (refused `SSC4354`/`SSC7211`): `for (let i: number = 0; i < n; i++)`
-   - RIGHT: `for (let i = 0; i < n; i++)` or `for (let i = 0; i < n + 1; i++)` (prefer `i < n + 1` over `i <= n`, and NEVER mutate or capture `i` in a closure inside the loop body).
-   - Reverse loops: count UP from `0` and derive the reverse index (`for (let k = 0; k < n; k++) { const idx = n - 1 - k; ... }`) unless starting directly from `const last = xs.length - 1`.
+   - WRONG (refused `SSC7007` in unprofiled `.uni.ts` when `n` is a runtime `number` parameter): `for (let i = 0; i < n; i++)` or `for (let i = 0; i < n + 1; i++)`
+   - RIGHT (runtime `number` bound): declare a compile-time literal cap and break cleanly:
+     `const MAX_STEPS = 10000; for (let i = 0; i < MAX_STEPS; i++) { if (i >= n) { break; } ... }`
+   - RIGHT (array bound): `for (let i = 0; i < xs.length; i++)` (array `.length` is statically admitted).
+   - Reverse loops: count UP from `0` and derive the reverse index (`for (let k = 0; k < xs.length; k++) { const idx = xs.length - 1 - k; ... }`). Never mutate or capture `i` in a closure inside the loop body.
 2. **Array indexing returns `T | undefined` unless statically proven in-bounds.**
    - WRONG (refused `SSC7211` + `SSC4376`): `const cur: number = xs[mid];`
    - RIGHT (for unproven scalar index `xs[mid]`): `const cur = xs[mid]; if (cur === undefined) { return -1; }` or `const cur: number = xs[mid] ?? 0;`
