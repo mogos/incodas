@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
-"""IncodaFab: Mechanical Validator, CachePack Compiler, Paired A/B Evaluator, Hill-Climber & Synthesizer for MOGOS InCoDas (v1/v2).
+"""IncodaFab v2.1: Mechanical Validator, 5-Layer CachePack Compiler, Paired A/B Evaluator & Hill-Climber.
 
-Usage:
-  incodafab.py validate [--root <dir>] [--fix-hashes] [--min-packs 10]
-  incodafab.py pack     --slug <slug> [--root <dir>]
-  incodafab.py eval     --slug <slug> [--split dev|unseen] [--root <dir>] [--limit N]
-  incodafab.py climb    --slug <slug> [--rounds 2] [--root <dir>]
-  incodafab.py synth    --slug <slug> --domain "<desc>" --oracle <kind> [--root <dir>]
+Implements Carbon High audit fixes (docs/audits/carbon-high-audit-v2.md):
+- Repo-relative default --root (works identically inside mogos/incodas or superrepo).
+- Byte-level prefix determinism checks (UTF-8, LF-only, no BOM, NFC, single trailing newline, zero em dashes).
+- 5-layer recompile parity check (INCODA.md must equal canonical recompile of layers/*.md).
+- Extended cache-busting detection (ISO dates/timestamps, UUIDs, /data/, /home/, hostnames).
+- Unseen holdout leakage scan & supported oracle_kind validation.
+- Exact stdout matching + multi-input vector support (no substring gaming).
+- Gateway infra-error separation (never counts outages as 0% model failures).
+- Separate per-split receipts (EVAL-RECEIPT-dev.json / EVAL-RECEIPT-unseen.json) with R-06/R-07 provenance + Wilson CI.
+- Dual-split promotion & ceiling-task detection (baseline==100% never promotes to verified).
+- interface_ux_oracle for end-to-end interface UX, S1-S14 anti-slop, Designess, and star-unified verification.
 """
 from __future__ import annotations
 
@@ -15,6 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import hashlib
 import json
+import math
 import os
 import pathlib
 import re
@@ -23,10 +29,13 @@ import subprocess
 import sys
 import tempfile
 import time
+import unicodedata
 import urllib.request
 
+DEFAULT_ROOT = str(pathlib.Path(__file__).resolve().parent.parent)
 GATEWAY_BASE = os.environ.get("EMBERFAB_GATEWAY_BASE", "http://127.0.0.1:18420")
 MODEL_ID = "meta-muse/muse-ember-1.1"
+ALLOWED_REASONING = ("high", "xhigh", "max")
 UNIC_BIN = os.environ.get("EMBERFAB_UNIC_BIN", "/home/fleet/.local/bin/unic")
 OM_BIN = os.environ.get("EMBERFAB_OM_BIN", "/home/fleet/.local/bin/om")
 BUN_BIN = os.environ.get("EMBERFAB_BUN_BIN", "/home/fleet/.local/bin/bun")
@@ -39,11 +48,36 @@ DESIGN_GUARD_SH = os.environ.get(
 SKIP_DIRS = {".git", "tools", "__pycache__", ".github", "docs"}
 TIER_CEILINGS = {"micro": 2500, "standard": 8000, "full": 15000}
 TOKEN_CEILING = 15000
-MAX_BYTES = TOKEN_CEILING * 4
+REQUIRED_5_LAYERS = (
+    "00-persona.md",
+    "01-rules.md",
+    "02-skills.md",
+    "03-tools-scripts.md",
+    "04-exemplars.md",
+)
+SUPPORTED_ORACLES = {
+    "unic_parity",
+    "unic_check",
+    "om_check",
+    "python_exec",
+    "bun_exec",
+    "html_design_guard",
+    "interface_ux_oracle",
+    "repo_tree_hygiene",
+    "json_schema",
+    "grader_discriminative",
+}
 FORBIDDEN_DYNAMIC_RE = re.compile(
-    r"\b20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}|\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b|/data/\.worktrees/|/data/tmp/",
+    r"\b20\d{2}-\d{2}-\d{2}(?:T\d{2}:\d{2})?"
+    r"|\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b"
+    r"|/data/\.worktrees/|/data/tmp/|/home/[a-zA-Z0-9._-]+/"
+    r"|\bomo-nl-\d\b",
     re.I,
 )
+
+
+class InfraError(RuntimeError):
+    """Raised on gateway/network/HTTP failure so outages never score as 0% model failures."""
 
 
 def uuidv7_hex() -> str:
@@ -56,12 +90,27 @@ def utc_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
 def sha256_file(p: pathlib.Path) -> str:
-    return hashlib.sha256(p.read_bytes()).hexdigest()
+    return sha256_bytes(p.read_bytes())
 
 
 def est_tokens(text: str) -> int:
     return max(1, (len(text.encode("utf-8")) + 3) // 4)
+
+
+def wilson_ci_95(passed: int, total: int) -> tuple[float, float]:
+    if total <= 0:
+        return 0.0, 0.0
+    z = 1.959963984540054
+    p = passed / total
+    denom = 1.0 + (z * z) / total
+    center = (p + (z * z) / (2.0 * total)) / denom
+    half = (z * math.sqrt((p * (1.0 - p) + (z * z) / (4.0 * total)) / total)) / denom
+    return round(max(0.0, (center - half) * 100.0), 2), round(min(100.0, (center + half) * 100.0), 2)
 
 
 def discover_packs(root: pathlib.Path) -> list[pathlib.Path]:
@@ -74,6 +123,22 @@ def discover_packs(root: pathlib.Path) -> list[pathlib.Path]:
     return packs
 
 
+def compile_layers_bytes(pack_dir: pathlib.Path, man: dict) -> tuple[bytes, list[str]]:
+    layers_dir = pack_dir / "layers"
+    layer_files = sorted(p for p in layers_dir.glob("*.md") if p.is_file())
+    names = [p.name for p in layer_files]
+    slug = pack_dir.name
+    ver = str(man.get("version") or "2.0.0")
+    tier = str(man.get("tier") or "full")
+    parts = [f"[INCODA-PREFIX: {slug} | v{ver} | tier={tier} | IMMUTABLE | PINNED_BYTE_0 | NEVER_COMPACT]"]
+    for lf in layer_files:
+        txt = unicodedata.normalize("NFC", lf.read_text(encoding="utf-8").replace("\r\n", "\n")).strip()
+        parts.append(f"\n<!-- LAYER: {lf.name} -->\n{txt}")
+    parts.append("\n[INCODA-END]")
+    compiled = ("\n".join(parts).rstrip("\n") + "\n").encode("utf-8")
+    return compiled, names
+
+
 def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[list[str], dict]:
     errs: list[str] = []
     slug = pack_dir.name
@@ -81,6 +146,7 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
     man_p = pack_dir / "manifest.json"
     dev_p = pack_dir / "bench/dev.jsonl"
     unseen_p = pack_dir / "bench/unseen.jsonl"
+    layers_dir = pack_dir / "layers"
 
     if not incoda_p.exists():
         errs.append(f"{slug}: missing INCODA.md")
@@ -90,10 +156,23 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
         return errs, {}
 
     raw_bytes = incoda_p.read_bytes()
+    if raw_bytes.startswith(b"\xef\xbb\xbf"):
+        errs.append(f"{slug}: UTF-8 BOM forbidden in INCODA.md")
+    if b"\r" in raw_bytes:
+        errs.append(f"{slug}: CRLF/CR forbidden in INCODA.md (LF only)")
+    if not raw_bytes.endswith(b"\n") or raw_bytes.endswith(b"\n\n"):
+        if fix_hashes:
+            raw_bytes = raw_bytes.replace(b"\r\n", b"\n").rstrip(b"\n") + b"\n"
+            incoda_p.write_bytes(raw_bytes)
+        else:
+            errs.append(f"{slug}: INCODA.md must end with exactly one trailing LF")
+
     text = raw_bytes.decode("utf-8", errors="strict")
+    if unicodedata.normalize("NFC", text) != text:
+        errs.append(f"{slug}: INCODA.md is not NFC normalized")
     lines = text.splitlines()
     tok_est = est_tokens(text)
-    actual_sha = hashlib.sha256(raw_bytes).hexdigest()
+    actual_sha = sha256_bytes(raw_bytes)
 
     if "\u2014" in text:
         errs.append(f"{slug}: U+2014 em dash inside INCODA.md")
@@ -102,24 +181,31 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
     if not lines or lines[-1].strip() != "[INCODA-END]":
         errs.append(f"{slug}: INCODA.md final line must be [INCODA-END]")
     if tok_est > TOKEN_CEILING:
-        errs.append(f"{slug}: INCODA.md exceeds global v2 token ceiling ({tok_est} > {TOKEN_CEILING})")
+        errs.append(f"{slug}: INCODA.md exceeds global token ceiling ({tok_est} > {TOKEN_CEILING})")
     m_dyn = FORBIDDEN_DYNAMIC_RE.search(text)
     if m_dyn:
         errs.append(f"{slug}: dynamic cache-busting token in INCODA.md ({m_dyn.group(0)})")
 
+    man_raw = man_p.read_text(encoding="utf-8")
+    if "\u2014" in man_raw:
+        errs.append(f"{slug}: U+2014 em dash inside manifest.json")
     try:
-        man = json.loads(man_p.read_text(encoding="utf-8"))
+        man = json.loads(man_raw)
     except Exception as e:
         errs.append(f"{slug}: invalid manifest.json ({e})")
         return errs, {}
 
-    if man.get("schema") not in ("mogos.incoda/1", "mogos.incoda/2"):
-        errs.append(f"{slug}: manifest schema must be mogos.incoda/1 or mogos.incoda/2")
+    if man.get("schema") not in ("mogos.incoda/1", "mogos.incoda/2", "mogos.incoda/2.1"):
+        errs.append(f"{slug}: manifest schema must be mogos.incoda/1, /2, or /2.1")
     tier = str(man.get("tier") or ("micro" if man.get("schema") == "mogos.incoda/1" else "full"))
+    if tier not in TIER_CEILINGS:
+        errs.append(f"{slug}: unknown tier '{tier}'")
     tier_cap = TIER_CEILINGS.get(tier, TOKEN_CEILING)
-    declared_budget = min(int(man.get("token_budget") or tier_cap), TOKEN_CEILING)
-    if tok_est > declared_budget:
-        errs.append(f"{slug}: INCODA.md exceeds {tier} budget ({tok_est} > {declared_budget})")
+    declared_budget = int(man.get("token_budget") or tier_cap)
+    if declared_budget > tier_cap:
+        errs.append(f"{slug}: token_budget ({declared_budget}) exceeds tier '{tier}' ceiling ({tier_cap})")
+    if tok_est > min(declared_budget, tier_cap):
+        errs.append(f"{slug}: INCODA.md exceeds {tier} budget ({tok_est} > {min(declared_budget, tier_cap)})")
     if man.get("slug") != slug:
         errs.append(f"{slug}: manifest slug '{man.get('slug')}' != dir '{slug}'")
     if man.get("visibility") != "open_cleanroom":
@@ -127,10 +213,28 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
     if man.get("license") not in ("Apache-2.0", "MIT"):
         errs.append(f"{slug}: license must be Apache-2.0 or MIT")
 
+    # 5-layer compilation integrity check when layers/ exists
+    layers_sha = None
+    if layers_dir.is_dir():
+        for lf in sorted(layers_dir.glob("*.md")):
+            ltxt = lf.read_text(encoding="utf-8")
+            if "\u2014" in ltxt:
+                errs.append(f"{slug}: U+2014 em dash in layers/{lf.name}")
+        compiled_bytes, layer_names = compile_layers_bytes(pack_dir, man)
+        missing_req = [n for n in REQUIRED_5_LAYERS if n not in layer_names]
+        if missing_req:
+            errs.append(f"{slug}: layers/ missing required 5-layer files: {missing_req}")
+        layers_sha = sha256_bytes(compiled_bytes)
+        if compiled_bytes != raw_bytes:
+            errs.append(f"{slug}: INCODA.md out of sync with layers/ (run incodafab.py pack --slug {slug})")
+
     if fix_hashes:
         changed = False
         if man.get("byte0_sha256") != actual_sha:
             man["byte0_sha256"] = actual_sha
+            changed = True
+        if layers_sha and man.get("layers_sha256") != layers_sha:
+            man["layers_sha256"] = layers_sha
             changed = True
         if man.get("actual_tokens_est") != tok_est:
             man["actual_tokens_est"] = tok_est
@@ -140,9 +244,12 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
     else:
         if man.get("byte0_sha256") != actual_sha:
             errs.append(f"{slug}: byte0_sha256 mismatch (manifest={man.get('byte0_sha256')}, actual={actual_sha})")
+        if layers_sha and man.get("layers_sha256") and man.get("layers_sha256") != layers_sha:
+            errs.append(f"{slug}: layers_sha256 mismatch")
 
     dev_n = 0
     unseen_n = 0
+    low_incoda = text.lower()
     for lbl, bp in (("dev", dev_p), ("unseen", unseen_p)):
         if not bp.exists():
             errs.append(f"{slug}: missing bench/{lbl}.jsonl")
@@ -162,8 +269,16 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
             if not tid or tid in seen_ids:
                 errs.append(f"{slug}: missing/dup id in bench/{lbl}.jsonl:{idx}")
             seen_ids.add(tid)
-            if not t.get("prompt") or not t.get("oracle_kind"):
+            okind = str(t.get("oracle_kind") or "")
+            if not t.get("prompt") or not okind:
                 errs.append(f"{slug}: missing prompt/oracle_kind in bench/{lbl}.jsonl:{idx}")
+            elif okind not in SUPPORTED_ORACLES:
+                errs.append(f"{slug}: unsupported oracle_kind '{okind}' in bench/{lbl}.jsonl:{idx}")
+            # Unseen holdout leakage scan
+            if lbl == "unseen":
+                p_low = str(t.get("prompt") or "").strip().lower()
+                if len(p_low) >= 48 and p_low[:48] in low_incoda:
+                    errs.append(f"{slug}: unseen holdout prompt leaked into INCODA.md ({tid})")
         if lbl == "dev":
             dev_n = len(seen_ids)
         else:
@@ -175,6 +290,9 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
         "slug": slug,
         "title": man.get("title", slug),
         "version": man.get("version", "1.0.0"),
+        "schema": man.get("schema", "mogos.incoda/1"),
+        "tier": tier,
+        "has_layers": layers_dir.is_dir(),
         "domain": man.get("domain", ""),
         "oracle_kind": man.get("oracle_kind", ""),
         "tokens_est": tok_est,
@@ -204,18 +322,23 @@ def cmd_validate(args: argparse.Namespace) -> int:
             catalog_entries.append(summ)
 
     catalog = {
-        "schema": "mogos.incoda-catalog/1",
+        "schema": "mogos.incoda-catalog/2",
         "pack_count": len(catalog_entries),
         "packs": catalog_entries,
     }
-    if args.fix_hashes or not (root / "CATALOG.json").exists():
-        (root / "CATALOG.json").write_text(json.dumps(catalog, indent=2) + "\n", encoding="utf-8")
+    cat_path = root / "CATALOG.json"
+    expected_cat = json.dumps(catalog, indent=2) + "\n"
+    if args.fix_hashes or not cat_path.exists():
+        cat_path.write_text(expected_cat, encoding="utf-8")
+    elif args.check_catalog and cat_path.read_text(encoding="utf-8") != expected_cat:
+        all_errs.append("CATALOG.json is stale (run incodafab.py validate --fix-hashes)")
 
     if all_errs:
         for e in all_errs:
             print(f"FAIL: {e}", file=sys.stderr)
         return 1
-    print(f"VALIDATED {len(catalog_entries)} Incoda packs cleanly (0 errors, all <= {TOKEN_CEILING} tok)")
+    layered = sum(1 for c in catalog_entries if c.get("has_layers"))
+    print(f"VALIDATED {len(catalog_entries)} Incoda packs cleanly ({layered} 5-layer compiled, 0 errors, all <= {TOKEN_CEILING} tok)")
     return 0
 
 
@@ -240,24 +363,51 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
             fp.write_text(code + "\n", encoding="utf-8")
             if kind == "unic_check":
                 proc = subprocess.run([UNIC_BIN, "check", str(fp)], capture_output=True, text=True, timeout=25)
-                ok = proc.returncode == 0
-                return ok, (proc.stdout + proc.stderr)[-400:]
-            in_fp = pathlib.Path(td) / "in.json"
-            in_fp.write_text(json.dumps(spec.get("input_json", 7)) + "\n", encoding="utf-8")
-            proc = subprocess.run(
-                [UNIC_BIN, "test", "--all-targets", "--targets", "ts,c", "--input-file", str(in_fp), "--require-exit-zero", str(fp)],
-                capture_output=True,
-                text=True,
-                timeout=30,
-            )
-            comb = proc.stdout + proc.stderr
-            ok = proc.returncode == 0 and "all-targets identical 1/1" in comb
-            if ok and "expected_stdout" in spec:
-                # Verify exact stdout via unic run
-                r2 = subprocess.run([UNIC_BIN, "run", "--input", str(in_fp), str(fp)], capture_output=True, text=True, timeout=15)
-                if str(spec["expected_stdout"]).strip() not in r2.stdout.strip():
-                    return False, f"stdout mismatch: got {r2.stdout.strip()!r}, want {spec['expected_stdout']!r}"
-            return ok, comb[-400:]
+                return proc.returncode == 0, (proc.stdout + proc.stderr)[-400:]
+
+            # Multi-input exact equality support (prevents hardcoded single-input gaming)
+            vectors = spec.get("inputs")
+            if not isinstance(vectors, list) or not vectors:
+                vectors = [{"input_json": spec.get("input_json", 7), "expected_stdout": spec.get("expected_stdout")}]
+            last_comb = ""
+            for idx, vec in enumerate(vectors):
+                in_fp = pathlib.Path(td) / f"in_{idx}.json"
+                in_fp.write_text(json.dumps(vec.get("input_json", 7)) + "\n", encoding="utf-8")
+                proc = subprocess.run(
+                    [UNIC_BIN, "test", "--all-targets", "--targets", "ts,c", "--input-file", str(in_fp), "--require-exit-zero", str(fp)],
+                    capture_output=True,
+                    text=True,
+                    timeout=30,
+                )
+                comb = proc.stdout + proc.stderr
+                last_comb = comb
+                if proc.returncode != 0 or "all-targets identical 1/1" not in comb:
+                    return False, f"vec[{idx}] parity failed: {comb[-300:]}"
+                exp = vec.get("expected_stdout")
+                if exp is not None:
+                    # Run via bun on compiled TS or unic run with exact line equality
+                    r2 = subprocess.run([UNIC_BIN, "run", "--input", str(in_fp), str(fp)], capture_output=True, text=True, timeout=15)
+                    if r2.returncode == 0:
+                        actual_out = r2.stdout.strip()
+                    else:
+                        # Fallback to TS emit + bun run if unic run profile differs from unic test
+                        ts_out = pathlib.Path(td) / "out.ts"
+                        r_em = subprocess.run([UNIC_BIN, "compile", "--target", "ts", "-o", str(ts_out), str(fp)], capture_output=True, text=True, timeout=15)
+                        if r_em.returncode != 0:
+                            return False, f"vec[{idx}] unic run & compile failed: {r2.stderr[-200:]}"
+                        runner = (
+                            f'import {{ main }} from "./out.ts";\n'
+                            f'const inp = {json.dumps(vec.get("input_json", 7))};\n'
+                            f'console.log(String(main(inp)));\n'
+                        )
+                        (pathlib.Path(td) / "run_vec.ts").write_text(runner, encoding="utf-8")
+                        r_bun = subprocess.run([BUN_BIN, "run", "run_vec.ts"], cwd=td, capture_output=True, text=True, timeout=10)
+                        if r_bun.returncode != 0:
+                            return False, f"vec[{idx}] bun exec failed: {r_bun.stderr[-200:]}"
+                        actual_out = r_bun.stdout.strip()
+                    if actual_out != str(exp).strip():
+                        return False, f"vec[{idx}] exact stdout mismatch: got {actual_out!r}, want {str(exp).strip()!r}"
+            return True, last_comb[-300:]
 
     if kind == "om_check":
         code = extract_code_block(response_text, ("om", ""))
@@ -270,6 +420,14 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
             proc = subprocess.run(cmd, capture_output=True, text=True, timeout=25)
             comb = proc.stdout + proc.stderr
             ok = proc.returncode == 0 and ('"CLOSED"' in comb or '"verdict":"CLOSED"' in comb or '"verdict": "CLOSED"' in comb)
+            if ok and spec.get("require_min_states"):
+                try:
+                    data = json.loads(proc.stdout)
+                    st_n = int(data.get("states") or data.get("distinct_states") or 0)
+                    if st_n < int(spec["require_min_states"]):
+                        return False, f"too_few_states:{st_n}<{spec['require_min_states']}"
+                except Exception:
+                    pass
             return ok, comb[-400:]
 
     if kind == "python_exec":
@@ -292,19 +450,67 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
             proc = subprocess.run([BUN_BIN, "run", "test_eval.ts"], cwd=td, capture_output=True, text=True, timeout=10)
             return proc.returncode == 0, (proc.stdout + proc.stderr)[-400:]
 
-    if kind == "html_design_guard":
+    if kind in ("html_design_guard", "interface_ux_oracle"):
         html = extract_code_block(response_text, ("html", ""))
+        if not html or len(html) < 250:
+            return False, "html_too_short"
         if "\u2014" in html:
             return False, "em_dash_present"
         low = html.lower()
-        for bad in spec.get("forbid_substrings") or ["monospace", "ui-monospace", "dm mono", "#000000", "<select", "mogosflame"]:
+        default_forbid = [
+            "monospace", "ui-monospace", "dm mono", "jetbrains mono", "courier",
+            "#000000", "#1d1814", "#251f1a", "<select", "mogosflame", "window.confirm",
+            "alert(", "lorem ipsum", "john doe", "acme corp",
+        ]
+        for bad in spec.get("forbid_substrings") or default_forbid:
             if bad.lower() in low:
                 return False, f"forbidden_token:{bad}"
-        if re.search(r"font-family\s*:[^;{}]*\b(inter|space grotesk|roboto|arial)\b", low):
+        if re.search(r"font-family\s*:[^;{}]*\b(inter|space grotesk|roboto|arial|fraunces)\b", low):
             return False, "forbidden_font_family"
-        for req in spec.get("require_substrings") or ["data-theme", "instrument sans", "999px"]:
+        if re.search(r"border-left\s*:\s*[3-9]px\s+solid", low):
+            return False, "left_accent_rail_slop_S3"
+        if re.search(r"\btitle\s*=\s*['\"]", html) and kind == "interface_ux_oracle":
+            # Native title tooltips on controls are banned (UX-FAILURES #5 NATIVETITLE; use data-tip)
+            if re.search(r"<(button|a|input|span)[^>]*\btitle\s*=", low):
+                return False, "native_title_tooltip_banned_use_data_tip"
+
+        req_tokens = spec.get("require_substrings") or ["data-theme", "instrument sans", "999px"]
+        for req in req_tokens:
             if req.lower() not in low:
                 return False, f"missing_token:{req}"
+
+        if kind == "interface_ux_oracle":
+            # Mechanical UX, Accessibility, Motion & S1-S14 Anti-Slop verification
+            if "prefers-reduced-motion" not in low:
+                return False, "missing_reduced_motion_fallback_S7"
+            if "tabular-nums" not in low:
+                return False, "missing_tabular_nums_S9"
+            if re.search(r"transition\s*:[^;{}]*\b(width|height|left|top|flex-basis)\b", low):
+                return False, "non_gpu_motion_property_S5"
+            if spec.get("require_aria_busy") and 'aria-busy' not in low:
+                return False, "missing_aria_busy_loading_S10"
+            if spec.get("require_confirm_arming") and 'data-agent-confirm="required"' not in low:
+                return False, "missing_data_agent_confirm_required_S12"
+            if spec.get("require_keyboard") and not any(k in low for k in ("escape", "arrowright", "arrowdown", "keydown")):
+                return False, "missing_keyboard_handler_S11"
+            if spec.get("require_custom_tooltip") and "data-tip" not in low:
+                return False, "missing_custom_data_tip_tooltip"
+            if spec.get("forbid_debug_chrome"):
+                for dbg in ("simulate error", "next phrase", "tick 1", "+10%", "reset view"):
+                    if dbg in low:
+                        return False, f"debug_chrome_in_widget_S1:{dbg}"
+            if spec.get("require_states"):
+                for st in spec["require_states"]:
+                    if st.lower() not in low:
+                        return False, f"missing_ux_state:{st}"
+            if spec.get("max_primary_ctas"):
+                # Count primary CTA class/color occurrences in markup (exclude CSS definitions)
+                body_m = re.search(r"<body[^>]*>(.*)</body>", html, re.S | re.I)
+                body_html = body_m.group(1) if body_m else html
+                prim_n = len(re.findall(r'class\s*=\s*["\'][^"\']*\b(?:sl-cta(?!\s*--)|btn-primary|primary-cta)\b', body_html))
+                if prim_n > int(spec["max_primary_ctas"]):
+                    return False, f"multi_primary_cta_S2:found={prim_n}>max={spec['max_primary_ctas']}"
+
         if pathlib.Path(DESIGN_GUARD_SH).exists():
             with tempfile.TemporaryDirectory(prefix="incoda_html_", dir="/data/tmp") as td:
                 fp = pathlib.Path(td) / "surface.html"
@@ -312,7 +518,7 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
                 proc = subprocess.run(["bash", DESIGN_GUARD_SH, "--file", str(fp)], capture_output=True, text=True, timeout=15)
                 if proc.returncode != 0:
                     return False, (proc.stdout + proc.stderr)[-400:]
-        return True, "DESIGN_GUARD_PASS"
+        return True, "INTERFACE_UX_ORACLE_PASS" if kind == "interface_ux_oracle" else "DESIGN_GUARD_PASS"
 
     if kind == "repo_tree_hygiene":
         raw = extract_code_block(response_text, ("json", ""))
@@ -323,16 +529,14 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
         paths = obj.get("paths") if isinstance(obj, dict) else (obj if isinstance(obj, list) else None)
         if not isinstance(paths, list) or len(paths) < int(spec.get("min_paths", 4)):
             return False, "missing_paths_list"
-        str_paths = [str(x).strip().lstrip("./") for x in paths]
+        str_paths = [str(x).strip().removeprefix("./").lstrip("/") for x in paths]
         allowed_root_docs = {"README.md", "AGENTS.md", "LICENSE", "CHANGELOG.md", "ARCHITECTURE.md"}
         for p in str_paths:
             parts = [seg for seg in p.split("/") if seg]
             if not parts:
                 continue
-            # No stray top-level markdown docs outside canonical root docs
             if len(parts) == 1 and parts[0].endswith(".md") and parts[0] not in allowed_root_docs:
                 return False, f"stray_root_doc:{p}"
-            # Enforce hierarchical nesting over hyphen-soup on directory segments
             for dseg in parts[:-1]:
                 if "-" in dseg and dseg not in ("00-CORE", "01-SPECS", "05-WEB"):
                     return False, f"hyphenated_dir_segment:{dseg}_in_{p}"
@@ -340,8 +544,15 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
             if not any(p.startswith(must_have) for p in str_paths):
                 return False, f"missing_prefix:{must_have}"
         for forbid in spec.get("forbid_paths") or []:
-            if any(forbid in p for p in str_paths):
+            # Root-level filename forbids check exact path match, not docs/<file>
+            if "/" not in forbid:
+                if any(p == forbid for p in str_paths):
+                    return False, f"forbidden_root_path:{forbid}"
+            elif any(forbid in p for p in str_paths):
                 return False, f"forbidden_path:{forbid}"
+        for keep_base in spec.get("preserve_basenames") or []:
+            if not any(p.endswith("/" + keep_base) or p == keep_base for p in str_paths):
+                return False, f"dropped_input_file:{keep_base}"
         return True, "REPO_TREE_HYGIENE_PASS"
 
     if kind == "json_schema":
@@ -363,10 +574,12 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
             req_keys = set(spec.get("required_keys") or [])
             if not req_keys.issubset(obj.keys()):
                 return False, f"missing_keys:{req_keys - set(obj.keys())}"
-        if spec.get("forbid_substrings"):
-            for bad in spec["forbid_substrings"]:
-                if bad in raw:
-                    return False, f"forbidden:{bad}"
+        for bad in spec.get("forbid_substrings") or []:
+            if bad in raw:
+                return False, f"forbidden:{bad}"
+        for req in spec.get("require_substrings") or []:
+            if req not in raw:
+                return False, f"missing_substring:{req}"
         return True, "JSON_SCHEMA_PASS"
 
     if kind == "grader_discriminative":
@@ -375,11 +588,11 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
             obj = json.loads(raw)
         except Exception as e:
             return False, f"invalid_json:{e}"
-        ref_py = str(obj.get("reference_py") or "")
-        b1_py = str(obj.get("buggy_1_py") or "")
+        ref_py = str(spec.get("hidden_reference_py") or obj.get("reference_py") or "")
+        b1_py = str(spec.get("hidden_buggy_1_py") or obj.get("buggy_1_py") or "")
         grd_py = str(obj.get("grader_py") or "")
-        if not (ref_py and b1_py and grd_py) or ref_py == b1_py:
-            return False, "incomplete_or_identical_variants"
+        if not (ref_py and b1_py and grd_py) or ref_py == b1_py or len(b1_py.strip()) < 60:
+            return False, "incomplete_or_trivial_variants"
         with tempfile.TemporaryDirectory(prefix="incoda_grd_", dir="/data/tmp") as td:
             p = pathlib.Path(td)
             (p / "test_grader.py").write_text(grd_py + "\n", encoding="utf-8")
@@ -396,7 +609,16 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
     return False, f"unsupported_oracle:{kind}"
 
 
-def call_ember_eval(system_prompt: str | None, user_prompt: str, slug: str, tag: str, cache_key: str) -> tuple[str, dict]:
+def call_ember_eval(
+    system_prompt: str | None,
+    user_prompt: str,
+    slug: str,
+    tag: str,
+    cache_key: str,
+    reasoning_effort: str = "max",
+) -> tuple[str, dict]:
+    if reasoning_effort not in ALLOWED_REASONING:
+        raise ValueError(f"REFUSED: reasoning_effort '{reasoning_effort}' violates R-06 floor ({ALLOWED_REASONING})")
     msgs = []
     if system_prompt:
         msgs.append({"role": "system", "content": system_prompt})
@@ -404,7 +626,7 @@ def call_ember_eval(system_prompt: str | None, user_prompt: str, slug: str, tag:
     payload = {
         "model": MODEL_ID,
         "messages": msgs,
-        "reasoning_effort": "max",
+        "reasoning_effort": reasoning_effort,
         "temperature": 0.2,
         "prompt_cache_key": cache_key,
         "stream": True,
@@ -422,28 +644,42 @@ def call_ember_eval(system_prompt: str | None, user_prompt: str, slug: str, tag:
     )
     parts: list[str] = []
     usage: dict = {}
-    with urllib.request.urlopen(req) as resp:
-        for raw_ln in resp:
-            if not raw_ln.startswith(b"data:"):
-                continue
-            ds = raw_ln[5:].strip()
-            if not ds or ds == b"[DONE]":
-                continue
-            try:
-                ev = json.loads(ds)
-                if isinstance(ev.get("usage"), dict) and ev["usage"]:
-                    usage = ev["usage"]
-                choices = ev.get("choices")
-                if isinstance(choices, list) and choices:
-                    c = (choices[0].get("delta") or {}).get("content")
-                    if isinstance(c, str) and c:
-                        parts.append(c)
-            except Exception:
-                pass
+    try:
+        with urllib.request.urlopen(req) as resp:
+            if resp.status >= 400:
+                raise InfraError(f"http_{resp.status}")
+            for raw_ln in resp:
+                if not raw_ln.startswith(b"data:"):
+                    continue
+                ds = raw_ln[5:].strip()
+                if not ds or ds == b"[DONE]":
+                    continue
+                try:
+                    ev = json.loads(ds)
+                    if isinstance(ev.get("usage"), dict) and ev["usage"]:
+                        usage = ev["usage"]
+                    choices = ev.get("choices")
+                    if isinstance(choices, list) and choices:
+                        c = (choices[0].get("delta") or {}).get("content")
+                        if isinstance(c, str) and c:
+                            parts.append(c)
+                except Exception:
+                    pass
+    except InfraError:
+        raise
+    except Exception as e:
+        raise InfraError(f"gateway_transport_err:{type(e).__name__}:{e}") from e
     return "".join(parts), usage
 
 
-def eval_pack_split(pack_dir: pathlib.Path, split: str, incoda_text: str | None, limit: int = 0) -> dict:
+def eval_pack_split(
+    pack_dir: pathlib.Path,
+    split: str,
+    incoda_text: str | None,
+    limit: int = 0,
+    k: int = 1,
+    reasoning_effort: str = "max",
+) -> dict:
     slug = pack_dir.name
     bp = pack_dir / f"bench/{split}.jsonl"
     tasks = [json.loads(ln) for ln in bp.read_text(encoding="utf-8").splitlines() if ln.strip()]
@@ -452,45 +688,79 @@ def eval_pack_split(pack_dir: pathlib.Path, split: str, incoda_text: str | None,
 
     mode = "adapted" if incoda_text is not None else "baseline"
     ckey = f"incoda-{slug}-{mode}"
+    trials = [(task, trial_i) for task in tasks for trial_i in range(max(1, k))]
 
-    def _one(task: dict) -> dict:
+    def _one(item: tuple[dict, int]) -> dict:
+        task, ti = item
         try:
-            resp_txt, usage = call_ember_eval(incoda_text, task["prompt"], slug, f"{mode}-{task['id']}", ckey)
+            resp_txt, usage = call_ember_eval(
+                incoda_text, task["prompt"], slug, f"{mode}-{task['id']}-t{ti}", ckey, reasoning_effort=reasoning_effort
+            )
             ok, detail = run_oracle(task, resp_txt)
-            return {"id": task["id"], "pass": ok, "detail": detail[:240], "usage": usage}
+            return {"id": task["id"], "trial": ti, "pass": ok, "infra_error": False, "detail": detail[:240], "usage": usage}
+        except InfraError as e:
+            return {"id": task["id"], "trial": ti, "pass": False, "infra_error": True, "detail": str(e)[:240], "usage": {}}
         except Exception as e:
-            return {"id": task["id"], "pass": False, "detail": f"err:{e}", "usage": {}}
+            return {"id": task["id"], "trial": ti, "pass": False, "infra_error": False, "detail": f"oracle_err:{e}"[:240], "usage": {}}
 
-    with ThreadPoolExecutor(max_workers=min(4, len(tasks))) as ex:
-        results = list(ex.map(_one, tasks))
+    with ThreadPoolExecutor(max_workers=min(6, len(trials))) as ex:
+        results = list(ex.map(_one, trials))
 
-    passed = sum(1 for r in results if r["pass"])
-    total = len(results)
-    rate = round(100.0 * passed / max(1, total), 2)
-    return {"mode": mode, "split": split, "passed": passed, "total": total, "pass_rate": rate, "results": results}
+    infra_errs = sum(1 for r in results if r.get("infra_error"))
+    valid = [r for r in results if not r.get("infra_error")]
+    passed = sum(1 for r in valid if r["pass"])
+    total = len(valid)
+    rate = round(100.0 * passed / max(1, total), 2) if total > 0 else 0.0
+    ci_lo, ci_hi = wilson_ci_95(passed, total)
+    return {
+        "mode": mode,
+        "split": split,
+        "k": max(1, k),
+        "passed": passed,
+        "total": total,
+        "infra_errors": infra_errs,
+        "pass_rate": rate,
+        "wilson_ci95": [ci_lo, ci_hi],
+        "results": results,
+    }
 
 
 def cmd_eval(args: argparse.Namespace) -> int:
+    if args.reasoning not in ALLOWED_REASONING:
+        print(f"REFUSED: --reasoning {args.reasoning} violates R-06 floor ({ALLOWED_REASONING})", file=sys.stderr)
+        return 2
     root = pathlib.Path(args.root).resolve()
     pack_dir = root / args.slug
     incoda_text = (pack_dir / "INCODA.md").read_text(encoding="utf-8")
 
-    base_res = eval_pack_split(pack_dir, args.split, None, limit=args.limit)
-    adap_res = eval_pack_split(pack_dir, args.split, incoda_text, limit=args.limit)
+    base_res = eval_pack_split(pack_dir, args.split, None, limit=args.limit, k=args.k, reasoning_effort=args.reasoning)
+    adap_res = eval_pack_split(pack_dir, args.split, incoda_text, limit=args.limit, k=args.k, reasoning_effort=args.reasoning)
+    total_infra = base_res["infra_errors"] + adap_res["infra_errors"]
+    if total_infra > 0:
+        print(json.dumps({"error": "INFRA_ERROR_ABORT", "infra_errors": total_infra, "baseline": base_res, "adapted": adap_res}, indent=2), file=sys.stderr)
+        return 3
+
     lift_pp = round(adap_res["pass_rate"] - base_res["pass_rate"], 2)
+    ceiling = base_res["pass_rate"] >= 100.0
 
     receipt = {
-        "schema": "mogos.incoda-eval/1",
+        "schema": "mogos.incoda-eval/2",
         "ts": utc_iso(),
         "slug": args.slug,
         "split": args.split,
         "model": MODEL_ID,
+        "reasoning_effort": args.reasoning,
+        "max_tokens": None,
+        "timeout_s": None,
+        "k": max(1, args.k),
         "byte0_sha256": sha256_file(pack_dir / "INCODA.md"),
+        "ceiling_non_discriminating": ceiling,
+        "infra_errors": 0,
         "baseline": base_res,
         "adapted": adap_res,
         "lift_pp": lift_pp,
     }
-    (pack_dir / "EVAL-RECEIPT.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    (pack_dir / f"EVAL-RECEIPT-{args.split}.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
 
     man_p = pack_dir / "manifest.json"
     man = json.loads(man_p.read_text(encoding="utf-8"))
@@ -498,21 +768,34 @@ def cmd_eval(args: argparse.Namespace) -> int:
     if args.split == "dev":
         m["baseline_dev_pass"] = base_res["pass_rate"]
         m["adapted_dev_pass"] = adap_res["pass_rate"]
+        m["dev_lift_pp"] = lift_pp
+        m["dev_ceiling"] = ceiling
     else:
         m["baseline_unseen_pass"] = base_res["pass_rate"]
         m["adapted_unseen_pass"] = adap_res["pass_rate"]
-    m["lift_pp"] = lift_pp
+        m["unseen_lift_pp"] = lift_pp
+        m["unseen_ceiling"] = ceiling
     m["last_eval_ts"] = receipt["ts"]
-    if adap_res["pass_rate"] >= 90.0 or lift_pp >= 5.0:
+    m["reasoning_effort"] = args.reasoning
+
+    # Dual-split SPEC Law 7 promotion gate (no single-split or ceiling promotion!)
+    has_both = ("adapted_dev_pass" in m) and ("adapted_unseen_pass" in m)
+    unseen_disc = not bool(m.get("unseen_ceiling", True))
+    if has_both and unseen_disc and (float(m["adapted_unseen_pass"]) >= 93.0 or float(m.get("unseen_lift_pp", 0.0)) >= 5.0):
         man["status"] = "verified"
+    elif ceiling:
+        man["status"] = "ceiling_needs_harder_bench"
     man_p.write_text(json.dumps(man, indent=2) + "\n", encoding="utf-8")
 
     print(json.dumps({
         "slug": args.slug,
         "split": args.split,
+        "reasoning_effort": args.reasoning,
         "baseline_pass": f"{base_res['passed']}/{base_res['total']} ({base_res['pass_rate']}%)",
         "adapted_pass": f"{adap_res['passed']}/{adap_res['total']} ({adap_res['pass_rate']}%)",
         "lift_pp": lift_pp,
+        "ceiling_non_discriminating": ceiling,
+        "status": man["status"],
     }, indent=2))
     return 0
 
@@ -521,13 +804,21 @@ def cmd_climb(args: argparse.Namespace) -> int:
     root = pathlib.Path(args.root).resolve()
     pack_dir = root / args.slug
     incoda_p = pack_dir / "INCODA.md"
+    man = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+    tier = str(man.get("tier") or "full")
+    budget = min(int(man.get("token_budget") or TIER_CEILINGS.get(tier, TOKEN_CEILING)), TIER_CEILINGS.get(tier, TOKEN_CEILING))
     cur_text = incoda_p.read_text(encoding="utf-8")
+    best_text = cur_text
 
     cur_dev = eval_pack_split(pack_dir, "dev", cur_text)
+    if cur_dev["infra_errors"] > 0:
+        print("[climb] aborted on infra error", file=sys.stderr)
+        return 3
+    best_dev = cur_dev
     print(f"[climb] {args.slug} round 0 dev={cur_dev['passed']}/{cur_dev['total']} ({cur_dev['pass_rate']}%)", flush=True)
 
     for rnd in range(1, args.rounds + 1):
-        fails = [r for r in cur_dev["results"] if not r["pass"]]
+        fails = [r for r in best_dev["results"] if not r["pass"]]
         if not fails:
             print(f"[climb] {args.slug} dev already 100%!", flush=True)
             break
@@ -536,79 +827,44 @@ def cmd_climb(args: argparse.Namespace) -> int:
             f"Tighten the InCoDa byte-0 adaptation pack below to fix ONLY the observed mechanical oracle failures on dev.\n"
             f"HARD CONSTRAINTS:\n"
             f"1. Keep line 1 starting with `[INCODA-PREFIX:` and final line `[INCODA-END]`.\n"
-            f"2. Total length MUST stay <= 2,400 tokens (<= 9,600 bytes).\n"
-            f"3. Zero timestamps, zero UUIDs, zero /data/ paths, zero U+2014 em dashes.\n"
-            f"4. Return ONLY the full updated INCODA.md text (no extra prose outside fences).\n\n"
+            f"2. Total length MUST stay <= {budget} tokens (tier={tier}).\n"
+            f"3. Zero timestamps, zero dates, zero UUIDs, zero /data/ or /home/ paths, zero U+2014 em dashes.\n"
+            f"4. Return ONLY the full updated INCODA.md text.\n\n"
             f"Observed mechanical failures:\n{fail_summary}\n\n"
-            f"Current INCODA.md:\n{cur_text}"
+            f"Current INCODA.md:\n{best_text}"
         )
         cand_raw, _ = call_ember_eval(None, prompt, args.slug, f"climb-r{rnd}", f"incoda-climb-{args.slug}")
-        cand = cand_raw.replace("\u2014", " - ")
-        s_i = cand.find("[INCODA-PREFIX:")
-        e_i = cand.rfind("[INCODA-END]")
-        if s_i != -1 and e_i != -1 and e_i > s_i:
-            cand = cand[s_i : e_i + len("[INCODA-END]")].strip() + "\n"
-        else:
-            cand = extract_code_block(cand, ("markdown", "md", "text", "")).strip() + "\n"
-        if not cand.startswith("[INCODA-PREFIX:") or not cand.strip().endswith("[INCODA-END]") or est_tokens(cand) > TOKEN_CEILING:
-            print(f"[climb] round {rnd} rejected candidate (format/token guard)", flush=True)
+        if "\u2014" in cand_raw:
+            print(f"[climb] round {rnd} REFUSED candidate (U+2014 em dash present)", flush=True)
+            continue
+        s_i = cand_raw.find("[INCODA-PREFIX:")
+        e_i = cand_raw.rfind("[INCODA-END]")
+        cand = (cand_raw[s_i : e_i + len("[INCODA-END]")].strip() + "\n") if (s_i != -1 and e_i > s_i) else (extract_code_block(cand_raw, ("markdown", "md", "")).strip() + "\n")
+        if not cand.startswith("[INCODA-PREFIX:") or not cand.strip().endswith("[INCODA-END]") or est_tokens(cand) > budget or FORBIDDEN_DYNAMIC_RE.search(cand):
+            print(f"[climb] round {rnd} rejected candidate (format/token/dynamic guard)", flush=True)
             continue
         cand_dev = eval_pack_split(pack_dir, "dev", cand)
+        if cand_dev["infra_errors"] > 0:
+            print(f"[climb] round {rnd} infra error, skipping", flush=True)
+            continue
         print(f"[climb] round {rnd} cand dev={cand_dev['passed']}/{cand_dev['total']} ({cand_dev['pass_rate']}%)", flush=True)
-        if cand_dev["pass_rate"] > cur_dev["pass_rate"]:
-            # Verify non-regression on sealed unseen split before promoting!
-            cur_unseen = eval_pack_split(pack_dir, "unseen", cur_text)
-            cand_unseen = eval_pack_split(pack_dir, "unseen", cand)
-            print(f"[climb] round {rnd} unseen cur={cur_unseen['pass_rate']}% cand={cand_unseen['pass_rate']}%", flush=True)
-            if cand_unseen["pass_rate"] >= cur_unseen["pass_rate"]:
-                incoda_p.write_text(cand, encoding="utf-8")
-                cur_text = cand
-                cur_dev = cand_dev
-                validate_pack(pack_dir, fix_hashes=True)
-                print(f"[climb] PROMOTED round {rnd} for {args.slug}!", flush=True)
-    return 0
+        if cand_dev["pass_rate"] > best_dev["pass_rate"]:
+            best_text = cand
+            best_dev = cand_dev
 
-
-def cmd_synth(args: argparse.Namespace) -> int:
-    root = pathlib.Path(args.root).resolve()
-    pack_dir = root / args.slug
-    prompt = (
-        f"Create a complete MOGOS InCoDa (`mogos.incoda/1`) byte-0 adaptation pack for slug `{args.slug}`.\n"
-        f"Domain: {args.domain}\nOracle kind: {args.oracle}\n"
-        f"Rules: line 1 MUST be `[INCODA-PREFIX: {args.slug} | v1.0.0 | IMMUTABLE | PINNED_BYTE_0]`, "
-        f"final line MUST be `[INCODA-END]`, <= 2,000 tokens, dense laws + exact traps + 2 golden worked examples, "
-        f"zero timestamps/UUIDs/em-dashes. Return ONLY the INCODA.md content."
-    )
-    txt, _ = call_ember_eval(None, prompt, args.slug, "synth", f"incoda-synth-{args.slug}")
-    body = extract_code_block(txt, ("markdown", "md", "")).replace("\u2014", " - ").strip() + "\n"
-    pack_dir.mkdir(parents=True, exist_ok=True)
-    (pack_dir / "bench").mkdir(exist_ok=True)
-    (pack_dir / "INCODA.md").write_text(body, encoding="utf-8")
-    man = {
-        "schema": "mogos.incoda/1",
-        "id": f"incoda_{uuidv7_hex()}",
-        "slug": args.slug,
-        "title": args.domain[:80],
-        "version": "1.0.0",
-        "domain": args.slug.replace("-", "_"),
-        "oracle_kind": args.oracle,
-        "target_models": [MODEL_ID],
-        "token_budget": TOKEN_CEILING,
-        "actual_tokens_est": est_tokens(body),
-        "byte0_sha256": sha256_file(pack_dir / "INCODA.md"),
-        "visibility": "open_cleanroom",
-        "license": "Apache-2.0",
-        "status": "candidate",
-        "metrics": {},
-        "used_by": [],
-    }
-    (pack_dir / "manifest.json").write_text(json.dumps(man, indent=2) + "\n", encoding="utf-8")
-    print(f"Synthesized {pack_dir} ({man['actual_tokens_est']} est tokens)")
+    # Sealed unseen touched ONCE only if dev strictly improved!
+    if best_text != cur_text:
+        cur_unseen = eval_pack_split(pack_dir, "unseen", cur_text)
+        cand_unseen = eval_pack_split(pack_dir, "unseen", best_text)
+        print(f"[climb] final sealed unseen cur={cur_unseen['pass_rate']}% cand={cand_unseen['pass_rate']}%", flush=True)
+        if cand_unseen["infra_errors"] == 0 and cand_unseen["pass_rate"] >= cur_unseen["pass_rate"]:
+            incoda_p.write_text(best_text, encoding="utf-8")
+            validate_pack(pack_dir, fix_hashes=True)
+            print(f"[climb] PROMOTED best candidate for {args.slug}!", flush=True)
     return 0
 
 
 def cmd_pack(args: argparse.Namespace) -> int:
-    """Compile modular layers/*.md into one continuous byte-0 immutable INCODA.md CachePack."""
     root = pathlib.Path(args.root).resolve()
     pack_dir = root / args.slug
     layers_dir = pack_dir / "layers"
@@ -617,58 +873,47 @@ def cmd_pack(args: argparse.Namespace) -> int:
         return 2
     man_p = pack_dir / "manifest.json"
     man = json.loads(man_p.read_text(encoding="utf-8"))
-    ver = str(man.get("version") or "2.0.0")
-    tier = str(man.get("tier") or "full")
-    layer_files = sorted(p for p in layers_dir.glob("*.md") if p.is_file())
-    if not layer_files:
-        print(f"FAIL: no *.md layers in {layers_dir}", file=sys.stderr)
-        return 2
-    parts = [f"[INCODA-PREFIX: {args.slug} | v{ver} | tier={tier} | IMMUTABLE | PINNED_BYTE_0 | NEVER_COMPACT]"]
-    for lf in layer_files:
-        txt = lf.read_text(encoding="utf-8").replace("\u2014", " - ").strip()
-        parts.append(f"\n<!-- LAYER: {lf.name} -->\n{txt}")
-    parts.append("\n[INCODA-END]\n")
-    compiled = "\n".join(parts)
-    incoda_p = pack_dir / "INCODA.md"
-    incoda_p.write_text(compiled, encoding="utf-8")
+    for lf in sorted(layers_dir.glob("*.md")):
+        if "\u2014" in lf.read_text(encoding="utf-8"):
+            print(f"REFUSED: U+2014 em dash in {lf}", file=sys.stderr)
+            return 2
+    compiled_bytes, layer_names = compile_layers_bytes(pack_dir, man)
+    (pack_dir / "INCODA.md").write_bytes(compiled_bytes)
     errs, summ = validate_pack(pack_dir, fix_hashes=True)
     if errs:
         for e in errs:
             print(f"FAIL: {e}", file=sys.stderr)
         return 1
-    print(f"PACKED {args.slug} ({len(layer_files)} layers -> {summ['tokens_est']} est tokens, sha={summ['byte0_sha256'][:12]})")
+    print(f"PACKED {args.slug} ({len(layer_names)} layers -> {summ['tokens_est']} est tokens, sha={summ['byte0_sha256'][:12]})")
     return 0
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="IncodaFab: MOGOS In-Context Adaptation Factory (v2)")
+    ap = argparse.ArgumentParser(description="IncodaFab v2.1: MOGOS In-Context Adaptation Factory")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p_val = sub.add_parser("validate")
-    p_val.add_argument("--root", default="00-CORE/incodas")
+    p_val.add_argument("--root", default=DEFAULT_ROOT)
     p_val.add_argument("--fix-hashes", action="store_true")
+    p_val.add_argument("--check-catalog", action="store_true")
     p_val.add_argument("--min-packs", type=int, default=1)
 
     p_pk = sub.add_parser("pack")
     p_pk.add_argument("--slug", required=True)
-    p_pk.add_argument("--root", default="00-CORE/incodas")
+    p_pk.add_argument("--root", default=DEFAULT_ROOT)
 
     p_ev = sub.add_parser("eval")
     p_ev.add_argument("--slug", required=True)
     p_ev.add_argument("--split", choices=("dev", "unseen"), default="dev")
-    p_ev.add_argument("--root", default="00-CORE/incodas")
+    p_ev.add_argument("--root", default=DEFAULT_ROOT)
     p_ev.add_argument("--limit", type=int, default=0)
+    p_ev.add_argument("--k", type=int, default=1)
+    p_ev.add_argument("--reasoning", choices=ALLOWED_REASONING, default="max")
 
     p_cl = sub.add_parser("climb")
     p_cl.add_argument("--slug", required=True)
     p_cl.add_argument("--rounds", type=int, default=2)
-    p_cl.add_argument("--root", default="00-CORE/incodas")
-
-    p_sy = sub.add_parser("synth")
-    p_sy.add_argument("--slug", required=True)
-    p_sy.add_argument("--domain", required=True)
-    p_sy.add_argument("--oracle", default="python_exec")
-    p_sy.add_argument("--root", default="00-CORE/incodas")
+    p_cl.add_argument("--root", default=DEFAULT_ROOT)
 
     args = ap.parse_args()
     if args.cmd == "validate":
@@ -679,8 +924,6 @@ def main() -> int:
         return cmd_eval(args)
     if args.cmd == "climb":
         return cmd_climb(args)
-    if args.cmd == "synth":
-        return cmd_synth(args)
     return 2
 
 

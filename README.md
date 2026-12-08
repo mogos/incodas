@@ -1,29 +1,30 @@
-# MOGOS InCoDas (`mogos/incodas` & `00-CORE/incodas`)
+# MOGOS InCoDas (`mogos/incodas`)
 
-**InCoDa** (**In-Context Adaptation**) is our open, Apache-2.0 library of immutable, byte-0 KV-cache-pinned domain adaptation packs plus **IncodaFab**, the automated paired A/B evaluator and hill-climber powered by free Meta Muse Ember 1.1.
+Canonical open registry of **In-Context Adaptation (InCoDa)** byte-0 CachePacks (`mogos.incoda/2.1`) and **IncodaFab** (`tools/incodafab.py`), mirrored at `00-CORE/incodas/` in the MOGOS universe.
 
-## Quickstart
+## What Is an InCoDa?
+
+An InCoDa compiles 5 modular layers (`00-persona.md` -> `01-rules.md` -> `02-skills.md` -> `03-tools-scripts.md` -> `04-exemplars.md`) into one continuous, byte-0 immutable `INCODA.md` CachePack (`<= 15,000` tokens across `micro` / `standard` / `full` tiers). Loading it at byte-0 and freezing it across an agent's loop preserves `98%-99%` KV-cache hit while turning general models into domain specialists verified by paired A/B mechanical oracles (`dev` + sealed `unseen`).
+
+See [SPEC.md](SPEC.md) for the complete `mogos.incoda/2.1` specification and [docs/audits/carbon-high-audit-v2.md](docs/audits/carbon-high-audit-v2.md) for the independent Carbon High audit.
+
+## Quick Commands
 
 ```bash
-# 1. Validate all Incodas (schema, byte-0 fences, <=2500 tok ceiling, SHA-256, zero em dashes)
+# Validate all packs, byte-level prefix rules, layer compile parity, hashes & em-dash guard
 bash gate.sh
 
-# 2. Run a live paired A/B benchmark (baseline vs INCODA.md) via Emberfab Gateway v2
-python3 tools/incodafab.py eval --slug unistruct-starscript --split dev
+# Compile a 5-layer pack from <slug>/layers/*.md -> <slug>/INCODA.md
+python3 tools/incodafab.py pack --slug <slug>
 
-# 3. Automatically hill-climb an Incoda on dev.jsonl and verify lift on unseen.jsonl
-python3 tools/incodafab.py climb --slug unistruct-starscript --rounds 2
+# Run paired A/B evaluation (baseline vs adapted, reasoning_effort=max, uncapped streaming)
+python3 tools/incodafab.py eval --slug <slug> --split dev
+python3 tools/incodafab.py eval --slug <slug> --split unseen
 
-# 4. Synthesize a new candidate Incoda pack + dev/unseen benchmarks
-python3 tools/incodafab.py synth --slug my-domain --domain "Target domain description" --oracle python_exec
+# Automated dev-only hill climb (sealed unseen verified only on promotion)
+python3 tools/incodafab.py climb --slug <slug> --rounds 2
 ```
 
-## Structure
+## License
 
-Every Incoda lives in its own subfolder `<slug>/` containing:
-- `INCODA.md`: immutable byte-0 adaptation payload (`<= 2,500` tokens, zero timestamps/UUIDs/em-dashes)
-- `manifest.json`: `mogos.incoda/1` metadata, SHA-256 pin, and paired A/B eval metrics
-- `bench/dev.jsonl`: development oracle tasks for hill-climbing
-- `bench/unseen.jsonl`: sealed unseen oracle tasks for promotion gating
-
-See [SPEC.md](SPEC.md) for the full `mogos.incoda/1` contract and [CATALOG.json](CATALOG.json) for the machine-readable index.
+Apache-2.0 (`open_cleanroom`).
