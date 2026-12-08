@@ -1,0 +1,91 @@
+{
+  "schema": "mogos.incoda-eval/1",
+  "ts": "2026-12-08T22:46:11Z",
+  "slug": "om-modelling",
+  "split": "dev",
+  "model": "meta-muse/muse-ember-1.1",
+  "byte0_sha256": "0ffc9b23af7fedba5cf971eaa9604ce14d8643f9ae805fd329f1a8f16c7a16d9",
+  "baseline": {
+    "mode": "baseline",
+    "split": "dev",
+    "passed": 0,
+    "total": 2,
+    "pass_rate": 0.0,
+    "results": [
+      {
+        "id": "dev-01",
+        "pass": false,
+        "detail": "om_rkgw33wz/model.om:3:23: declaration must start with a keyword token; expected om 0.1 followed by model NAME and declarations; see docs/LANGUAGE.md\n/data/tmp/incoda_om_rkgw33wz/model.om:3:23: declaration must start with a keyword token; e",
+        "usage": {
+          "completion_tokens": 980,
+          "prompt_tokens": 113,
+          "total_tokens": 1093,
+          "completion_tokens_details": {
+            "reasoning_tokens": 863
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "dev-02",
+        "pass": false,
+        "detail": "oda_om_bbb0tcf_/model.om:3:21: declaration must start with a keyword token; expected om 0.1 followed by model NAME and declarations; see docs/LANGUAGE.md\n/data/tmp/incoda_om_bbb0tcf_/model.om:3:21: declaration must start with a keyword toke",
+        "usage": {
+          "completion_tokens": 874,
+          "prompt_tokens": 126,
+          "total_tokens": 1000,
+          "completion_tokens_details": {
+            "reasoning_tokens": 729
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "dev",
+    "passed": 2,
+    "total": 2,
+    "pass_rate": 100.0,
+    "results": [
+      {
+        "id": "dev-01",
+        "pass": true,
+        "detail": "\"action\":\"inc\",\"before\":\"bd8bab70017cc92ff5d5575f259ad87f39abf5597f82c58b64c3d05fc652717f\",\"after\":\"605117dc449063cbc2cd3c2df4d8e992ddb16b82ebd293f43382a27eef404207\",\"changed\":{\"c\":\"4\"}}],\"final\":{\"depth\":\"4\",\"values\":{\"c\":\"4\"}},\"claim\":\"ca",
+        "usage": {
+          "completion_tokens": 411,
+          "prompt_tokens": 2905,
+          "total_tokens": 3316,
+          "completion_tokens_details": {
+            "reasoning_tokens": 311
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "dev-02",
+        "pass": true,
+        "detail": "_echo_claims\":[],\"allowed_vacuous\":[],\"warnings\":[],\"fixpoint\":\"true\",\"horizon_cut_states\":\"0\",\"bound\":\"saturated@4\",\"search_cut_states\":\"0\",\"store\":\"compact\",\"store_bytes\":\"540672\",\"peak_bytes\":\"540672\",\"failing_claims\":[],\"counterexamples",
+        "usage": {
+          "completion_tokens": 361,
+          "prompt_tokens": 2918,
+          "total_tokens": 3279,
+          "completion_tokens_details": {
+            "reasoning_tokens": 234
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 2804
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": 100.0
+}

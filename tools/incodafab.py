@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""IncodaFab: Mechanical Validator, Paired A/B Evaluator, Hill-Climber & Synthesizer for MOGOS InCoDas.
+"""IncodaFab: Mechanical Validator, CachePack Compiler, Paired A/B Evaluator, Hill-Climber & Synthesizer for MOGOS InCoDas (v1/v2).
 
 Usage:
   incodafab.py validate [--root <dir>] [--fix-hashes] [--min-packs 10]
+  incodafab.py pack     --slug <slug> [--root <dir>]
   incodafab.py eval     --slug <slug> [--split dev|unseen] [--root <dir>] [--limit N]
   incodafab.py climb    --slug <slug> [--rounds 2] [--root <dir>]
   incodafab.py synth    --slug <slug> --domain "<desc>" --oracle <kind> [--root <dir>]
@@ -36,7 +37,8 @@ DESIGN_GUARD_SH = os.environ.get(
 )
 
 SKIP_DIRS = {".git", "tools", "__pycache__", ".github", "docs"}
-TOKEN_CEILING = 2500
+TIER_CEILINGS = {"micro": 2500, "standard": 8000, "full": 15000}
+TOKEN_CEILING = 15000
 MAX_BYTES = TOKEN_CEILING * 4
 FORBIDDEN_DYNAMIC_RE = re.compile(
     r"\b20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}|\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b|/data/\.worktrees/|/data/tmp/",
@@ -100,7 +102,7 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
     if not lines or lines[-1].strip() != "[INCODA-END]":
         errs.append(f"{slug}: INCODA.md final line must be [INCODA-END]")
     if tok_est > TOKEN_CEILING:
-        errs.append(f"{slug}: INCODA.md exceeds token ceiling ({tok_est} > {TOKEN_CEILING})")
+        errs.append(f"{slug}: INCODA.md exceeds global v2 token ceiling ({tok_est} > {TOKEN_CEILING})")
     m_dyn = FORBIDDEN_DYNAMIC_RE.search(text)
     if m_dyn:
         errs.append(f"{slug}: dynamic cache-busting token in INCODA.md ({m_dyn.group(0)})")
@@ -111,8 +113,13 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
         errs.append(f"{slug}: invalid manifest.json ({e})")
         return errs, {}
 
-    if man.get("schema") != "mogos.incoda/1":
-        errs.append(f"{slug}: manifest schema must be mogos.incoda/1")
+    if man.get("schema") not in ("mogos.incoda/1", "mogos.incoda/2"):
+        errs.append(f"{slug}: manifest schema must be mogos.incoda/1 or mogos.incoda/2")
+    tier = str(man.get("tier") or ("micro" if man.get("schema") == "mogos.incoda/1" else "full"))
+    tier_cap = TIER_CEILINGS.get(tier, TOKEN_CEILING)
+    declared_budget = min(int(man.get("token_budget") or tier_cap), TOKEN_CEILING)
+    if tok_est > declared_budget:
+        errs.append(f"{slug}: INCODA.md exceeds {tier} budget ({tok_est} > {declared_budget})")
     if man.get("slug") != slug:
         errs.append(f"{slug}: manifest slug '{man.get('slug')}' != dir '{slug}'")
     if man.get("visibility") != "open_cleanroom":
@@ -290,9 +297,11 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
         if "\u2014" in html:
             return False, "em_dash_present"
         low = html.lower()
-        for bad in spec.get("forbid_substrings") or ["monospace", "ui-monospace", "dm mono", "#000000", "<select", "mogosflame", "inter"]:
+        for bad in spec.get("forbid_substrings") or ["monospace", "ui-monospace", "dm mono", "#000000", "<select", "mogosflame"]:
             if bad.lower() in low:
                 return False, f"forbidden_token:{bad}"
+        if re.search(r"font-family\s*:[^;{}]*\b(inter|space grotesk|roboto|arial)\b", low):
+            return False, "forbidden_font_family"
         for req in spec.get("require_substrings") or ["data-theme", "instrument sans", "999px"]:
             if req.lower() not in low:
                 return False, f"missing_token:{req}"
@@ -304,6 +313,36 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
                 if proc.returncode != 0:
                     return False, (proc.stdout + proc.stderr)[-400:]
         return True, "DESIGN_GUARD_PASS"
+
+    if kind == "repo_tree_hygiene":
+        raw = extract_code_block(response_text, ("json", ""))
+        try:
+            obj = json.loads(raw)
+        except Exception as e:
+            return False, f"invalid_json:{e}"
+        paths = obj.get("paths") if isinstance(obj, dict) else (obj if isinstance(obj, list) else None)
+        if not isinstance(paths, list) or len(paths) < int(spec.get("min_paths", 4)):
+            return False, "missing_paths_list"
+        str_paths = [str(x).strip().lstrip("./") for x in paths]
+        allowed_root_docs = {"README.md", "AGENTS.md", "LICENSE", "CHANGELOG.md", "ARCHITECTURE.md"}
+        for p in str_paths:
+            parts = [seg for seg in p.split("/") if seg]
+            if not parts:
+                continue
+            # No stray top-level markdown docs outside canonical root docs
+            if len(parts) == 1 and parts[0].endswith(".md") and parts[0] not in allowed_root_docs:
+                return False, f"stray_root_doc:{p}"
+            # Enforce hierarchical nesting over hyphen-soup on directory segments
+            for dseg in parts[:-1]:
+                if "-" in dseg and dseg not in ("00-CORE", "01-SPECS", "05-WEB"):
+                    return False, f"hyphenated_dir_segment:{dseg}_in_{p}"
+        for must_have in spec.get("require_prefixes") or []:
+            if not any(p.startswith(must_have) for p in str_paths):
+                return False, f"missing_prefix:{must_have}"
+        for forbid in spec.get("forbid_paths") or []:
+            if any(forbid in p for p in str_paths):
+                return False, f"forbidden_path:{forbid}"
+        return True, "REPO_TREE_HYGIENE_PASS"
 
     if kind == "json_schema":
         raw = extract_code_block(response_text, ("json", ""))
@@ -365,8 +404,8 @@ def call_ember_eval(system_prompt: str | None, user_prompt: str, slug: str, tag:
     payload = {
         "model": MODEL_ID,
         "messages": msgs,
-        "reasoning_effort": "low",
-        "max_tokens": 8192,
+        "reasoning_effort": "max",
+        "max_tokens": 32768,
         "temperature": 0.2,
         "prompt_cache_key": cache_key,
         "stream": False,
@@ -487,8 +526,13 @@ def cmd_climb(args: argparse.Namespace) -> int:
             f"Current INCODA.md:\n{cur_text}"
         )
         cand_raw, _ = call_ember_eval(None, prompt, args.slug, f"climb-r{rnd}", f"incoda-climb-{args.slug}")
-        cand = extract_code_block(cand_raw, ("markdown", "md", "text", ""))
-        cand = cand.replace("\u2014", " - ").strip() + "\n"
+        cand = cand_raw.replace("\u2014", " - ")
+        s_i = cand.find("[INCODA-PREFIX:")
+        e_i = cand.rfind("[INCODA-END]")
+        if s_i != -1 and e_i != -1 and e_i > s_i:
+            cand = cand[s_i : e_i + len("[INCODA-END]")].strip() + "\n"
+        else:
+            cand = extract_code_block(cand, ("markdown", "md", "text", "")).strip() + "\n"
         if not cand.startswith("[INCODA-PREFIX:") or not cand.strip().endswith("[INCODA-END]") or est_tokens(cand) > TOKEN_CEILING:
             print(f"[climb] round {rnd} rejected candidate (format/token guard)", flush=True)
             continue
@@ -546,14 +590,51 @@ def cmd_synth(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_pack(args: argparse.Namespace) -> int:
+    """Compile modular layers/*.md into one continuous byte-0 immutable INCODA.md CachePack."""
+    root = pathlib.Path(args.root).resolve()
+    pack_dir = root / args.slug
+    layers_dir = pack_dir / "layers"
+    if not layers_dir.is_dir():
+        print(f"FAIL: missing {layers_dir}", file=sys.stderr)
+        return 2
+    man_p = pack_dir / "manifest.json"
+    man = json.loads(man_p.read_text(encoding="utf-8"))
+    ver = str(man.get("version") or "2.0.0")
+    tier = str(man.get("tier") or "full")
+    layer_files = sorted(p for p in layers_dir.glob("*.md") if p.is_file())
+    if not layer_files:
+        print(f"FAIL: no *.md layers in {layers_dir}", file=sys.stderr)
+        return 2
+    parts = [f"[INCODA-PREFIX: {args.slug} | v{ver} | tier={tier} | IMMUTABLE | PINNED_BYTE_0 | NEVER_COMPACT]"]
+    for lf in layer_files:
+        txt = lf.read_text(encoding="utf-8").replace("\u2014", " - ").strip()
+        parts.append(f"\n<!-- LAYER: {lf.name} -->\n{txt}")
+    parts.append("\n[INCODA-END]\n")
+    compiled = "\n".join(parts)
+    incoda_p = pack_dir / "INCODA.md"
+    incoda_p.write_text(compiled, encoding="utf-8")
+    errs, summ = validate_pack(pack_dir, fix_hashes=True)
+    if errs:
+        for e in errs:
+            print(f"FAIL: {e}", file=sys.stderr)
+        return 1
+    print(f"PACKED {args.slug} ({len(layer_files)} layers -> {summ['tokens_est']} est tokens, sha={summ['byte0_sha256'][:12]})")
+    return 0
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description="IncodaFab: MOGOS In-Context Adaptation Factory")
+    ap = argparse.ArgumentParser(description="IncodaFab: MOGOS In-Context Adaptation Factory (v2)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p_val = sub.add_parser("validate")
     p_val.add_argument("--root", default="00-CORE/incodas")
     p_val.add_argument("--fix-hashes", action="store_true")
     p_val.add_argument("--min-packs", type=int, default=1)
+
+    p_pk = sub.add_parser("pack")
+    p_pk.add_argument("--slug", required=True)
+    p_pk.add_argument("--root", default="00-CORE/incodas")
 
     p_ev = sub.add_parser("eval")
     p_ev.add_argument("--slug", required=True)
@@ -575,6 +656,8 @@ def main() -> int:
     args = ap.parse_args()
     if args.cmd == "validate":
         return cmd_validate(args)
+    if args.cmd == "pack":
+        return cmd_pack(args)
     if args.cmd == "eval":
         return cmd_eval(args)
     if args.cmd == "climb":

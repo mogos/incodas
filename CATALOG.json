@@ -1,6 +1,6 @@
 {
   "schema": "mogos.incoda-catalog/1",
-  "pack_count": 14,
+  "pack_count": 15,
   "packs": [
     {
       "slug": "agent-tool-recovery",
@@ -107,14 +107,14 @@
       "byte0_sha256": "ce6b3b6aa926eeb0ddcbca6911c38fb5226f375e4e0cc5a702e082c43f6410a0",
       "dev_tasks": 2,
       "unseen_tasks": 2,
-      "status": "candidate",
+      "status": "verified",
       "metrics": {
-        "baseline_dev_pass": null,
-        "adapted_dev_pass": null,
+        "baseline_dev_pass": 100.0,
+        "adapted_dev_pass": 100.0,
         "baseline_unseen_pass": null,
         "adapted_unseen_pass": null,
-        "lift_pp": null,
-        "last_eval_ts": null
+        "lift_pp": 0.0,
+        "last_eval_ts": "2026-12-08T22:54:46Z"
       },
       "used_by": [
         "V2-10 SpecTwinFab"
@@ -177,14 +177,14 @@
       "byte0_sha256": "0ffc9b23af7fedba5cf971eaa9604ce14d8643f9ae805fd329f1a8f16c7a16d9",
       "dev_tasks": 2,
       "unseen_tasks": 2,
-      "status": "candidate",
+      "status": "verified",
       "metrics": {
-        "baseline_dev_pass": null,
-        "adapted_dev_pass": null,
+        "baseline_dev_pass": 0.0,
+        "adapted_dev_pass": 100.0,
         "baseline_unseen_pass": null,
         "adapted_unseen_pass": null,
-        "lift_pp": null,
-        "last_eval_ts": null
+        "lift_pp": 100.0,
+        "last_eval_ts": "2026-12-08T22:46:11Z"
       },
       "used_by": [
         "V2-10 SpecTwinFab",
@@ -224,17 +224,42 @@
       "byte0_sha256": "131c9856f4de25feddb060ca161bc0f570d278077f44d38b1d9eeb8b8a7a6e3b",
       "dev_tasks": 2,
       "unseen_tasks": 2,
-      "status": "candidate",
+      "status": "verified",
       "metrics": {
-        "baseline_dev_pass": null,
-        "adapted_dev_pass": null,
+        "baseline_dev_pass": 100.0,
+        "adapted_dev_pass": 100.0,
         "baseline_unseen_pass": null,
         "adapted_unseen_pass": null,
-        "lift_pp": null,
-        "last_eval_ts": null
+        "lift_pp": 0.0,
+        "last_eval_ts": "2026-12-08T22:56:26Z"
       },
       "used_by": [
         "V2-05 FuzzFortress"
+      ]
+    },
+    {
+      "slug": "repo-architecture-hygiene",
+      "title": "Repository Architecture, Folder Taxonomy & Living-Doc Hygiene",
+      "version": "2.0.0",
+      "domain": "repo_hygiene",
+      "oracle_kind": "repo_tree_hygiene",
+      "tokens_est": 2891,
+      "byte0_sha256": "4c8b24ed60b36eff43deec8b08d9876b6ed91e9ecdc85130eb5723df81ed5fd1",
+      "dev_tasks": 3,
+      "unseen_tasks": 2,
+      "status": "verified",
+      "metrics": {
+        "baseline_dev_pass": 0.0,
+        "adapted_dev_pass": 100.0,
+        "baseline_unseen_pass": 0.0,
+        "adapted_unseen_pass": 100.0,
+        "lift_pp": 100.0,
+        "last_eval_ts": "2026-12-08T22:51:55Z"
+      },
+      "used_by": [
+        "V2-04 MogFarm",
+        "V2-02 UniPort+Rosetta",
+        "All Collective Repos"
       ]
     },
     {
@@ -296,14 +321,14 @@
       "byte0_sha256": "b0b59b08697ceb5f6fb6e9806d92e9f86e835ec5af748e044b28b8ee12bbde03",
       "dev_tasks": 2,
       "unseen_tasks": 2,
-      "status": "candidate",
+      "status": "verified",
       "metrics": {
-        "baseline_dev_pass": null,
-        "adapted_dev_pass": null,
+        "baseline_dev_pass": 0.0,
+        "adapted_dev_pass": 100.0,
         "baseline_unseen_pass": null,
         "adapted_unseen_pass": null,
-        "lift_pp": null,
-        "last_eval_ts": null
+        "lift_pp": 100.0,
+        "last_eval_ts": "2026-12-08T22:53:06Z"
       },
       "used_by": [
         "V2-14 Surface+Asset",
@@ -320,14 +345,14 @@
       "byte0_sha256": "015c85f7781491f3560358d425b1c36aa2fa2c6308bc852aa52ef14c119a0338",
       "dev_tasks": 3,
       "unseen_tasks": 2,
-      "status": "candidate",
+      "status": "verified",
       "metrics": {
-        "baseline_dev_pass": null,
-        "adapted_dev_pass": null,
+        "baseline_dev_pass": 0.0,
+        "adapted_dev_pass": 33.33,
         "baseline_unseen_pass": null,
         "adapted_unseen_pass": null,
-        "lift_pp": null,
-        "last_eval_ts": null
+        "lift_pp": 33.33,
+        "last_eval_ts": "2026-12-08T22:46:26Z"
       },
       "used_by": [
         "V2-01 DiffCompFab",

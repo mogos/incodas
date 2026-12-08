@@ -1,0 +1,32 @@
+{
+  "schema": "mogos.incoda/2",
+  "id": "incoda_01a257d900017f1a8b2c4d6e8f0a1b2c",
+  "slug": "repo-architecture-hygiene",
+  "title": "Repository Architecture, Folder Taxonomy & Living-Doc Hygiene",
+  "version": "2.0.0",
+  "tier": "full",
+  "domain": "repo_hygiene",
+  "oracle_kind": "repo_tree_hygiene",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "token_budget": 15000,
+  "actual_tokens_est": 2891,
+  "byte0_sha256": "4c8b24ed60b36eff43deec8b08d9876b6ed91e9ecdc85130eb5723df81ed5fd1",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "verified",
+  "metrics": {
+    "baseline_dev_pass": 0.0,
+    "adapted_dev_pass": 100.0,
+    "baseline_unseen_pass": 0.0,
+    "adapted_unseen_pass": 100.0,
+    "lift_pp": 100.0,
+    "last_eval_ts": "2026-12-08T22:51:55Z"
+  },
+  "used_by": [
+    "V2-04 MogFarm",
+    "V2-02 UniPort+Rosetta",
+    "All Collective Repos"
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "schema": "mogos.incoda-eval/1",
+  "ts": "2026-12-08T22:54:46Z",
+  "slug": "grandos-relos-osmos-specs",
+  "split": "dev",
+  "model": "meta-muse/muse-ember-1.1",
+  "byte0_sha256": "ce6b3b6aa926eeb0ddcbca6911c38fb5226f375e4e0cc5a702e082c43f6410a0",
+  "baseline": {
+    "mode": "baseline",
+    "split": "dev",
+    "passed": 2,
+    "total": 2,
+    "pass_rate": 100.0,
+    "results": [
+      {
+        "id": "dev-01",
+        "pass": true,
+        "detail": "OK\n",
+        "usage": {
+          "completion_tokens": 14255,
+          "prompt_tokens": 98,
+          "total_tokens": 14353,
+          "completion_tokens_details": {
+            "reasoning_tokens": 13347
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "dev-02",
+        "pass": true,
+        "detail": "OK\n",
+        "usage": {
+          "completion_tokens": 2178,
+          "prompt_tokens": 100,
+          "total_tokens": 2278,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2087
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "dev",
+    "passed": 2,
+    "total": 2,
+    "pass_rate": 100.0,
+    "results": [
+      {
+        "id": "dev-01",
+        "pass": true,
+        "detail": "OK\n",
+        "usage": {
+          "completion_tokens": 5137,
+          "prompt_tokens": 543,
+          "total_tokens": 5680,
+          "completion_tokens_details": {
+            "reasoning_tokens": 4429
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "dev-02",
+        "pass": true,
+        "detail": "OK\n",
+        "usage": {
+          "completion_tokens": 2213,
+          "prompt_tokens": 545,
+          "total_tokens": 2758,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2122
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": 0.0
+}

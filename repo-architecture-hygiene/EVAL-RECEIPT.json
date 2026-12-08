@@ -1,0 +1,91 @@
+{
+  "schema": "mogos.incoda-eval/1",
+  "ts": "2026-12-08T22:51:55Z",
+  "slug": "repo-architecture-hygiene",
+  "split": "unseen",
+  "model": "meta-muse/muse-ember-1.1",
+  "byte0_sha256": "4c8b24ed60b36eff43deec8b08d9876b6ed91e9ecdc85130eb5723df81ed5fd1",
+  "baseline": {
+    "mode": "baseline",
+    "split": "unseen",
+    "passed": 0,
+    "total": 2,
+    "pass_rate": 0.0,
+    "results": [
+      {
+        "id": "unseen-01",
+        "pass": false,
+        "detail": "stray_root_doc:ONBOARDING.md",
+        "usage": {
+          "completion_tokens": 459,
+          "prompt_tokens": 70,
+          "total_tokens": 529,
+          "completion_tokens_details": {
+            "reasoning_tokens": 406
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "unseen-02",
+        "pass": false,
+        "detail": "stray_root_doc:EVAL_NOTES.md",
+        "usage": {
+          "completion_tokens": 592,
+          "prompt_tokens": 78,
+          "total_tokens": 670,
+          "completion_tokens_details": {
+            "reasoning_tokens": 534
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "unseen",
+    "passed": 2,
+    "total": 2,
+    "pass_rate": 100.0,
+    "results": [
+      {
+        "id": "unseen-01",
+        "pass": true,
+        "detail": "REPO_TREE_HYGIENE_PASS",
+        "usage": {
+          "completion_tokens": 474,
+          "prompt_tokens": 3177,
+          "total_tokens": 3651,
+          "completion_tokens_details": {
+            "reasoning_tokens": 417
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 3060
+          }
+        }
+      },
+      {
+        "id": "unseen-02",
+        "pass": true,
+        "detail": "REPO_TREE_HYGIENE_PASS",
+        "usage": {
+          "completion_tokens": 541,
+          "prompt_tokens": 3185,
+          "total_tokens": 3726,
+          "completion_tokens_details": {
+            "reasoning_tokens": 477
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 3060
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": 100.0
+}

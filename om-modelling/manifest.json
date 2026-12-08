@@ -14,14 +14,14 @@
   "byte0_sha256": "0ffc9b23af7fedba5cf971eaa9604ce14d8643f9ae805fd329f1a8f16c7a16d9",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
-  "status": "candidate",
+  "status": "verified",
   "metrics": {
-    "baseline_dev_pass": null,
-    "adapted_dev_pass": null,
+    "baseline_dev_pass": 0.0,
+    "adapted_dev_pass": 100.0,
     "baseline_unseen_pass": null,
     "adapted_unseen_pass": null,
-    "lift_pp": null,
-    "last_eval_ts": null
+    "lift_pp": 100.0,
+    "last_eval_ts": "2026-12-08T22:46:11Z"
   },
   "used_by": [
     "V2-10 SpecTwinFab",

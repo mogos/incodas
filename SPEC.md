@@ -1,16 +1,37 @@
-# InCoDa Specification (`mogos.incoda/1`)
+# InCoDa Specification (`mogos.incoda/2` - Compressed Skill+Tool+Rule+Script CachePack)
 
-**InCoDa** (**In-Context Adaptation**, plural **Incodas**) is the MOGOS Collective's canonical format for immutable, byte-0 KV-cache-pinned domain adaptation packs that raise frontier and sub-10B model pass rates on specialized languages, compilers, protocols, design systems, and verification workflows without weight updates.
+**InCoDa** (**In-Context Adaptation**, plural **Incodas**) is the MOGOS Collective's canonical format for immutable, byte-0 KV-cache-pinned cognitive adaptation packs (up to **`15,000` tokens**) that compress **Persona Induction + Hard Rules + Skills + Tool/CLI Cheatsheets + Inline Micro-Scripts + Many-Shot Contrastive Exemplars** into ONE continuous file pinned at the top of an agent's context window.
 
-## 1. Core Concept: Why Incodas Exist
+While the agent loops for tens or hundreds of turns on top of `[INCODA-END]`, the byte-0 prefix remains **100% immutable and uncompacted**, locking `96%-99%` KV-cache hit rates (near-zero marginal billed TPM) while overriding weak pretraining priors with domain mastery.
 
-- **SiLoRAs** adapt model weights (LoRA / DoRA adapters).
-- **Graders** mechanically score outputs (deterministic Dork / DORAK oracles).
-- **Incodas** adapt model behavior **in-context at byte 0** with `>= 95%` KV-cache reuse across thousands of turns and lanes, turning a general model (e.g., `meta-muse/muse-ember-1.1`) into an instant domain specialist with zero training wait and zero extra billed TPM on cached turns.
+---
 
-## 2. Canonical Directory Layout (`mogos/incodas` == `00-CORE/incodas`)
+## 1. Scientific Grounding (In-Context Learning Literature)
 
-Each Incoda lives in its own lowercase kebab-case subfolder:
+`mogos.incoda/2` translates six empirical findings from peer-reviewed ICL and systems literature directly into mechanical pack layout:
+
+1. **Many-Shot In-Context Learning (Agarwal et al., 2024):** Scaling from 2-3 examples to rich many-shot demonstrations (5K-15K tokens) yields log-linear accuracy improvements and overrides strong pretraining habits (e.g., standard JS/TS vs strict `.uni.ts`, flat hyphenated folders vs nested hierarchical trees). **Verified Many-Shot ICL** (using ONLY oracle-verified exemplars) matches or approaches fine-tuning on specialized formal/coding domains.
+2. **Lost in the Middle / U-Shaped Attention Curve (Liu et al., TACL 2024):** Attention is strongest at the **start (byte 0)** and **end (right before the task)** of long contexts and weakest in the middle. `mogos.incoda/2` places **Persona Induction + Hard Refusal Rules at Byte 0**, **Structured Skills & Tool Tables in the Middle**, and **Worked Contrastive Exemplars + a 5-line Pre-Flight Anchor right before `[INCODA-END]`**.
+3. **Contrastive / Negative Few-Shot Demonstrations (Chia et al., 2023; Min et al., 2022):** Pairing real `WRONG` failure examples (exact error code/anti-pattern) directly beside `RIGHT` minimal fixes eliminates recurring pretraining failure modes far faster than positive-only prose.
+4. **Operational Persona Induction (Salewski et al., NeurIPS 2023; MOGOS `persona-architect`):** Generic "you are an expert" fluff adds little; **structured operational persona induction** (exact domain worldview, refusal posture, failure-mode vocabulary, output ritual) placed at byte 0 locks decision framing across long loops.
+5. **Prefix-Shared KV-Cache Economics (Gim et al., MLSys 2024; Zheng et al., NeurIPS 2024):** Pinning an immutable `10K-15K` token CachePack at byte 0 with sticky `prompt_cache_key` amortizes prompt ingestion across 50-500 turns (`96%-99%` cache hit rate, `20x-30x` billed-TPM compression on Meta Muse / cached providers). A single dynamic byte (timestamp, UUID, lane ID) above `[INCODA-END]` destroys cache reuse and is hard-refused.
+6. **Reflective Evolutionary Optimization (Khattab et al. DSPy / MIPROv2 2024; GEPA 2025):** `IncodaFab` evolves packs strictly from **real mechanical oracle failure traces** on `bench/dev.jsonl` and promotes ONLY when the **sealed `bench/unseen.jsonl` holdout** improves or holds above floor (`>= +5pp` lift or `>= 93%` unseen pass).
+
+---
+
+## 2. Pack Tiers & Token Ceilings
+
+| Tier | Token Ceiling | Max Bytes | Intended Use |
+|---|---:|---:|---|
+| `micro` | `<= 2,500` | `10,000` | Narrow syntax/rule booster (single oracle or fast ballast prompt) |
+| `standard` | `<= 8,000` | `32,000` | Full domain pack (persona + rules + compressed skill + tools + 4-8 exemplars) |
+| `full` | **`<= 15,000`** | **`60,000`** | Complete Starpack-grade CachePack (repomix-compiled persona + rules + skills + CLI/scripts + many-shot contrastive bank) |
+
+---
+
+## 3. Canonical 5-Layer CachePack Architecture (`layers/` -> compiled `INCODA.md`)
+
+A `mogos.incoda/2` pack MAY author modular source files under `<slug>/layers/` and compile them deterministically into one continuous `INCODA.md` via `python3 tools/incodafab.py pack --slug <slug>`:
 
 ```text
 00-CORE/incodas/
@@ -21,64 +42,28 @@ Each Incoda lives in its own lowercase kebab-case subfolder:
   tools/
     incodafab.py
   <slug>/
-    INCODA.md            # Immutable byte-0 adaptation payload (<= 2,500 tokens)
-    manifest.json        # Typed mogos.incoda/1 metadata & verified A/B metrics
+    INCODA.md               # Compiled single-file byte-0 immutable CachePack (<= 15,000 tok)
+    manifest.json           # Typed mogos.incoda/2 (or /1) metadata + byte0_sha256 + A/B metrics
+    layers/                 # Optional modular sources compiled into INCODA.md (repomix-style)
+      00-persona.md         # Layer 0 (Byte 0 peak): Operational Persona Induction & Output Ritual
+      01-rules.md           # Layer 1 (Early peak): Hard Refusal Laws & WRONG -> RIGHT Traps
+      02-skills.md          # Layer 2 (Middle): Compressed Operational Skills & Decision Trees
+      03-tools-scripts.md   # Layer 3 (Middle): CLI Cheatsheet, Gate Commands & Inline Micro-Scripts
+      04-exemplars.md       # Layer 4 (End peak): Many-Shot Golden + Contrastive Exemplars + 5-Line Anchor
     bench/
-      dev.jsonl          # Development tasks used by IncodaFab hill-climber
-      unseen.jsonl       # Sealed unseen split (NEVER shown to hill-climber!)
-    EVAL-RECEIPT.json    # Optional latest paired A/B mechanical receipt
+      dev.jsonl             # Development oracle tasks used by IncodaFab hill-climber
+      unseen.jsonl          # Sealed unseen holdout tasks (NEVER shown to hill-climber)
+    EVAL-RECEIPT.json       # Latest paired A/B mechanical receipt
 ```
 
-## 3. Hard Byte-0 Immutability Laws (Mechanically Enforced by `gate.sh`)
+---
 
-1. **Exact Wrapper Fences:** `INCODA.md` MUST begin on line 1-2 with `[INCODA-PREFIX: <slug> | v<semver> | IMMUTABLE | PINNED_BYTE_0]` and end with `[INCODA-END]`.
-2. **Token Ceiling (`<= 2,500` tokens):** Estimated as `ceil(bytes / 4)` (or `<= 10,000` bytes). Compression Is Intelligence: every line must eliminate a real failure class, never pad prose.
-3. **Zero Cache-Busting Entropy:** Zero timestamps (`YYYY-MM-DD`, ISO-8601), zero UUIDs, zero hostnames, zero lane IDs, zero absolute `/data/...` paths inside `INCODA.md`. Every lane using `<slug>@v<X>` sends byte-for-byte identical bytes from offset `0`.
-4. **Zero U+2014 Em Dashes:** Hard-refused everywhere in `INCODA.md`, `manifest.json`, and `bench/*.jsonl`.
-5. **Cryptographic Pinning:** `manifest.json` records `byte0_sha256` equal to the exact SHA-256 of `INCODA.md`. Any edit to `INCODA.md` must bump `version` and recompute `byte0_sha256`.
-6. **100% OPEN & Cleanroom:** Every pack in `mogos/incodas` carries `visibility: "open_cleanroom"` and `license: "Apache-2.0"`, safe for non-ZDR Emberfab execution.
+## 4. Hard Mechanical Laws (Enforced by `gate.sh`)
 
-## 4. Manifest Schema (`mogos.incoda/1`)
-
-```json
-{
-  "schema": "mogos.incoda/1",
-  "id": "incoda_<uuidv7_hex>",
-  "slug": "unistruct-starscript",
-  "title": "Unistruct & Starscript (.uni / .uni.ts / .ss.ts)",
-  "version": "1.2.0",
-  "domain": "compilers_languages",
-  "oracle_kind": "unic_parity",
-  "target_models": ["meta-muse/muse-ember-1.1"],
-  "token_budget": 2500,
-  "actual_tokens_est": 1480,
-  "byte0_sha256": "<64-hex>",
-  "visibility": "open_cleanroom",
-  "license": "Apache-2.0",
-  "status": "verified|candidate|climbing",
-  "metrics": {
-    "baseline_dev_pass": null,
-    "adapted_dev_pass": null,
-    "baseline_unseen_pass": null,
-    "adapted_unseen_pass": null,
-    "lift_pp": null,
-    "last_eval_ts": null
-  },
-  "used_by": ["V2-01 DiffCompFab", "V2-02 UniPort+Rosetta"]
-}
-```
-
-## 5. Benchmark Task Schema (`bench/dev.jsonl` & `bench/unseen.jsonl`)
-
-Each JSONL line defines one self-contained deterministic challenge:
-- `id`: unique task id (`dev-01`, `unseen-01`, ...)
-- `prompt`: exact user task prompt (identical across `baseline` and `adapted` runs)
-- `oracle_kind`: `unic_parity` | `unic_check` | `om_check` | `python_exec` | `bun_exec` | `html_design_guard` | `json_schema` | `grader_discriminative`
-- `oracle_spec`: machine-readable assertion config (e.g., `input_json`, `expected_stdout`, `test_code`, `required_keys`, `forbid_patterns`)
-
-## 6. IncodaFab Promotion Law (Paired A/B Discipline)
-
-An Incoda version `v(t+1)` replaces `v(t)` ONLY when:
-1. `validate` exits `0` (`<= 2,500` tokens, zero em dashes, zero dynamic tokens).
-2. Paired A/B evaluation on `bench/dev.jsonl` shows strict improvement (or higher compression at equal pass rate).
-3. Evaluation on the held-out `bench/unseen.jsonl` (NEVER exposed to the mutator) shows `adapted_unseen_pass >= baseline_unseen_pass` AND satisfies promotion floor (`>= +5pp` lift OR `>= 93%` unseen pass rate).
+1. **Exact Wrapper Fences:** Line 1 MUST start with `[INCODA-PREFIX: <slug> | v<semver> | ...]` and the final line MUST be `[INCODA-END]`.
+2. **Tiered Token Budget:** `est_tokens <= token_budget` (max `15,000` for `full`, `8,000` for `standard`, `2,500` for `micro`).
+3. **Zero Cache-Busting Entropy:** Zero ISO timestamps, zero UUIDs, zero hostnames, zero `/data/.worktrees/` or `/data/tmp/` paths inside `INCODA.md`.
+4. **Zero U+2014 Em Dashes:** Hard-refused across `INCODA.md`, `layers/*.md`, `manifest.json`, and `bench/*.jsonl`.
+5. **Cryptographic Pinning:** `manifest.json` `byte0_sha256` MUST match exact SHA-256 of `INCODA.md`.
+6. **100% OPEN & Cleanroom:** `visibility: "open_cleanroom"`, `license: "Apache-2.0"` or `"MIT"`.
+7. **Paired A/B Promotion Law:** Every mutation from `incodafab.py climb` must strictly improve `bench/dev.jsonl` AND hold/improve `bench/unseen.jsonl` (`>= +5pp` lift over baseline OR `>= 93%` unseen pass).
