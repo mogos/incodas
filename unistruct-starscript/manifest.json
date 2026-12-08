@@ -1,0 +1,31 @@
+{
+  "schema": "mogos.incoda/1",
+  "id": "incoda_01a257d49c6f76cc815f7a7fed0946fc",
+  "slug": "unistruct-starscript",
+  "title": "Unistruct & Starscript (.uni / .uni.ts / .ss.ts)",
+  "version": "1.2.0",
+  "domain": "compilers_languages",
+  "oracle_kind": "unic_parity",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "token_budget": 2500,
+  "actual_tokens_est": 1937,
+  "byte0_sha256": "015c85f7781491f3560358d425b1c36aa2fa2c6308bc852aa52ef14c119a0338",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "candidate",
+  "metrics": {
+    "baseline_dev_pass": null,
+    "adapted_dev_pass": null,
+    "baseline_unseen_pass": null,
+    "adapted_unseen_pass": null,
+    "lift_pp": null,
+    "last_eval_ts": null
+  },
+  "used_by": [
+    "V2-01 DiffCompFab",
+    "V2-02 UniPort+Rosetta",
+    "V2-07 BenchGen"
+  ]
+}

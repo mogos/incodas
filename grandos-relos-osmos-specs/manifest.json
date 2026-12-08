@@ -1,0 +1,29 @@
+{
+  "schema": "mogos.incoda/1",
+  "id": "incoda_01a257d49c707f12abf60cb31d876a80",
+  "slug": "grandos-relos-osmos-specs",
+  "title": "GRANDOS / RELOS / OSMOS Open Spec Conformance",
+  "version": "1.0.0",
+  "domain": "foundational_specs",
+  "oracle_kind": "python_exec",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "token_budget": 2500,
+  "actual_tokens_est": 409,
+  "byte0_sha256": "ce6b3b6aa926eeb0ddcbca6911c38fb5226f375e4e0cc5a702e082c43f6410a0",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "candidate",
+  "metrics": {
+    "baseline_dev_pass": null,
+    "adapted_dev_pass": null,
+    "baseline_unseen_pass": null,
+    "adapted_unseen_pass": null,
+    "lift_pp": null,
+    "last_eval_ts": null
+  },
+  "used_by": [
+    "V2-10 SpecTwinFab"
+  ]
+}

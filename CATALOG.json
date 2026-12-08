@@ -1,0 +1,339 @@
+{
+  "schema": "mogos.incoda-catalog/1",
+  "pack_count": 14,
+  "packs": [
+    {
+      "slug": "agent-tool-recovery",
+      "title": "Bounded Multi-Step Agentic Tool Recovery (FAIL -> DIAGNOSE -> PATCH -> PASS)",
+      "version": "1.0.0",
+      "domain": "agent_trajectories",
+      "oracle_kind": "json_schema",
+      "tokens_est": 357,
+      "byte0_sha256": "1bfea6640d75cb1defbcf4b70431a64375a382f30f2d9cf7d9f9756488cbc559",
+      "dev_tasks": 2,
+      "unseen_tasks": 2,
+      "status": "candidate",
+      "metrics": {
+        "baseline_dev_pass": null,
+        "adapted_dev_pass": null,
+        "baseline_unseen_pass": null,
+        "adapted_unseen_pass": null,
+        "lift_pp": null,
+        "last_eval_ts": null
+      },
+      "used_by": [
+        "V2-09 ToolTrajFab",
+        "All star-portable Ember Lanes"
+      ]
+    },
+    {
+      "slug": "c17-freestanding-diet",
+      "title": "Freestanding C17 Binary-Size Diet (<131 KB) & Zero-UB Systems",
+      "version": "1.0.0",
+      "domain": "systems_performance",
+      "oracle_kind": "json_schema",
+      "tokens_est": 401,
+      "byte0_sha256": "0b92a90f740b543fbfa5fda5f409c04813566f96c0c40783a13f23b95869c0f9",
+      "dev_tasks": 2,
+      "unseen_tasks": 2,
+      "status": "candidate",
+      "metrics": {
+        "baseline_dev_pass": null,
+        "adapted_dev_pass": null,
+        "baseline_unseen_pass": null,
+        "adapted_unseen_pass": null,
+        "lift_pp": null,
+        "last_eval_ts": null
+      },
+      "used_by": [
+        "V2-12 PerfDiet"
+      ]
+    },
+    {
+      "slug": "discriminative-grader-forge",
+      "title": "Discriminative Executable Grader & D7 Repair-Arc Forge",
+      "version": "1.0.0",
+      "domain": "evaluation_oracles",
+      "oracle_kind": "grader_discriminative",
+      "tokens_est": 488,
+      "byte0_sha256": "42de16f037f294bbfd18c3312e9681231c74875d015fa6bdc25ff59001963b8e",
+      "dev_tasks": 2,
+      "unseen_tasks": 2,
+      "status": "candidate",
+      "metrics": {
+        "baseline_dev_pass": null,
+        "adapted_dev_pass": null,
+        "baseline_unseen_pass": null,
+        "adapted_unseen_pass": null,
+        "lift_pp": null,
+        "last_eval_ts": null
+      },
+      "used_by": [
+        "V2-03 GraderForge+D7",
+        "V2-07 BenchGen"
+      ]
+    },
+    {
+      "slug": "frontier-audit-mdl",
+      "title": "Frontier Security/Correctness Audit & MDL DORAK v3 Qualification",
+      "version": "1.1.0",
+      "domain": "security_auditing",
+      "oracle_kind": "json_schema",
+      "tokens_est": 387,
+      "byte0_sha256": "f17816c18a0afd96aa734cd26b3b2bccc1fed9bc1e0ffdd2a6386ef6ac7cef51",
+      "dev_tasks": 2,
+      "unseen_tasks": 2,
+      "status": "candidate",
+      "metrics": {
+        "baseline_dev_pass": null,
+        "adapted_dev_pass": null,
+        "baseline_unseen_pass": null,
+        "adapted_unseen_pass": null,
+        "lift_pp": null,
+        "last_eval_ts": null
+      },
+      "used_by": [
+        "V2-04 MogFarm",
+        "V2-03 GraderForge+D7"
+      ]
+    },
+    {
+      "slug": "grandos-relos-osmos-specs",
+      "title": "GRANDOS / RELOS / OSMOS Open Spec Conformance",
+      "version": "1.0.0",
+      "domain": "foundational_specs",
+      "oracle_kind": "python_exec",
+      "tokens_est": 409,
+      "byte0_sha256": "ce6b3b6aa926eeb0ddcbca6911c38fb5226f375e4e0cc5a702e082c43f6410a0",
+      "dev_tasks": 2,
+      "unseen_tasks": 2,
+      "status": "candidate",
+      "metrics": {
+        "baseline_dev_pass": null,
+        "adapted_dev_pass": null,
+        "baseline_unseen_pass": null,
+        "adapted_unseen_pass": null,
+        "lift_pp": null,
+        "last_eval_ts": null
+      },
+      "used_by": [
+        "V2-10 SpecTwinFab"
+      ]
+    },
+    {
+      "slug": "libssloc-telemetry-audit",
+      "title": "libssloc Code Census, Complexity & Migration Telemetry",
+      "version": "1.0.0",
+      "domain": "code_intelligence",
+      "oracle_kind": "python_exec",
+      "tokens_est": 382,
+      "byte0_sha256": "6350d4377dd69b842febf948ef928f1823fd20736697c2e513966f35f43ce722",
+      "dev_tasks": 2,
+      "unseen_tasks": 2,
+      "status": "candidate",
+      "metrics": {
+        "baseline_dev_pass": null,
+        "adapted_dev_pass": null,
+        "baseline_unseen_pass": null,
+        "adapted_unseen_pass": null,
+        "lift_pp": null,
+        "last_eval_ts": null
+      },
+      "used_by": [
+        "Emberfab Command Dashboard",
+        "V2-04 MogFarm"
+      ]
+    },
+    {
+      "slug": "mutation-killer-gauntlet",
+      "title": "Mutation-Testing Killer Suite Engineering (>=90% Kill Floor)",
+      "version": "1.0.0",
+      "domain": "verification_gauntlet",
+      "oracle_kind": "python_exec",
+      "tokens_est": 307,
+      "byte0_sha256": "081ac88eccb50f769dbbe5e8e42d25d02e4221f183dbd621184b688d9b5ff5e7",
+      "dev_tasks": 2,
+      "unseen_tasks": 2,
+      "status": "candidate",
+      "metrics": {
+        "baseline_dev_pass": null,
+        "adapted_dev_pass": null,
+        "baseline_unseen_pass": null,
+        "adapted_unseen_pass": null,
+        "lift_pp": null,
+        "last_eval_ts": null
+      },
+      "used_by": [
+        "V2-08 GauntletFab"
+      ]
+    },
+    {
+      "slug": "om-modelling",
+      "title": "OM 0.1 Formal State-Machine Modelling",
+      "version": "1.2.0",
+      "domain": "formal_methods",
+      "oracle_kind": "om_check",
+      "tokens_est": 2172,
+      "byte0_sha256": "0ffc9b23af7fedba5cf971eaa9604ce14d8643f9ae805fd329f1a8f16c7a16d9",
+      "dev_tasks": 2,
+      "unseen_tasks": 2,
+      "status": "candidate",
+      "metrics": {
+        "baseline_dev_pass": null,
+        "adapted_dev_pass": null,
+        "baseline_unseen_pass": null,
+        "adapted_unseen_pass": null,
+        "lift_pp": null,
+        "last_eval_ts": null
+      },
+      "used_by": [
+        "V2-10 SpecTwinFab",
+        "V2-13 ERAFab"
+      ]
+    },
+    {
+      "slug": "polyglot-rosetta-kernels",
+      "title": "Polyglot Cleanroom Rosetta Kernels (Python / TS / .uni.ts)",
+      "version": "1.0.0",
+      "domain": "polyglot_algorithms",
+      "oracle_kind": "bun_exec",
+      "tokens_est": 402,
+      "byte0_sha256": "af09aca211166f82f66374cbd52a8837223a9094bc60b809e2cb5cddd9549028",
+      "dev_tasks": 2,
+      "unseen_tasks": 2,
+      "status": "candidate",
+      "metrics": {
+        "baseline_dev_pass": null,
+        "adapted_dev_pass": null,
+        "baseline_unseen_pass": null,
+        "adapted_unseen_pass": null,
+        "lift_pp": null,
+        "last_eval_ts": null
+      },
+      "used_by": [
+        "V2-02 UniPort+Rosetta"
+      ]
+    },
+    {
+      "slug": "property-fuzz-fortress",
+      "title": "Deterministic Property-Based Parser & Codec Robustness Testing",
+      "version": "1.0.0",
+      "domain": "testing_fuzzing",
+      "oracle_kind": "python_exec",
+      "tokens_est": 333,
+      "byte0_sha256": "131c9856f4de25feddb060ca161bc0f570d278077f44d38b1d9eeb8b8a7a6e3b",
+      "dev_tasks": 2,
+      "unseen_tasks": 2,
+      "status": "candidate",
+      "metrics": {
+        "baseline_dev_pass": null,
+        "adapted_dev_pass": null,
+        "baseline_unseen_pass": null,
+        "adapted_unseen_pass": null,
+        "lift_pp": null,
+        "last_eval_ts": null
+      },
+      "used_by": [
+        "V2-05 FuzzFortress"
+      ]
+    },
+    {
+      "slug": "rust-compiler-hardening",
+      "title": "Rust 2024 Compiler Hardening & Zero-Panic Discipline",
+      "version": "1.1.0",
+      "domain": "systems_compilers",
+      "oracle_kind": "json_schema",
+      "tokens_est": 561,
+      "byte0_sha256": "40da082e3cbecf857260e62637c0cec1a494568c66f6b2770d7307e1345a62d6",
+      "dev_tasks": 2,
+      "unseen_tasks": 2,
+      "status": "candidate",
+      "metrics": {
+        "baseline_dev_pass": null,
+        "adapted_dev_pass": null,
+        "baseline_unseen_pass": null,
+        "adapted_unseen_pass": null,
+        "lift_pp": null,
+        "last_eval_ts": null
+      },
+      "used_by": [
+        "V2-04 MogFarm",
+        "V2-01 DiffCompFab"
+      ]
+    },
+    {
+      "slug": "sql-clickhouse-telemetry",
+      "title": "ClickHouse ReplacingMergeTree Async-Insert Telemetry & Rate Physics",
+      "version": "1.0.0",
+      "domain": "observability_telemetry",
+      "oracle_kind": "python_exec",
+      "tokens_est": 353,
+      "byte0_sha256": "2afcdf4920b1429e54242eef23c3075dd766f83d3ca9b988e86c318fe89d327e",
+      "dev_tasks": 2,
+      "unseen_tasks": 2,
+      "status": "candidate",
+      "metrics": {
+        "baseline_dev_pass": null,
+        "adapted_dev_pass": null,
+        "baseline_unseen_pass": null,
+        "adapted_unseen_pass": null,
+        "lift_pp": null,
+        "last_eval_ts": null
+      },
+      "used_by": [
+        "Gateway v2",
+        "Emberfab Command Dashboard",
+        "V2-04 MogFarm"
+      ]
+    },
+    {
+      "slug": "star-unified-design",
+      "title": "Mainstar & Star* Unified Design System (star-unified)",
+      "version": "1.0.0",
+      "domain": "design_ui",
+      "oracle_kind": "html_design_guard",
+      "tokens_est": 936,
+      "byte0_sha256": "b0b59b08697ceb5f6fb6e9806d92e9f86e835ec5af748e044b28b8ee12bbde03",
+      "dev_tasks": 2,
+      "unseen_tasks": 2,
+      "status": "candidate",
+      "metrics": {
+        "baseline_dev_pass": null,
+        "adapted_dev_pass": null,
+        "baseline_unseen_pass": null,
+        "adapted_unseen_pass": null,
+        "lift_pp": null,
+        "last_eval_ts": null
+      },
+      "used_by": [
+        "V2-14 Surface+Asset",
+        "Emberfab Command Dashboard"
+      ]
+    },
+    {
+      "slug": "unistruct-starscript",
+      "title": "Unistruct & Starscript (.uni / .uni.ts / .ss.ts)",
+      "version": "1.2.0",
+      "domain": "compilers_languages",
+      "oracle_kind": "unic_parity",
+      "tokens_est": 1937,
+      "byte0_sha256": "015c85f7781491f3560358d425b1c36aa2fa2c6308bc852aa52ef14c119a0338",
+      "dev_tasks": 3,
+      "unseen_tasks": 2,
+      "status": "candidate",
+      "metrics": {
+        "baseline_dev_pass": null,
+        "adapted_dev_pass": null,
+        "baseline_unseen_pass": null,
+        "adapted_unseen_pass": null,
+        "lift_pp": null,
+        "last_eval_ts": null
+      },
+      "used_by": [
+        "V2-01 DiffCompFab",
+        "V2-02 UniPort+Rosetta",
+        "V2-07 BenchGen"
+      ]
+    }
+  ]
+}

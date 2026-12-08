@@ -1,0 +1,30 @@
+{
+  "schema": "mogos.incoda/1",
+  "id": "incoda_01a257d49c6f7fa691e4fd82d35a5f9e",
+  "slug": "om-modelling",
+  "title": "OM 0.1 Formal State-Machine Modelling",
+  "version": "1.2.0",
+  "domain": "formal_methods",
+  "oracle_kind": "om_check",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "token_budget": 2500,
+  "actual_tokens_est": 2172,
+  "byte0_sha256": "0ffc9b23af7fedba5cf971eaa9604ce14d8643f9ae805fd329f1a8f16c7a16d9",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "candidate",
+  "metrics": {
+    "baseline_dev_pass": null,
+    "adapted_dev_pass": null,
+    "baseline_unseen_pass": null,
+    "adapted_unseen_pass": null,
+    "lift_pp": null,
+    "last_eval_ts": null
+  },
+  "used_by": [
+    "V2-10 SpecTwinFab",
+    "V2-13 ERAFab"
+  ]
+}

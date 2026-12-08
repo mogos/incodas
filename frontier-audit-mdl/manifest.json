@@ -1,0 +1,30 @@
+{
+  "schema": "mogos.incoda/1",
+  "id": "incoda_01a257d49c6f711c9603624c8c01fd98",
+  "slug": "frontier-audit-mdl",
+  "title": "Frontier Security/Correctness Audit & MDL DORAK v3 Qualification",
+  "version": "1.1.0",
+  "domain": "security_auditing",
+  "oracle_kind": "json_schema",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "token_budget": 2500,
+  "actual_tokens_est": 387,
+  "byte0_sha256": "f17816c18a0afd96aa734cd26b3b2bccc1fed9bc1e0ffdd2a6386ef6ac7cef51",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "candidate",
+  "metrics": {
+    "baseline_dev_pass": null,
+    "adapted_dev_pass": null,
+    "baseline_unseen_pass": null,
+    "adapted_unseen_pass": null,
+    "lift_pp": null,
+    "last_eval_ts": null
+  },
+  "used_by": [
+    "V2-04 MogFarm",
+    "V2-03 GraderForge+D7"
+  ]
+}

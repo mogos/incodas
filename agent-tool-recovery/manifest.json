@@ -1,0 +1,30 @@
+{
+  "schema": "mogos.incoda/1",
+  "id": "incoda_01a257d49c707467bab197f26f275392",
+  "slug": "agent-tool-recovery",
+  "title": "Bounded Multi-Step Agentic Tool Recovery (FAIL -> DIAGNOSE -> PATCH -> PASS)",
+  "version": "1.0.0",
+  "domain": "agent_trajectories",
+  "oracle_kind": "json_schema",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "token_budget": 2500,
+  "actual_tokens_est": 357,
+  "byte0_sha256": "1bfea6640d75cb1defbcf4b70431a64375a382f30f2d9cf7d9f9756488cbc559",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "candidate",
+  "metrics": {
+    "baseline_dev_pass": null,
+    "adapted_dev_pass": null,
+    "baseline_unseen_pass": null,
+    "adapted_unseen_pass": null,
+    "lift_pp": null,
+    "last_eval_ts": null
+  },
+  "used_by": [
+    "V2-09 ToolTrajFab",
+    "All star-portable Ember Lanes"
+  ]
+}

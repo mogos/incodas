@@ -1,0 +1,30 @@
+{
+  "schema": "mogos.incoda/1",
+  "id": "incoda_01a257d49c6f769c8534fb17982d06e4",
+  "slug": "discriminative-grader-forge",
+  "title": "Discriminative Executable Grader & D7 Repair-Arc Forge",
+  "version": "1.0.0",
+  "domain": "evaluation_oracles",
+  "oracle_kind": "grader_discriminative",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "token_budget": 2500,
+  "actual_tokens_est": 488,
+  "byte0_sha256": "42de16f037f294bbfd18c3312e9681231c74875d015fa6bdc25ff59001963b8e",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "candidate",
+  "metrics": {
+    "baseline_dev_pass": null,
+    "adapted_dev_pass": null,
+    "baseline_unseen_pass": null,
+    "adapted_unseen_pass": null,
+    "lift_pp": null,
+    "last_eval_ts": null
+  },
+  "used_by": [
+    "V2-03 GraderForge+D7",
+    "V2-07 BenchGen"
+  ]
+}

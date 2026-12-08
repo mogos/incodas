@@ -1,0 +1,30 @@
+{
+  "schema": "mogos.incoda/1",
+  "id": "incoda_01a257d49c707d0b9be0c95392974a6a",
+  "slug": "libssloc-telemetry-audit",
+  "title": "libssloc Code Census, Complexity & Migration Telemetry",
+  "version": "1.0.0",
+  "domain": "code_intelligence",
+  "oracle_kind": "python_exec",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "token_budget": 2500,
+  "actual_tokens_est": 382,
+  "byte0_sha256": "6350d4377dd69b842febf948ef928f1823fd20736697c2e513966f35f43ce722",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "candidate",
+  "metrics": {
+    "baseline_dev_pass": null,
+    "adapted_dev_pass": null,
+    "baseline_unseen_pass": null,
+    "adapted_unseen_pass": null,
+    "lift_pp": null,
+    "last_eval_ts": null
+  },
+  "used_by": [
+    "Emberfab Command Dashboard",
+    "V2-04 MogFarm"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "mogos.incoda/1",
+  "id": "incoda_01a257d49c7071518e9616eb74cc3bc5",
+  "slug": "sql-clickhouse-telemetry",
+  "title": "ClickHouse ReplacingMergeTree Async-Insert Telemetry & Rate Physics",
+  "version": "1.0.0",
+  "domain": "observability_telemetry",
+  "oracle_kind": "python_exec",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "token_budget": 2500,
+  "actual_tokens_est": 353,
+  "byte0_sha256": "2afcdf4920b1429e54242eef23c3075dd766f83d3ca9b988e86c318fe89d327e",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "candidate",
+  "metrics": {
+    "baseline_dev_pass": null,
+    "adapted_dev_pass": null,
+    "baseline_unseen_pass": null,
+    "adapted_unseen_pass": null,
+    "lift_pp": null,
+    "last_eval_ts": null
+  },
+  "used_by": [
+    "Gateway v2",
+    "Emberfab Command Dashboard",
+    "V2-04 MogFarm"
+  ]
+}
