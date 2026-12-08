@@ -407,7 +407,8 @@ def call_ember_eval(system_prompt: str | None, user_prompt: str, slug: str, tag:
         "reasoning_effort": "max",
         "temperature": 0.2,
         "prompt_cache_key": cache_key,
-        "stream": False,
+        "stream": True,
+        "stream_options": {"include_usage": True},
     }
     req = urllib.request.Request(
         f"{GATEWAY_BASE}/c/ef-incodafab/{slug}-{tag}/v1/chat/completions",
@@ -419,10 +420,27 @@ def call_ember_eval(system_prompt: str | None, user_prompt: str, slug: str, tag:
         },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=150) as resp:
-        obj = json.loads(resp.read().decode("utf-8", "replace"))
-    content = (obj.get("choices") or [{}])[0].get("message", {}).get("content") or ""
-    return content, obj.get("usage") or {}
+    parts: list[str] = []
+    usage: dict = {}
+    with urllib.request.urlopen(req) as resp:
+        for raw_ln in resp:
+            if not raw_ln.startswith(b"data:"):
+                continue
+            ds = raw_ln[5:].strip()
+            if not ds or ds == b"[DONE]":
+                continue
+            try:
+                ev = json.loads(ds)
+                if isinstance(ev.get("usage"), dict) and ev["usage"]:
+                    usage = ev["usage"]
+                choices = ev.get("choices")
+                if isinstance(choices, list) and choices:
+                    c = (choices[0].get("delta") or {}).get("content")
+                    if isinstance(c, str) and c:
+                        parts.append(c)
+            except Exception:
+                pass
+    return "".join(parts), usage
 
 
 def eval_pack_split(pack_dir: pathlib.Path, split: str, incoda_text: str | None, limit: int = 0) -> dict:
