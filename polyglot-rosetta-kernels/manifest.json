@@ -1,17 +1,17 @@
 {
-  "schema": "mogos.incoda/1",
+  "schema": "mogos.incoda/2.1",
   "id": "incoda_01a257d49c70721abaaaf68d51864766",
   "slug": "polyglot-rosetta-kernels",
   "title": "Polyglot Cleanroom Rosetta Kernels (Python / TS / .uni.ts)",
-  "version": "1.0.0",
+  "version": "2.1.0",
   "domain": "polyglot_algorithms",
   "oracle_kind": "bun_exec",
   "target_models": [
     "meta-muse/muse-ember-1.1"
   ],
-  "token_budget": 2500,
-  "actual_tokens_est": 402,
-  "byte0_sha256": "af09aca211166f82f66374cbd52a8837223a9094bc60b809e2cb5cddd9549028",
+  "token_budget": 15000,
+  "actual_tokens_est": 2938,
+  "byte0_sha256": "09dd2c86eed023f714585e35a82f182b526fe020b835e57ed2a4343e757b12ff",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
   "status": "candidate",
@@ -25,5 +25,7 @@
   },
   "used_by": [
     "V2-02 UniPort+Rosetta"
-  ]
+  ],
+  "tier": "full",
+  "layers_sha256": "09dd2c86eed023f714585e35a82f182b526fe020b835e57ed2a4343e757b12ff"
 }

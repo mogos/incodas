@@ -1,17 +1,17 @@
 {
-  "schema": "mogos.incoda/1",
+  "schema": "mogos.incoda/2.1",
   "id": "incoda_01a257d49c6f78c39345a398aafc472f",
   "slug": "rust-compiler-hardening",
   "title": "Rust 2024 Compiler Hardening & Zero-Panic Discipline",
-  "version": "1.1.0",
+  "version": "2.1.0",
   "domain": "systems_compilers",
   "oracle_kind": "json_schema",
   "target_models": [
     "meta-muse/muse-ember-1.1"
   ],
-  "token_budget": 2500,
-  "actual_tokens_est": 561,
-  "byte0_sha256": "40da082e3cbecf857260e62637c0cec1a494568c66f6b2770d7307e1345a62d6",
+  "token_budget": 15000,
+  "actual_tokens_est": 3167,
+  "byte0_sha256": "5bd5e7e49a53f88b83a85da734817ca571d5b93a842079ad54b3f84f1e919c88",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
   "status": "candidate",
@@ -26,5 +26,7 @@
   "used_by": [
     "V2-04 MogFarm",
     "V2-01 DiffCompFab"
-  ]
+  ],
+  "tier": "full",
+  "layers_sha256": "5bd5e7e49a53f88b83a85da734817ca571d5b93a842079ad54b3f84f1e919c88"
 }

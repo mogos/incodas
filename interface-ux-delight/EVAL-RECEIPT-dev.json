@@ -1,0 +1,153 @@
+{
+  "schema": "mogos.incoda-eval/2",
+  "ts": "2026-12-08T23:38:19Z",
+  "slug": "interface-ux-delight",
+  "split": "dev",
+  "model": "meta-muse/muse-ember-1.1",
+  "reasoning_effort": "max",
+  "max_tokens": null,
+  "timeout_s": null,
+  "k": 1,
+  "byte0_sha256": "3ddab639dd43d62168f2fc947fc0eaf37dc2c88fcd0de9b46c3600e7fb76feff",
+  "ceiling_non_discriminating": false,
+  "infra_errors": 0,
+  "baseline": {
+    "mode": "baseline",
+    "split": "dev",
+    "k": 1,
+    "passed": 0,
+    "total": 3,
+    "infra_errors": 0,
+    "pass_rate": 0.0,
+    "wilson_ci95": [
+      0.0,
+      56.15
+    ],
+    "results": [
+      {
+        "id": "iux-dev-01",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "em_dash_present",
+        "usage": {
+          "completion_tokens": 44756,
+          "prompt_tokens": 117,
+          "total_tokens": 44873,
+          "completion_tokens_details": {
+            "reasoning_tokens": 20796
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "iux-dev-02",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "em_dash_present",
+        "usage": {
+          "completion_tokens": 28952,
+          "prompt_tokens": 116,
+          "total_tokens": 29068,
+          "completion_tokens_details": {
+            "reasoning_tokens": 12196
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "iux-dev-03",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "em_dash_present",
+        "usage": {
+          "completion_tokens": 35091,
+          "prompt_tokens": 103,
+          "total_tokens": 35194,
+          "completion_tokens_details": {
+            "reasoning_tokens": 15113
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "dev",
+    "k": 1,
+    "passed": 2,
+    "total": 3,
+    "infra_errors": 0,
+    "pass_rate": 66.67,
+    "wilson_ci95": [
+      20.77,
+      93.85
+    ],
+    "results": [
+      {
+        "id": "iux-dev-01",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "multi_primary_cta_S2:found=2>max=1",
+        "usage": {
+          "completion_tokens": 34486,
+          "prompt_tokens": 5356,
+          "total_tokens": 39842,
+          "completion_tokens_details": {
+            "reasoning_tokens": 23025
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "iux-dev-02",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "INTERFACE_UX_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 30124,
+          "prompt_tokens": 5355,
+          "total_tokens": 35479,
+          "completion_tokens_details": {
+            "reasoning_tokens": 19650
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 5236
+          }
+        }
+      },
+      {
+        "id": "iux-dev-03",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "INTERFACE_UX_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 33872,
+          "prompt_tokens": 5342,
+          "total_tokens": 39214,
+          "completion_tokens_details": {
+            "reasoning_tokens": 21424
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 5236
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": 66.67
+}

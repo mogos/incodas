@@ -1,0 +1,33 @@
+{
+  "schema": "mogos.incoda/2.1",
+  "id": "incoda_01a25801000070008000000000000016",
+  "slug": "interface-ux-delight",
+  "title": "Interface UX, Designess, Elevation & Earned Delight CachePack",
+  "version": "1.0.0",
+  "tier": "standard",
+  "domain": "interface_ux_design_delight",
+  "oracle_kind": "interface_ux_oracle",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "token_budget": 8000,
+  "actual_tokens_est": 4625,
+  "byte0_sha256": "3ddab639dd43d62168f2fc947fc0eaf37dc2c88fcd0de9b46c3600e7fb76feff",
+  "layers_sha256": "3ddab639dd43d62168f2fc947fc0eaf37dc2c88fcd0de9b46c3600e7fb76feff",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "candidate",
+  "metrics": {
+    "baseline_dev_pass": 0.0,
+    "adapted_dev_pass": 66.67,
+    "dev_lift_pp": 66.67,
+    "dev_ceiling": false,
+    "last_eval_ts": "2026-12-08T23:38:19Z",
+    "reasoning_effort": "max"
+  },
+  "used_by": [
+    "V2-14-SurfaceFab",
+    "V2-04-MogFarm",
+    "Star-UI-Lanes"
+  ]
+}

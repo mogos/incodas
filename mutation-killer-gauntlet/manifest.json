@@ -1,17 +1,17 @@
 {
-  "schema": "mogos.incoda/1",
+  "schema": "mogos.incoda/2.1",
   "id": "incoda_01a257d49c7075ab8f8a7f3e6f486952",
   "slug": "mutation-killer-gauntlet",
   "title": "Mutation-Testing Killer Suite Engineering (>=90% Kill Floor)",
-  "version": "1.0.0",
+  "version": "2.1.0",
   "domain": "verification_gauntlet",
   "oracle_kind": "python_exec",
   "target_models": [
     "meta-muse/muse-ember-1.1"
   ],
-  "token_budget": 2500,
-  "actual_tokens_est": 307,
-  "byte0_sha256": "081ac88eccb50f769dbbe5e8e42d25d02e4221f183dbd621184b688d9b5ff5e7",
+  "token_budget": 15000,
+  "actual_tokens_est": 3114,
+  "byte0_sha256": "6b8a54f3af56a377cb54586ebb8abd9eb2c29092268ae5f01b744fc8dafc9fee",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
   "status": "candidate",
@@ -25,5 +25,7 @@
   },
   "used_by": [
     "V2-08 GauntletFab"
-  ]
+  ],
+  "tier": "full",
+  "layers_sha256": "6b8a54f3af56a377cb54586ebb8abd9eb2c29092268ae5f01b744fc8dafc9fee"
 }

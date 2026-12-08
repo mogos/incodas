@@ -1,17 +1,17 @@
 {
-  "schema": "mogos.incoda/1",
+  "schema": "mogos.incoda/2.1",
   "id": "incoda_01a257d49c6f7fa691e4fd82d35a5f9e",
   "slug": "om-modelling",
   "title": "OM 0.1 Formal State-Machine Modelling",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "domain": "formal_methods",
   "oracle_kind": "om_check",
   "target_models": [
     "meta-muse/muse-ember-1.1"
   ],
-  "token_budget": 2500,
-  "actual_tokens_est": 2172,
-  "byte0_sha256": "0ffc9b23af7fedba5cf971eaa9604ce14d8643f9ae805fd329f1a8f16c7a16d9",
+  "token_budget": 15000,
+  "actual_tokens_est": 4499,
+  "byte0_sha256": "6567337b723ee6164d6d0d07c947d7f20f35f279598fcec4a74e257d851304a6",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
   "status": "verified",
@@ -20,11 +20,12 @@
     "adapted_dev_pass": 100.0,
     "baseline_unseen_pass": null,
     "adapted_unseen_pass": null,
-    "lift_pp": 100.0,
-    "last_eval_ts": "2026-12-08T22:46:11Z"
+    "lift_pp": 100.0
   },
   "used_by": [
     "V2-10 SpecTwinFab",
     "V2-13 ERAFab"
-  ]
+  ],
+  "tier": "full",
+  "layers_sha256": "6567337b723ee6164d6d0d07c947d7f20f35f279598fcec4a74e257d851304a6"
 }

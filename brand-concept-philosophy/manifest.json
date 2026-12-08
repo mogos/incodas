@@ -1,0 +1,26 @@
+{
+  "schema": "mogos.incoda/2.1",
+  "id": "incoda_01a25803000070008000000000000018",
+  "slug": "brand-concept-philosophy",
+  "title": "Exploratory Brand Concept, Worldview & Philosophy CachePack",
+  "version": "1.0.0",
+  "tier": "standard",
+  "domain": "brand_concept_philosophy",
+  "oracle_kind": "json_schema",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "token_budget": 8000,
+  "actual_tokens_est": 3207,
+  "byte0_sha256": "d69846c0364cbcd3b523cc6f2f027720e9787c6c12373702a12aed288c4b302f",
+  "layers_sha256": "d69846c0364cbcd3b523cc6f2f027720e9787c6c12373702a12aed288c4b302f",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "candidate",
+  "metrics": {},
+  "used_by": [
+    "Brand-Architecture",
+    "Launch-Flows",
+    "Design-Evals"
+  ]
+}
