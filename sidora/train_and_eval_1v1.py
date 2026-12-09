@@ -404,7 +404,7 @@ def train_and_eval_gpu(args: argparse.Namespace) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--root", default="/data/.worktrees/incodas-main")
+    ap.add_argument("--root", default=str(pathlib.Path(__file__).resolve().parents[1]))
     ap.add_argument("--corpus-dir", default="/data/tmp/emberfab/sidora-corpus")
     ap.add_argument("--base-model", choices=["ink2mini", "cpm5-15"], default="cpm5-15")
     ap.add_argument("--model-path", default="openbmb/MiniCPM5-15B-A2.5B")
