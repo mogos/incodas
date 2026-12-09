@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build zero-leakage SFT training corpora for all 18 MOGOS InCoDas (mogos.sidora/1).
+"""Build zero-leakage SFT training corpora for all MOGOS InCoDas (mogos.sidora/1).
 
 Extracts ONLY:
   1. Distilled rules, skills, tools, and contrastive exemplars from layers/00..04 (or INCODA.md).
@@ -8,15 +8,80 @@ Extracts ONLY:
 STRICT LEAKAGE FENCE:
   Hashes every prompt in bench/unseen.jsonl and refuses any training row with
   exact hash match OR trigram Jaccard similarity >= 0.70 against any unseen task.
+
+DETERMINISM CONTRACT:
+  Pack discovery, layer files, dev tasks, and receipt results are all consumed
+  in sorted order with explicit tie-breakers. Duplicate training rows are
+  removed stably (first occurrence in sorted order wins). The manifest
+  timestamp is fixed unless --generated-at or SOURCE_DATE_EPOCH is supplied,
+  so repeated runs on identical inputs produce byte-identical outputs. The
+  --seed value is validated, recorded in the manifest, and otherwise does not
+  affect ordering because no step uses randomness. Default --root and
+  --out-dir are derived from this script's location, never from the caller's
+  working directory, and no absolute local paths are written to outputs.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import os
 import pathlib
 import re
+import sys
 from datetime import datetime, timezone
+
+
+def _repo_root() -> pathlib.Path:
+    return pathlib.Path(__file__).resolve().parent.parent
+
+
+DEFAULT_ROOT = _repo_root()
+DEFAULT_OUT_DIR = DEFAULT_ROOT / "sidora" / "corpus"
+DEFAULT_SEED = 0
+_FIXED_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc).isoformat()
+
+
+def _safe_display(path: pathlib.Path) -> str:
+    """Return a repo-relative or cwd-relative display path, else the basename.
+
+    Error messages and logs use this helper so absolute private filesystem
+    paths never leak into corpus outputs or logs.
+    """
+    p = pathlib.Path(path)
+    try:
+        resolved = p.resolve()
+    except OSError:
+        return p.name
+    for base in (_repo_root(), pathlib.Path.cwd().resolve()):
+        try:
+            return resolved.relative_to(base).as_posix()
+        except ValueError:
+            continue
+    return p.name
+
+
+def _canonical(obj: object) -> str:
+    return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def _read_text(path: pathlib.Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError(f"input at {_safe_display(path)} is not valid UTF-8: {exc.reason}") from exc
+    except OSError as exc:
+        raise ValueError(f"cannot read input at {_safe_display(path)} ({exc.strerror or 'I/O error'})") from exc
+
+
+def _scrub_private_paths(text: str, prefixes: tuple[str, ...]) -> str:
+    """Replace known local filesystem prefixes with '.' in extracted content."""
+    cleaned = text
+    for prefix in sorted(set(prefixes), key=len, reverse=True):
+        if len(prefix) < 2 or prefix == "/":
+            continue
+        cleaned = cleaned.replace(prefix, ".")
+    return cleaned
 
 
 def norm_text(s: str) -> str:
@@ -37,98 +102,208 @@ def jaccard(a: set[str], b: set[str]) -> float:
 
 
 def load_jsonl(path: pathlib.Path) -> list[dict]:
-    if not path.exists():
+    """Load a JSONL file deterministically, rejecting malformed rows clearly.
+
+    A missing file returns an empty list for backward compatibility (bench
+    splits are optional). A present but unreadable, non-UTF-8, malformed, or
+    non-object row raises ValueError naming the file and line, without any
+    absolute path or raw line content.
+    """
+    p = pathlib.Path(path)
+    if not p.exists():
         return []
-    out = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if line:
-            out.append(json.loads(line))
+    if not p.is_file():
+        raise ValueError(f"expected a file at {_safe_display(p)}")
+    try:
+        text = p.read_bytes().decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError(f"input at {_safe_display(p)} is not valid UTF-8: {exc.reason}") from exc
+    except OSError as exc:
+        raise ValueError(f"cannot read input at {_safe_display(p)} ({exc.strerror or 'I/O error'})") from exc
+    out: list[dict] = []
+    for lineno, line in enumerate(text.splitlines(), 1):
+        stripped = line.strip()
+        if not stripped:
+            continue
+        try:
+            row = json.loads(stripped)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"malformed JSONL at {_safe_display(p)}:{lineno}: {exc.msg}") from exc
+        if not isinstance(row, dict):
+            raise ValueError(f"expected a JSON object at {_safe_display(p)}:{lineno}")
+        prompt = row.get("prompt", "")
+        if prompt is not None and not isinstance(prompt, str):
+            raise ValueError(f"expected string prompt at {_safe_display(p)}:{lineno}")
+        out.append(row)
     return out
 
 
-def build_pack_corpus(pack_dir: pathlib.Path) -> dict:
-    slug = pack_dir.name
-    unseen_rows = load_jsonl(pack_dir / "bench" / "unseen.jsonl")
-    unseen_hashes = {hashlib.sha256(norm_text(r.get("prompt", "")).encode()).hexdigest() for r in unseen_rows}
-    unseen_tris = [trigrams(r.get("prompt", "")) for r in unseen_rows]
+def _prompt_of(row: dict) -> str:
+    prompt = row.get("prompt", "")
+    return "" if prompt is None else prompt
+
+
+def build_pack_corpus(
+    pack_dir: pathlib.Path,
+    *,
+    seed: int = DEFAULT_SEED,
+    private_prefixes: tuple[str, ...] = (),
+) -> dict:
+    """Build one pack corpus in sorted, stably deduplicated order.
+
+    The seed parameter is validated and accepted for explicit deterministic
+    handling; ordering never depends on randomness, so the seed does not
+    change row order or content. Malformed inputs raise ValueError with a
+    safe (non-absolute) location.
+    """
+    if isinstance(seed, bool) or not isinstance(seed, int):
+        raise ValueError("seed must be an integer")
+    pack_path = pathlib.Path(pack_dir)
+    if not pack_path.exists() or not pack_path.is_dir():
+        raise ValueError(f"pack directory must exist at {_safe_display(pack_path)}")
+    slug = pack_path.name
+    if not slug or slug in {".", ".."}:
+        raise ValueError(f"pack directory must have a valid slug name: {_safe_display(pack_path)}")
+    try:
+        pack_resolved = pack_path.resolve()
+    except OSError as exc:
+        raise ValueError(f"cannot resolve pack directory at {_safe_display(pack_path)}") from exc
+    prefixes: list[str] = list(private_prefixes)
+    prefixes.append(str(pack_resolved))
+    prefixes.append(str(pack_resolved.parent))
+    try:
+        prefixes.append(str(pathlib.Path.cwd().resolve()))
+    except OSError:
+        pass
+    try:
+        prefixes.append(str(pathlib.Path.home()))
+    except (OSError, RuntimeError):
+        pass
+    scrub_prefixes = tuple(prefixes)
+
+    unseen_rows = load_jsonl(pack_path / "bench" / "unseen.jsonl")
+    unseen_hashes = {
+        hashlib.sha256(norm_text(_prompt_of(r)).encode("utf-8")).hexdigest() for r in unseen_rows
+    }
+    unseen_tris = [trigrams(_prompt_of(r)) for r in unseen_rows]
 
     def is_leaked(prompt: str) -> bool:
-        h = hashlib.sha256(norm_text(prompt).encode()).hexdigest()
+        h = hashlib.sha256(norm_text(prompt).encode("utf-8")).hexdigest()
         if h in unseen_hashes:
             return True
         pt = trigrams(prompt)
         return any(jaccard(pt, ut) >= 0.70 for ut in unseen_tris)
 
     examples: list[dict] = []
+    seen_rows: set[str] = set()
     leaked_blocked = 0
 
-    # 1. Layer-derived rule/skill/exemplar SFT pairs
-    incoda_md = pack_dir / "INCODA.md"
-    incoda_text = incoda_md.read_text(encoding="utf-8") if incoda_md.exists() else ""
-    layers_dir = pack_dir / "layers"
+    def append_example(row: dict) -> None:
+        key = _canonical(row)
+        if key in seen_rows:
+            return
+        seen_rows.add(key)
+        examples.append(row)
+
+    def make_example(source: str, prompt: str, content: str) -> dict:
+        return {
+            "slug": slug,
+            "source": source,
+            "messages": [
+                {"role": "system", "content": f"You are a specialist trained via MOGOS SiDoRA for domain: {slug}."},
+                {"role": "user", "content": _scrub_private_paths(prompt, scrub_prefixes)},
+                {"role": "assistant", "content": _scrub_private_paths(content, scrub_prefixes)},
+            ],
+        }
+
+    # 1. Layer-derived rule/skill/exemplar SFT pairs, in sorted file order.
+    layers_dir = pack_path / "layers"
+    incoda_md = pack_path / "INCODA.md"
     if layers_dir.exists():
-        for lf in sorted(layers_dir.glob("*.md")):
-            body = lf.read_text(encoding="utf-8").strip()
+        if not layers_dir.is_dir():
+            raise ValueError(f"expected a directory at {_safe_display(layers_dir)}")
+        for lf in sorted(layers_dir.glob("*.md"), key=lambda item: item.name):
+            if not lf.is_file():
+                continue
+            body = _read_text(lf).strip()
             if not body:
                 continue
             prompt = f"Apply the MOGOS {slug} specification ({lf.stem}) cleanly and state its non-negotiable engineering invariants."
             if is_leaked(prompt):
                 leaked_blocked += 1
                 continue
-            examples.append(
-                {
-                    "slug": slug,
-                    "source": f"layers/{lf.name}",
-                    "messages": [
-                        {"role": "system", "content": f"You are a specialist trained via MOGOS SiDoRA for domain: {slug}."},
-                        {"role": "user", "content": prompt},
-                        {"role": "assistant", "content": body},
-                    ],
-                }
-            )
-    elif incoda_text:
-        prompt = f"Internalize and reproduce the complete MOGOS {slug} operating laws, fences, and exemplars."
-        if not is_leaked(prompt):
-            examples.append(
-                {
-                    "slug": slug,
-                    "source": "INCODA.md",
-                    "messages": [
-                        {"role": "system", "content": f"You are a specialist trained via MOGOS SiDoRA for domain: {slug}."},
-                        {"role": "user", "content": prompt},
-                        {"role": "assistant", "content": incoda_text},
-                    ],
-                }
-            )
+            append_example(make_example(f"layers/{lf.name}", prompt, body))
+    elif incoda_md.exists():
+        if not incoda_md.is_file():
+            raise ValueError(f"expected a file at {_safe_display(incoda_md)}")
+        incoda_text = _read_text(incoda_md)
+        if incoda_text.strip():
+            prompt = f"Internalize and reproduce the complete MOGOS {slug} operating laws, fences, and exemplars."
+            if is_leaked(prompt):
+                leaked_blocked += 1
+            else:
+                append_example(make_example("INCODA.md", prompt, incoda_text))
 
     # 2. Oracle-verified dev trajectories from EVAL-RECEIPT-dev.json (never unseen!)
-    dev_receipt = pack_dir / "EVAL-RECEIPT-dev.json"
-    dev_tasks = {r.get("id"): r for r in load_jsonl(pack_dir / "bench" / "dev.jsonl")}
+    dev_receipt = pack_path / "EVAL-RECEIPT-dev.json"
+    dev_rows = load_jsonl(pack_path / "bench" / "dev.jsonl")
+    # Stable deterministic choice when ids collide: sort by id then canonical
+    # row, keep the first occurrence.
+    dev_tasks: dict[str, dict] = {}
+    for row in sorted(dev_rows, key=lambda r: (str(r.get("id")), _canonical(r))):
+        key = _canonical(row.get("id"))
+        if key not in dev_tasks:
+            dev_tasks[key] = row
     if dev_receipt.exists():
-        d = json.loads(dev_receipt.read_text(encoding="utf-8"))
-        for r in d.get("adapted", {}).get("results", []):
-            if not r.get("passed"):
+        if not dev_receipt.is_file():
+            raise ValueError(f"expected a file at {_safe_display(dev_receipt)}")
+        receipt_text = _read_text(dev_receipt)
+        try:
+            receipt = json.loads(receipt_text)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"malformed JSON at {_safe_display(dev_receipt)}: {exc.msg}") from exc
+        if not isinstance(receipt, dict):
+            raise ValueError(f"expected a JSON object at {_safe_display(dev_receipt)}")
+        adapted = receipt.get("adapted", {})
+        if adapted is None:
+            adapted = {}
+        if not isinstance(adapted, dict):
+            raise ValueError(f"expected object field 'adapted' at {_safe_display(dev_receipt)}")
+        results = adapted.get("results", [])
+        if results is None:
+            results = []
+        if not isinstance(results, list):
+            raise ValueError(f"expected list field 'adapted.results' at {_safe_display(dev_receipt)}")
+        for result in results:
+            if not isinstance(result, dict):
+                raise ValueError(f"expected object entries in 'adapted.results' at {_safe_display(dev_receipt)}")
+
+        def result_sort_key(result: dict) -> tuple[str, int, str]:
+            trial = result.get("trial", 0)
+            trial_key = trial if isinstance(trial, int) and not isinstance(trial, bool) else 0
+            return (str(result.get("id")), trial_key, _canonical(result))
+
+        for r in sorted(results, key=result_sort_key):
+            # Receipts use either "passed" or "pass" for the boolean verdict.
+            if "passed" in r:
+                passed = r.get("passed")
+            else:
+                passed = r.get("pass")
+            if not passed:
                 continue
             tid = r.get("id")
-            prompt = (dev_tasks.get(tid) or {}).get("prompt", "")
+            prompt = _prompt_of(dev_tasks.get(_canonical(tid)) or {})
             response = r.get("response") or r.get("output") or ""
+            if not isinstance(response, str):
+                raise ValueError(
+                    f"expected string response for dev task at {_safe_display(dev_receipt)}"
+                )
             if not prompt or not response:
                 continue
             if is_leaked(prompt):
                 leaked_blocked += 1
                 continue
-            examples.append(
-                {
-                    "slug": slug,
-                    "source": f"dev_verified:{tid}",
-                    "messages": [
-                        {"role": "system", "content": f"You are a specialist trained via MOGOS SiDoRA for domain: {slug}."},
-                        {"role": "user", "content": prompt},
-                        {"role": "assistant", "content": response},
-                    ],
-                }
-            )
+            append_example(make_example(f"dev_verified:{tid}", prompt, response))
 
     return {
         "slug": slug,
@@ -139,59 +314,144 @@ def build_pack_corpus(pack_dir: pathlib.Path) -> dict:
     }
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--root", default="/data/.worktrees/incodas-main")
-    ap.add_argument("--out-dir", default="/data/tmp/emberfab/sidora-corpus")
-    args = ap.parse_args()
+def _resolve_generated_at(explicit: str | None) -> str:
+    """Resolve the manifest timestamp deterministically.
 
-    root = pathlib.Path(args.root)
-    out_dir = pathlib.Path(args.out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
+    Precedence: explicit --generated-at, then SOURCE_DATE_EPOCH, then the
+    fixed epoch. This keeps repeated runs byte-identical by default.
+    """
+    if explicit is not None and explicit.strip():
+        candidate = explicit.strip()
+        parse_candidate = candidate[:-1] + "+00:00" if candidate.endswith(("Z", "z")) else candidate
+        try:
+            parsed = datetime.fromisoformat(parse_candidate)
+        except ValueError as exc:
+            raise ValueError("--generated-at must be an ISO 8601 timestamp") from exc
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone(timezone.utc).isoformat()
+    raw_epoch = os.environ.get("SOURCE_DATE_EPOCH", "").strip()
+    if raw_epoch:
+        try:
+            epoch_seconds = int(raw_epoch)
+        except ValueError as exc:
+            raise ValueError("SOURCE_DATE_EPOCH must be an integer number of seconds") from exc
+        try:
+            return datetime.fromtimestamp(epoch_seconds, tz=timezone.utc).isoformat()
+        except (OverflowError, OSError, ValueError) as exc:
+            raise ValueError("SOURCE_DATE_EPOCH is out of range") from exc
+    return _FIXED_EPOCH
 
-    packs = sorted(p.parent for p in root.glob("*/manifest.json"))
-    summary = {
-        "schema": "mogos.sidora-corpus/1",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "total_packs": len(packs),
-        "total_train_examples": 0,
-        "total_unseen_tasks": 0,
-        "total_leaked_blocked": 0,
-        "packs": [],
-    }
 
-    all_rows_path = out_dir / "all_18_incodas_train.jsonl"
-    with all_rows_path.open("w", encoding="utf-8") as all_fh:
-        for pack_dir in packs:
-            res = build_pack_corpus(pack_dir)
-            slug = res["slug"]
-            pack_out = out_dir / f"{slug}.train.jsonl"
-            with pack_out.open("w", encoding="utf-8") as fh:
-                for row in res["examples"]:
-                    line = json.dumps(row, ensure_ascii=False)
-                    fh.write(line + "\n")
-                    all_fh.write(line + "\n")
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(
+        description="Build a deterministic, zero-leakage SFT corpus (mogos.sidora-corpus/1)."
+    )
+    ap.add_argument(
+        "--root",
+        default=str(DEFAULT_ROOT),
+        help="Repository root containing pack manifest.json files (default: repo root derived from this script).",
+    )
+    ap.add_argument(
+        "--out-dir",
+        default=str(DEFAULT_OUT_DIR),
+        help="Output directory for corpus files (default: sidora/corpus under the repo root derived from this script).",
+    )
+    ap.add_argument(
+        "--seed",
+        type=int,
+        default=DEFAULT_SEED,
+        help="Deterministic seed recorded in the manifest (default: 0). Ordering is sorted and never uses randomness.",
+    )
+    ap.add_argument(
+        "--generated-at",
+        default=None,
+        help="ISO 8601 manifest timestamp. Defaults to SOURCE_DATE_EPOCH or a fixed epoch for byte-identical reruns.",
+    )
+    args = ap.parse_args(argv)
+
+    try:
+        root = pathlib.Path(args.root).expanduser().resolve()
+        out_dir = pathlib.Path(args.out_dir).expanduser().resolve()
+        if not root.is_dir():
+            raise ValueError("--root must be an existing directory containing pack manifests (*/manifest.json)")
+        pack_manifests = sorted(
+            root.glob("*/manifest.json"),
+            key=lambda item: (item.parent.name, item.parent.as_posix()),
+        )
+        if not pack_manifests:
+            raise ValueError(
+                "--root contains no pack manifests (*/manifest.json); refusing to emit an empty corpus"
+            )
+        generated_at = _resolve_generated_at(args.generated_at)
+        # Build every pack before writing anything, so a malformed pack
+        # cannot leave a partial corpus behind.
+        pack_results = [
+            build_pack_corpus(
+                pack_dir=item.parent,
+                seed=args.seed,
+                private_prefixes=(str(root), str(out_dir)),
+            )
+            for item in pack_manifests
+        ]
+
+        summary = {
+            "schema": "mogos.sidora-corpus/1",
+            "generated_at": generated_at,
+            "seed": args.seed,
+            "total_packs": len(pack_results),
+            "total_train_examples": 0,
+            "total_unseen_tasks": 0,
+            "total_leaked_blocked": 0,
+            "packs": [],
+        }
+        for res in pack_results:
             summary["total_train_examples"] += res["train_examples"]
             summary["total_unseen_tasks"] += res["unseen_count"]
             summary["total_leaked_blocked"] += res["leaked_blocked"]
             summary["packs"].append(
                 {
-                    "slug": slug,
+                    "slug": res["slug"],
                     "train_examples": res["train_examples"],
                     "unseen_tasks": res["unseen_count"],
                     "leaked_blocked": res["leaked_blocked"],
-                    "train_file": str(pack_out),
+                    # Bare filename relative to the output directory: no
+                    # absolute local path ever enters the manifest.
+                    "train_file": f"{res['slug']}.train.jsonl",
                 }
             )
 
-    manifest_path = out_dir / "corpus_manifest.json"
-    manifest_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        try:
+            out_dir.mkdir(parents=True, exist_ok=True)
+            if not out_dir.is_dir():
+                raise ValueError("--out-dir must be a directory")
+            all_rows_path = out_dir / "all_18_incodas_train.jsonl"
+            with all_rows_path.open("w", encoding="utf-8", newline="\n") as all_fh:
+                for res in pack_results:
+                    pack_out = out_dir / f"{res['slug']}.train.jsonl"
+                    with pack_out.open("w", encoding="utf-8", newline="\n") as fh:
+                        for row in res["examples"]:
+                            line = json.dumps(row, ensure_ascii=False)
+                            fh.write(line + "\n")
+                            all_fh.write(line + "\n")
+            manifest_path = out_dir / "corpus_manifest.json"
+            with manifest_path.open("w", encoding="utf-8", newline="\n") as fh:
+                fh.write(json.dumps(summary, indent=2) + "\n")
+        except OSError as exc:
+            raise ValueError(
+                f"failed to write corpus output ({exc.strerror or 'I/O error'})"
+            ) from exc
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
     print(
         f"SIDORA_CORPUS_READY packs={summary['total_packs']} "
         f"train_examples={summary['total_train_examples']} "
         f"unseen_sealed={summary['total_unseen_tasks']} "
         f"leaked_blocked={summary['total_leaked_blocked']} "
-        f"manifest={manifest_path}"
+        f"seed={args.seed} "
+        f"manifest={_safe_display(manifest_path)}"
     )
     return 0
 

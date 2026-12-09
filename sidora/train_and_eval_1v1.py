@@ -21,13 +21,55 @@ import argparse
 import json
 import math
 import pathlib
+import re
 import sys
 import time
 from datetime import datetime, timezone
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-import incodafab  # noqa: E402
+try:
+    import incodafab  # noqa: E402
+except ImportError:  # --help and --scoreboard-only must work without the oracle module
+    incodafab = None  # type: ignore[assignment]
+
+_ABS_PATH_RE = re.compile(r"(?<![\w.:/-])/[^\s'\"():,\]]+")
+
+
+def _display_token(value: str) -> str:
+    """Return a log/receipt-safe form of a path or identifier.
+
+    Hub model identifiers (no leading slash) are returned unchanged. Absolute
+    paths under the repo become repo-relative; other absolute paths reduce to
+    their basename so private host prefixes never leak into logs or receipts.
+    """
+    text = str(value)
+    p = pathlib.Path(text)
+    if p.is_absolute():
+        try:
+            return p.resolve().relative_to(ROOT).as_posix()
+        except (OSError, ValueError):
+            return p.name
+    return text
+
+
+def _sanitize_message(text: str) -> str:
+    """Collapse an error message to one deterministic, path-free line."""
+    msg = str(text).strip() or "unknown error"
+    for prefix in (str(ROOT), str(pathlib.Path.cwd())):
+        if prefix and prefix != "/":
+            msg = msg.replace(prefix + "/", "").replace(prefix, ".")
+    msg = _ABS_PATH_RE.sub(lambda m: pathlib.Path(m.group(0)).name, msg)
+    return " ".join(msg.split())
+
+
+def _require_incodafab():
+    if incodafab is None:
+        raise RuntimeError(
+            "missing required local module: incodafab (expected tools/incodafab.py "
+            "next to this script; --help and --scoreboard-only do not need it)"
+        )
+    return incodafab
 
 
 def wilson_ci(k: int, n: int, z: float = 1.96) -> list[float]:
@@ -42,6 +84,7 @@ def wilson_ci(k: int, n: int, z: float = 1.96) -> list[float]:
 
 def rescore_saved_receipts(root: pathlib.Path) -> int:
     """Re-run mechanical oracles on saved raw responses (e.g. for unic/dune packs on nl-5)."""
+    oracle = _require_incodafab()
     updated = 0
     for rec_path in sorted(root.glob("sidora/adapters/*/*/EVAL-1V1-unseen.json")):
         rec = json.loads(rec_path.read_text(encoding="utf-8"))
@@ -50,7 +93,12 @@ def rescore_saved_receipts(root: pathlib.Path) -> int:
         if not unseen_path.exists():
             continue
         tasks_by_id = {
-            t["id"]: t for t in (json.loads(l) for l in unseen_path.read_text().splitlines() if l.strip())
+            t["id"]: t
+            for t in (
+                json.loads(line)
+                for line in unseen_path.read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            )
         }
         changed = False
         for arm_key, count_key, ci_key in (
@@ -64,7 +112,7 @@ def rescore_saved_receipts(root: pathlib.Path) -> int:
             for d in details:
                 task = tasks_by_id.get(d.get("id"))
                 if task is not None and isinstance(d.get("response"), str):
-                    ok, info = incodafab.run_oracle(task, d["response"])
+                    ok, info = oracle.run_oracle(task, d["response"])
                     if bool(d.get("passed")) != bool(ok) or d.get("detail") != info:
                         d["passed"] = bool(ok)
                         d["detail"] = info
@@ -103,7 +151,7 @@ def load_ember_baseline_matrix(root: pathlib.Path) -> list[dict]:
         total = rec.get("task_count") or rec.get("baseline", {}).get("total") or 0
 
         sidora_arms = {}
-        for bm in ("ink2mini", "cpm5-15"):
+        for bm in ("cpm5-15", "ink2mini"):
             sp = root / "sidora" / "adapters" / slug / bm / "EVAL-1V1-unseen.json"
             if sp.exists():
                 sd = json.loads(sp.read_text(encoding="utf-8"))
@@ -133,14 +181,26 @@ def load_ember_baseline_matrix(root: pathlib.Path) -> list[dict]:
 
 
 def load_base_model(model_path: str, use_4bit: bool):
-    import torch
-    from transformers import (
-        AutoConfig,
-        AutoModelForCausalLM,
-        AutoModelForImageTextToText,
-        AutoTokenizer,
-        BitsAndBytesConfig,
-    )
+    try:
+        import torch
+    except ImportError as exc:
+        raise RuntimeError(
+            "missing required dependency: torch "
+            "(install the GPU training stack, or use --scoreboard-only on CPU)"
+        ) from exc
+    try:
+        from transformers import (
+            AutoConfig,
+            AutoModelForCausalLM,
+            AutoModelForImageTextToText,
+            AutoTokenizer,
+            BitsAndBytesConfig,
+        )
+    except ImportError as exc:
+        raise RuntimeError(
+            "missing required dependency: transformers "
+            "(install the GPU training stack, or use --scoreboard-only on CPU)"
+        ) from exc
 
     cfg = AutoConfig.from_pretrained(model_path, trust_remote_code=True)
     tok = AutoTokenizer.from_pretrained(model_path, trust_remote_code=True)
@@ -207,17 +267,41 @@ def build_supervised_tokens(tok, messages: list[dict], max_seq_len: int):
 
 
 def train_and_eval_gpu(args: argparse.Namespace) -> int:
-    import torch
-    from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+    try:
+        import torch
+    except ImportError as exc:
+        print(
+            "[SiDoRA] error: missing required dependency: torch "
+            "(install the GPU training stack, or use --scoreboard-only on CPU)",
+            file=sys.stderr,
+            flush=True,
+        )
+        return 2
+    try:
+        from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+    except ImportError as exc:
+        print(
+            "[SiDoRA] error: missing required dependency: peft "
+            "(install the GPU training stack, or use --scoreboard-only on CPU)",
+            file=sys.stderr,
+            flush=True,
+        )
+        return 2
+    oracle = _require_incodafab()
 
     if not torch.cuda.is_available():
-        raise RuntimeError("CUDA GPU required for SiDoRA training; use --scoreboard-only on CPU.")
+        print(
+            "[SiDoRA] error: CUDA GPU required for SiDoRA training; use --scoreboard-only on CPU.",
+            file=sys.stderr,
+            flush=True,
+        )
+        return 2
 
-    gpu_name = torch.cuda.get_device_name(0)
+    gpu_name = _sanitize_message(torch.cuda.get_device_name(0))
     free_gb, tot_gb = [round(x / 1e9, 2) for x in torch.cuda.mem_get_info()]
     print(
         f"[SiDoRA] GPU={gpu_name} free={free_gb}/{tot_gb}GB base={args.base_model} "
-        f"model={args.model_path} rank={args.rank} epochs={args.epochs} dora={args.use_dora}",
+        f"model={_display_token(args.model_path)} rank={args.rank} epochs={args.epochs} dora={args.use_dora}",
         flush=True,
     )
 
