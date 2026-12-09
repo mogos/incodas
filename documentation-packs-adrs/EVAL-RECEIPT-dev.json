@@ -1,6 +1,6 @@
 {
   "schema": "mogos.incoda-eval/2",
-  "ts": "2026-12-09T00:32:14Z",
+  "ts": "2026-12-09T17:05:20Z",
   "slug": "documentation-packs-adrs",
   "split": "dev",
   "model": "meta-muse/muse-ember-1.1",
@@ -8,7 +8,7 @@
   "max_tokens": null,
   "timeout_s": null,
   "k": 1,
-  "byte0_sha256": "eccf1d90092e2162e254d3133897fbc54d4be7ab69af5aac93510ac0b3943125",
+  "byte0_sha256": "d25f80b7ffb474f4091ae5f366ea05a17fd3242101f6a2e014051a33c48eaa50",
   "ceiling_non_discriminating": false,
   "infra_errors": 0,
   "baseline": {
@@ -31,11 +31,11 @@
         "infra_error": false,
         "detail": "adr_missing_keys:['authors', 'created_at', 'tags', 'updated_at']",
         "usage": {
-          "completion_tokens": 7851,
+          "completion_tokens": 5860,
           "prompt_tokens": 120,
-          "total_tokens": 7971,
+          "total_tokens": 5980,
           "completion_tokens_details": {
-            "reasoning_tokens": 6680
+            "reasoning_tokens": 5119
           },
           "prompt_tokens_details": {
             "cached_tokens": 0
@@ -49,11 +49,11 @@
         "infra_error": false,
         "detail": "4ar_missing_section:## Cannot break",
         "usage": {
-          "completion_tokens": 5078,
+          "completion_tokens": 5839,
           "prompt_tokens": 109,
-          "total_tokens": 5187,
+          "total_tokens": 5948,
           "completion_tokens_details": {
-            "reasoning_tokens": 4741
+            "reasoning_tokens": 5479
           },
           "prompt_tokens_details": {
             "cached_tokens": 0
@@ -67,11 +67,11 @@
         "infra_error": false,
         "detail": "diataxis_missing_runnable_code_block",
         "usage": {
-          "completion_tokens": 9105,
+          "completion_tokens": 11895,
           "prompt_tokens": 98,
-          "total_tokens": 9203,
+          "total_tokens": 11993,
           "completion_tokens_details": {
-            "reasoning_tokens": 7211
+            "reasoning_tokens": 10427
           },
           "prompt_tokens_details": {
             "cached_tokens": 0
@@ -100,11 +100,11 @@
         "infra_error": false,
         "detail": "DOC_ADR_ORACLE_PASS",
         "usage": {
-          "completion_tokens": 2915,
-          "prompt_tokens": 3703,
-          "total_tokens": 6618,
+          "completion_tokens": 1913,
+          "prompt_tokens": 4921,
+          "total_tokens": 6834,
           "completion_tokens_details": {
-            "reasoning_tokens": 2177
+            "reasoning_tokens": 1437
           },
           "prompt_tokens_details": {
             "cached_tokens": 0
@@ -118,14 +118,14 @@
         "infra_error": false,
         "detail": "DOC_4AR_ORACLE_PASS",
         "usage": {
-          "completion_tokens": 2523,
-          "prompt_tokens": 3692,
-          "total_tokens": 6215,
+          "completion_tokens": 2564,
+          "prompt_tokens": 4910,
+          "total_tokens": 7474,
           "completion_tokens_details": {
-            "reasoning_tokens": 2170
+            "reasoning_tokens": 2135
           },
           "prompt_tokens_details": {
-            "cached_tokens": 0
+            "cached_tokens": 1780
           }
         }
       },
@@ -136,14 +136,14 @@
         "infra_error": false,
         "detail": "diataxis_missing_runnable_code_block",
         "usage": {
-          "completion_tokens": 5566,
-          "prompt_tokens": 3681,
-          "total_tokens": 9247,
+          "completion_tokens": 2772,
+          "prompt_tokens": 4899,
+          "total_tokens": 7671,
           "completion_tokens_details": {
-            "reasoning_tokens": 4462
+            "reasoning_tokens": 2130
           },
           "prompt_tokens_details": {
-            "cached_tokens": 0
+            "cached_tokens": 1780
           }
         }
       }

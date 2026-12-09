@@ -1,6 +1,6 @@
 {
   "schema": "mogos.incoda-catalog/2",
-  "pack_count": 31,
+  "pack_count": 32,
   "packs": [
     {
       "slug": "agent-tool-recovery",
@@ -235,8 +235,8 @@
       "has_layers": true,
       "domain": "documentation-adrs-ia",
       "oracle_kind": "",
-      "tokens_est": 3250,
-      "byte0_sha256": "eccf1d90092e2162e254d3133897fbc54d4be7ab69af5aac93510ac0b3943125",
+      "tokens_est": 4481,
+      "byte0_sha256": "d25f80b7ffb474f4091ae5f366ea05a17fd3242101f6a2e014051a33c48eaa50",
       "dev_tasks": 3,
       "unseen_tasks": 3,
       "status": "verified",
@@ -245,7 +245,7 @@
         "adapted_dev_pass": 66.67,
         "dev_lift_pp": 66.67,
         "dev_ceiling": false,
-        "last_eval_ts": "2026-12-09T00:32:53Z",
+        "last_eval_ts": "2026-12-09T17:06:28Z",
         "reasoning_effort": "max",
         "baseline_unseen_pass": 33.33,
         "adapted_unseen_pass": 66.67,
@@ -305,6 +305,38 @@
         "reasoning_effort": "max"
       },
       "used_by": []
+    },
+    {
+      "slug": "engram-doctrine",
+      "title": "ENGRAM-DOCTRINE v2.0: Truthful Visible High-Signal Conceptual Authority",
+      "version": "2.0.0",
+      "schema": "mogos.incoda/2.1",
+      "tier": "full",
+      "has_layers": true,
+      "domain": "engram-doctrine-authority",
+      "oracle_kind": "structured_spec_oracle",
+      "tokens_est": 4986,
+      "byte0_sha256": "4b6164871561f43a1960f347d02ed7b493983449fc700a61dbaf019c697d8cbb",
+      "dev_tasks": 5,
+      "unseen_tasks": 5,
+      "status": "ceiling_needs_harder_bench",
+      "metrics": {
+        "baseline_dev_pass": 100.0,
+        "adapted_dev_pass": 100.0,
+        "baseline_unseen_pass": 100.0,
+        "adapted_unseen_pass": 100.0,
+        "lift_pp": null,
+        "last_eval_ts": "2026-12-09T17:04:16Z",
+        "dev_lift_pp": 0.0,
+        "dev_ceiling": true,
+        "reasoning_effort": "max",
+        "unseen_lift_pp": 0.0,
+        "unseen_ceiling": true
+      },
+      "used_by": [
+        "documentation-packs-adrs",
+        "Public ADR and spec authors"
+      ]
     },
     {
       "slug": "frontier-audit-mdl",

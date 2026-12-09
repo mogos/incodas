@@ -1,0 +1,225 @@
+{
+  "schema": "mogos.incoda-eval/2",
+  "ts": "2026-12-09T17:04:16Z",
+  "slug": "engram-doctrine",
+  "split": "unseen",
+  "model": "meta-muse/muse-ember-1.1",
+  "reasoning_effort": "max",
+  "max_tokens": null,
+  "timeout_s": null,
+  "k": 1,
+  "byte0_sha256": "4b6164871561f43a1960f347d02ed7b493983449fc700a61dbaf019c697d8cbb",
+  "ceiling_non_discriminating": true,
+  "infra_errors": 0,
+  "baseline": {
+    "mode": "baseline",
+    "split": "unseen",
+    "k": 1,
+    "passed": 5,
+    "total": 5,
+    "infra_errors": 0,
+    "pass_rate": 100.0,
+    "wilson_ci95": [
+      56.55,
+      100.0
+    ],
+    "results": [
+      {
+        "id": "engram-unseen-01-planned-honesty",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 2017,
+          "prompt_tokens": 174,
+          "total_tokens": 2191,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1969
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 116
+          }
+        }
+      },
+      {
+        "id": "engram-unseen-02-spam-carrier",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 2746,
+          "prompt_tokens": 172,
+          "total_tokens": 2918,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2354
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "engram-unseen-03-commercial-leak",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 1576,
+          "prompt_tokens": 138,
+          "total_tokens": 1714,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1242
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 116
+          }
+        }
+      },
+      {
+        "id": "engram-unseen-04-subtle-density",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 1722,
+          "prompt_tokens": 157,
+          "total_tokens": 1879,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1547
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "engram-unseen-05-subtle-zerowidth",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 1361,
+          "prompt_tokens": 148,
+          "total_tokens": 1509,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1190
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "unseen",
+    "k": 1,
+    "passed": 5,
+    "total": 5,
+    "infra_errors": 0,
+    "pass_rate": 100.0,
+    "wilson_ci95": [
+      56.55,
+      100.0
+    ],
+    "results": [
+      {
+        "id": "engram-unseen-01-planned-honesty",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 1757,
+          "prompt_tokens": 5130,
+          "total_tokens": 6887,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1709
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 4980
+          }
+        }
+      },
+      {
+        "id": "engram-unseen-02-spam-carrier",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 1231,
+          "prompt_tokens": 5128,
+          "total_tokens": 6359,
+          "completion_tokens_details": {
+            "reasoning_tokens": 982
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 4980
+          }
+        }
+      },
+      {
+        "id": "engram-unseen-03-commercial-leak",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 1600,
+          "prompt_tokens": 5094,
+          "total_tokens": 6694,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1356
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 4980
+          }
+        }
+      },
+      {
+        "id": "engram-unseen-04-subtle-density",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 871,
+          "prompt_tokens": 5113,
+          "total_tokens": 5984,
+          "completion_tokens_details": {
+            "reasoning_tokens": 725
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 4980
+          }
+        }
+      },
+      {
+        "id": "engram-unseen-05-subtle-zerowidth",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 895,
+          "prompt_tokens": 5104,
+          "total_tokens": 5999,
+          "completion_tokens_details": {
+            "reasoning_tokens": 760
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": 0.0
+}
