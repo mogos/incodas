@@ -1,6 +1,6 @@
 {
   "schema": "mogos.incoda-catalog/2",
-  "pack_count": 24,
+  "pack_count": 25,
   "packs": [
     {
       "slug": "agent-tool-recovery",
@@ -135,6 +135,34 @@
         "dev_lift_pp": 100.0,
         "dev_ceiling": false,
         "last_eval_ts": "2026-12-09T01:03:13Z",
+        "reasoning_effort": "max",
+        "baseline_unseen_pass": 0.0,
+        "adapted_unseen_pass": 100.0,
+        "unseen_lift_pp": 100.0,
+        "unseen_ceiling": false
+      },
+      "used_by": []
+    },
+    {
+      "slug": "deep-vc-tech-diligence",
+      "title": "deep-vc-tech-diligence",
+      "version": "2.1.0",
+      "schema": "mogos.incoda/2.1",
+      "tier": "full",
+      "has_layers": true,
+      "domain": "deep-vc-tech-diligence",
+      "oracle_kind": "",
+      "tokens_est": 5357,
+      "byte0_sha256": "96e50b958cc3d62faa8bc28c8257312301b979e6686c6b7333b497df9dfe0557",
+      "dev_tasks": 2,
+      "unseen_tasks": 2,
+      "status": "verified",
+      "metrics": {
+        "baseline_dev_pass": 0.0,
+        "adapted_dev_pass": 100.0,
+        "dev_lift_pp": 100.0,
+        "dev_ceiling": false,
+        "last_eval_ts": "2026-12-09T08:41:37Z",
         "reasoning_effort": "max",
         "baseline_unseen_pass": 0.0,
         "adapted_unseen_pass": 100.0,

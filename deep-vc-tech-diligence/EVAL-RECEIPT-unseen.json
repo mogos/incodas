@@ -1,0 +1,117 @@
+{
+  "schema": "mogos.incoda-eval/2",
+  "ts": "2026-12-09T08:41:37Z",
+  "slug": "deep-vc-tech-diligence",
+  "split": "unseen",
+  "model": "meta-muse/muse-ember-1.1",
+  "reasoning_effort": "max",
+  "max_tokens": null,
+  "timeout_s": null,
+  "k": 1,
+  "byte0_sha256": "96e50b958cc3d62faa8bc28c8257312301b979e6686c6b7333b497df9dfe0557",
+  "ceiling_non_discriminating": false,
+  "infra_errors": 0,
+  "baseline": {
+    "mode": "baseline",
+    "split": "unseen",
+    "k": 1,
+    "passed": 0,
+    "total": 2,
+    "infra_errors": 0,
+    "pass_rate": 0.0,
+    "wilson_ci95": [
+      0.0,
+      65.76
+    ],
+    "results": [
+      {
+        "id": "vc-unseen-01",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "item_missing_keys:competitive_matrix[0]:['key_advantage_over_target', 'key_vulnerability', 'modality', 'roadmap_at_target_ship_date', 'status_today']",
+        "usage": {
+          "completion_tokens": 16056,
+          "prompt_tokens": 166,
+          "total_tokens": 16222,
+          "completion_tokens_details": {
+            "reasoning_tokens": 10328
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "vc-unseen-02",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "item_missing_keys:competitive_matrix[0]:['key_advantage_over_target', 'key_vulnerability', 'modality', 'roadmap_at_target_ship_date', 'status_today']",
+        "usage": {
+          "completion_tokens": 17042,
+          "prompt_tokens": 172,
+          "total_tokens": 17214,
+          "completion_tokens_details": {
+            "reasoning_tokens": 11851
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "unseen",
+    "k": 1,
+    "passed": 2,
+    "total": 2,
+    "infra_errors": 0,
+    "pass_rate": 100.0,
+    "wilson_ci95": [
+      34.24,
+      100.0
+    ],
+    "results": [
+      {
+        "id": "vc-unseen-01",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 14257,
+          "prompt_tokens": 5488,
+          "total_tokens": 19745,
+          "completion_tokens_details": {
+            "reasoning_tokens": 9730
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 5236
+          }
+        }
+      },
+      {
+        "id": "vc-unseen-02",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 15696,
+          "prompt_tokens": 5494,
+          "total_tokens": 21190,
+          "completion_tokens_details": {
+            "reasoning_tokens": 11055
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 5236
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": 100.0
+}
