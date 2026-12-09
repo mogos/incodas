@@ -1,0 +1,37 @@
+{
+  "schema": "mogos.incoda/2.1",
+  "slug": "icon-pixel-craft",
+  "name": "Icon Pixel Craft (Opus Starline SVG Mastery)",
+  "title": "Icon Pixel Craft (Opus Starline SVG Mastery)",
+  "version": "1.0.0",
+  "tier": "full",
+  "token_budget": 15000,
+  "layers": [
+    "layers/00-persona.md",
+    "layers/01-rules.md",
+    "layers/02-skills.md",
+    "layers/03-tools-scripts.md",
+    "layers/04-exemplars.md"
+  ],
+  "domain": "icon-design-pixel-perfect-svg",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "verified",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "primary_oracle": "graders_dev_icon_pixel_craft_oracle",
+  "oracle_kind": "structured_spec_oracle",
+  "grader_path": "05-WEB/graders-site/icon_grader.py",
+  "mcp_tool": "icongrader_run",
+  "byte0_sha256": "e96fcab9cac2c48556753e65f83204fc1c75745db4e1693b631edd1a7b622046",
+  "layers_sha256": "e96fcab9cac2c48556753e65f83204fc1c75745db4e1693b631edd1a7b622046",
+  "actual_tokens_est": 1630,
+  "metrics": {
+    "baseline_dev_pass": 0.0,
+    "adapted_dev_pass": 100.0,
+    "dev_lift_pp": 100.0,
+    "dev_ceiling": false,
+    "reasoning_effort": "max"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "mogos.incoda/2.1",
+  "slug": "incoda-evaluator",
+  "name": "Meta-InCoDa Evaluator (Adversarial 100-Test & Anti-Goodhart Auditor)",
+  "title": "Meta-InCoDa Evaluator (Adversarial 100-Test & Anti-Goodhart Auditor)",
+  "version": "1.0.0",
+  "tier": "full",
+  "token_budget": 15000,
+  "layers": [
+    "layers/00-persona.md",
+    "layers/01-rules.md",
+    "layers/02-skills.md",
+    "layers/03-tools-scripts.md",
+    "layers/04-exemplars.md"
+  ],
+  "domain": "meta-incoda-adversarial-evaluation",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "verified",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "primary_oracle": "graders_dev_incoda_meta_oracle",
+  "oracle_kind": "structured_spec_oracle",
+  "grader_path": "05-WEB/graders-site/incoda_grader.py",
+  "mcp_tool": "incodagrader_run",
+  "byte0_sha256": "36d599eb4b729001f89eb79cb54b6cc1799ffd1f94bbf28ac7d7abbc103f3497",
+  "layers_sha256": "36d599eb4b729001f89eb79cb54b6cc1799ffd1f94bbf28ac7d7abbc103f3497",
+  "actual_tokens_est": 1189,
+  "metrics": {
+    "baseline_dev_pass": 0.0,
+    "adapted_dev_pass": 100.0,
+    "dev_lift_pp": 100.0,
+    "dev_ceiling": false,
+    "reasoning_effort": "max"
+  }
+}

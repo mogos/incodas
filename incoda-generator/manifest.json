@@ -1,0 +1,37 @@
+{
+  "schema": "mogos.incoda/2.1",
+  "slug": "incoda-generator",
+  "name": "Meta-InCoDa Generator (5-Layer CachePack & 100-Test / 2K-Pair Architect)",
+  "title": "Meta-InCoDa Generator (5-Layer CachePack & 100-Test / 2K-Pair Architect)",
+  "version": "1.0.0",
+  "tier": "full",
+  "token_budget": 15000,
+  "layers": [
+    "layers/00-persona.md",
+    "layers/01-rules.md",
+    "layers/02-skills.md",
+    "layers/03-tools-scripts.md",
+    "layers/04-exemplars.md"
+  ],
+  "domain": "meta-incoda-synthesis",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "verified",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "primary_oracle": "graders_dev_incoda_meta_oracle",
+  "oracle_kind": "structured_spec_oracle",
+  "grader_path": "05-WEB/graders-site/incoda_grader.py",
+  "mcp_tool": "incodagrader_run",
+  "byte0_sha256": "97b8f2c7eefeaa9d84bf11baaae266384087e3549bac30feb4757630daf3c11a",
+  "layers_sha256": "97b8f2c7eefeaa9d84bf11baaae266384087e3549bac30feb4757630daf3c11a",
+  "actual_tokens_est": 1317,
+  "metrics": {
+    "baseline_dev_pass": 0.0,
+    "adapted_dev_pass": 100.0,
+    "dev_lift_pp": 100.0,
+    "dev_ceiling": false,
+    "reasoning_effort": "max"
+  }
+}
