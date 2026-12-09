@@ -36,6 +36,8 @@ import time
 from datetime import datetime, timezone
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+DEFAULT_ROOT = ROOT
+DEFAULT_CORPUS_DIR = ROOT / "sidora" / "corpus"
 sys.path.insert(0, str(ROOT / "tools"))
 try:
     import incodafab  # noqa: E402
@@ -52,16 +54,95 @@ def _seed_value_ok(value) -> bool:
 
 
 def apply_seed(seed: int) -> int:
-    """Seed the stdlib RNG explicitly and return the validated seed.
+    """Seed stdlib (and any already-imported numpy) RNGs, return the seed.
 
-    Torch seeding happens in train_and_eval_gpu where torch is already a
-    required dependency; this helper covers the CPU/std-lib surface (and
-    lets callers and tests verify the seed handling without torch).
+    Torch seeding happens in train_and_eval_gpu where torch is required;
+    this helper covers the CPU/stdlib surface (and lets callers and
+    tests verify seed handling without torch).  Numpy is seeded only if
+    the caller already imported it (`sys.modules` check), so no new
+    dependency is introduced and imports stay lazy.
     """
     if not _seed_value_ok(seed):
         raise ValueError("seed must be an integer")
     random.seed(seed)
+    _np = sys.modules.get("numpy")
+    if _np is not None:
+        try:
+            _np.random.seed(seed % (2**32))
+        except Exception:
+            pass
     return seed
+
+
+def _dump_json_sorted(obj: object, indent: int = 2) -> str:
+    """Serialize JSON with sorted keys and a stable trailing newline."""
+    return json.dumps(obj, indent=indent, sort_keys=True, ensure_ascii=False) + "\n"
+
+
+def _write_json_sorted(path: pathlib.Path, obj: object) -> None:
+    """Atomically write sorted JSON (temp file in same dir, then rename).
+
+    A failed write therefore leaves no partial artifact at ``path``.
+    """
+    path = pathlib.Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    try:
+        tmp.write_text(_dump_json_sorted(obj), encoding="utf-8")
+        tmp.replace(path)
+    except BaseException:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+        raise
+
+
+def _resolve_root(value) -> pathlib.Path:
+    raw = str(value or "").strip()
+    if not raw:
+        return DEFAULT_ROOT
+    p = pathlib.Path(raw)
+    return p if p.is_absolute() else (pathlib.Path.cwd() / p)
+
+
+def _resolve_corpus_dir(value) -> pathlib.Path:
+    raw = str(value or "").strip()
+    if not raw:
+        return DEFAULT_CORPUS_DIR
+    p = pathlib.Path(raw)
+    # Legacy absolute default and any absolute path are kept verbatim when
+    # explicitly supplied; only missing/relative values are anchored.
+    return p if p.is_absolute() else (pathlib.Path.cwd() / p)
+
+
+def load_jsonl_rows(path: pathlib.Path) -> list[dict]:
+    """Load JSONL rows in file order, failing fast on malformed input.
+
+    Raises ValueError naming the basename and line (never the absolute
+    path or raw line content) so callers can abort with no partial
+    artifacts instead of silently training on truncated data.
+    """
+    p = pathlib.Path(path)
+    try:
+        text = p.read_bytes().decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError(f"input at {p.name} is not valid UTF-8: {exc.reason}") from exc
+    except OSError as exc:
+        raise ValueError(f"cannot read input at {p.name} ({exc.strerror or 'I/O error'})") from exc
+    rows: list[dict] = []
+    for lineno, line in enumerate(text.splitlines(), 1):
+        stripped = line.strip()
+        if not stripped:
+            continue
+        try:
+            row = json.loads(stripped)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"malformed JSONL at {p.name}:{lineno}: {exc.msg}") from exc
+        if not isinstance(row, dict):
+            raise ValueError(f"expected a JSON object at {p.name}:{lineno}")
+        rows.append(row)
+    return rows
 
 
 def resolve_slugs(root: pathlib.Path, slugs_arg: str) -> list[str]:
@@ -100,30 +181,54 @@ def validate_args(args: argparse.Namespace) -> None:
         raise ValueError("--seed must be an integer")
     # Defaults mirror the parser defaults so a partial namespace (tests,
     # embeddings) validates the same way the CLI does; present-but-invalid
-    # values always fail.
-    if int(getattr(args, "rank", 16)) < 1:
-        raise ValueError("--rank must be a positive integer")
-    if int(getattr(args, "epochs", 12)) < 1:
-        raise ValueError("--epochs must be a positive integer")
-    if int(getattr(args, "min_steps", 60)) < 0:
-        raise ValueError("--min-steps must be a non-negative integer")
-    if float(getattr(args, "lr", 3e-4)) <= 0:
+    # values always fail.  Bools are rejected explicitly (bool is an
+    # ``int`` subclass and would otherwise pass ``int(True) == 1``).
+    for _name, _default, _low in (
+        ("rank", 16, 1),
+        ("epochs", 12, 1),
+        ("min_steps", 60, 0),
+        ("max_seq_len", 4096, 1),
+        ("max_new_tokens", 4096, 1),
+    ):
+        _val = getattr(args, _name, _default)
+        _label = f"--{_name.replace('_', '-')}"
+        _requirement = "positive integer" if _low else "non-negative integer"
+        if isinstance(_val, bool):
+            raise ValueError(f"{_label} must be a {_requirement}")
+        try:
+            _num = int(_val)
+        except (TypeError, ValueError):
+            raise ValueError(f"{_label} must be a {_requirement}") from None
+        if _num < _low:
+            raise ValueError(f"{_label} must be a {_requirement}")
+    _lr = getattr(args, "lr", 3e-4)
+    if isinstance(_lr, bool):
         raise ValueError("--lr must be a positive number")
-    if int(getattr(args, "max_seq_len", 4096)) < 1:
-        raise ValueError("--max-seq-len must be a positive integer")
-    if int(getattr(args, "max_new_tokens", 4096)) < 1:
-        raise ValueError("--max-new-tokens must be a positive integer")
+    try:
+        _lr_num = float(_lr)
+    except (TypeError, ValueError):
+        raise ValueError("--lr must be a positive number") from None
+    if _lr_num <= 0:
+        raise ValueError("--lr must be a positive number")
     if not str(getattr(args, "model_path", "openbmb/MiniCPM5-15B-A2.5B") or "").strip():
         raise ValueError("--model-path must be a non-empty model id or local path")
     if not str(getattr(args, "slugs", "all") or "").strip():
         raise ValueError("--slugs must be a non-empty string: use 'all' or a comma-separated slug list")
-    raw_root = str(getattr(args, "root", "") or "")
-    root = pathlib.Path(raw_root)
-    if not raw_root.strip() or not root.is_dir():
+    # Missing/empty root or corpus-dir fall back to script-anchored
+    # defaults (never cwd-relative, never a hardcoded absolute path).
+    # An explicitly supplied path that does not exist fails fast so GPU
+    # mode creates no partial artifacts for missing data.  Note: the
+    # default corpus dir (sidora/corpus) may not exist until built; in
+    # GPU mode a missing corpus dir is an error, matching prior behaviour
+    # for explicit paths and preventing silent empty training.
+    raw_root = str(getattr(args, "root", "") or "").strip()
+    root = DEFAULT_ROOT if not raw_root else _resolve_root(raw_root)
+    if not root.is_dir():
         raise ValueError("--root must be an existing directory containing pack manifests (*/manifest.json)")
     if not getattr(args, "scoreboard_only", False):
-        corpus_dir = pathlib.Path(getattr(args, "corpus_dir", "") or "")
-        if str(corpus_dir).strip() and not corpus_dir.is_dir():
+        raw_corpus = str(getattr(args, "corpus_dir", "") or "").strip()
+        corpus_dir = _resolve_corpus_dir(raw_corpus)
+        if not corpus_dir.is_dir():
             raise ValueError(
                 "--corpus-dir must be an existing directory containing "
                 "<slug>.train.jsonl files (build it first with sidora/build_sft_corpus.py)"
@@ -223,7 +328,7 @@ def rescore_saved_receipts(root: pathlib.Path) -> int:
             rec["lift_pp"] = round(((sp - bp) / n) * 100.0, 2)
             rec["verdict"] = "VERIFIED" if sp > bp else "CANDIDATE"
             rec["rescored_local_at"] = datetime.now(timezone.utc).isoformat()
-            rec_path.write_text(json.dumps(rec, indent=2), encoding="utf-8")
+            _write_json_sorted(rec_path, rec)
             updated += 1
     return updated
 
@@ -417,8 +522,8 @@ def train_and_eval_gpu(args: argparse.Namespace) -> int:
     torch.manual_seed(args.seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(args.seed)
-    root = pathlib.Path(args.root)
-    corpus_dir = pathlib.Path(args.corpus_dir)
+    root = _resolve_root(getattr(args, "root", ""))
+    corpus_dir = _resolve_corpus_dir(getattr(args, "corpus_dir", ""))
     slugs = resolve_slugs(root, args.slugs)
     print(f"[SiDoRA] Loaded {args.base_model} ({getattr(cfg, 'model_type', '?')}). Target slugs: {len(slugs)}", flush=True)
 
@@ -435,8 +540,8 @@ def train_and_eval_gpu(args: argparse.Namespace) -> int:
             print(f"[SiDoRA] [{idx}/{len(slugs)}] skip {slug}: missing train or unseen.jsonl", flush=True)
             continue
 
-        unseen_tasks = [json.loads(l) for l in unseen_path.read_text().splitlines() if l.strip()]
-        train_rows = [json.loads(l) for l in train_path.read_text().splitlines() if l.strip()]
+        unseen_tasks = load_jsonl_rows(unseen_path)
+        train_rows = load_jsonl_rows(train_path)
 
         def generate_one(model, prompt: str) -> str:
             msgs = [
@@ -570,7 +675,7 @@ def train_and_eval_gpu(args: argparse.Namespace) -> int:
             "base_details": base_details,
             "sidora_details": sidora_details,
         }
-        rec_path.write_text(json.dumps(receipt, indent=2), encoding="utf-8")
+        _write_json_sorted(rec_path, receipt)
         print(
             f"[SiDoRA] [{idx}/{len(slugs)}] {slug} ({args.base_model}/{decomp}): "
             f"{base_pass}/{n} -> {sidora_pass}/{n} ({lift_pp:+.2f}pp) loss={last_loss:.3f} train={train_s}s",
@@ -587,8 +692,8 @@ def train_and_eval_gpu(args: argparse.Namespace) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--root", default=str(pathlib.Path(__file__).resolve().parents[1]))
-    ap.add_argument("--corpus-dir", default="/data/tmp/emberfab/sidora-corpus")
+    ap.add_argument("--root", default=str(DEFAULT_ROOT))
+    ap.add_argument("--corpus-dir", default=str(DEFAULT_CORPUS_DIR))
     ap.add_argument("--base-model", choices=["ink2mini", "cpm5-15"], default="cpm5-15")
     ap.add_argument("--model-path", default="openbmb/MiniCPM5-15B-A2.5B")
     ap.add_argument("--slugs", default="all")
@@ -621,12 +726,22 @@ def main() -> int:
     except (TypeError, ValueError) as exc:
         ap.error(_sanitize_message(str(exc)))
 
+    # Normalize resolved paths back into args (no schema change) so every
+    # downstream consumer uses the same script-anchored defaults, and
+    # seed once at startup (GPU path re-seeds right before training).
+    args.root = str(_resolve_root(getattr(args, "root", "")))
+    args.corpus_dir = str(_resolve_corpus_dir(getattr(args, "corpus_dir", "")))
+    try:
+        apply_seed(args.seed)
+    except ValueError as exc:
+        ap.error(_sanitize_message(str(exc)))
+
     if not args.scoreboard_only:
         rc = train_and_eval_gpu(args)
         if rc != 0:
             return rc
 
-    root = pathlib.Path(args.root)
+    root = _resolve_root(getattr(args, "root", ""))
     if args.rescore_local:
         upd = rescore_saved_receipts(root)
         print(f"SIDORA_RESCORED_LOCAL updated={upd}", flush=True)
@@ -640,9 +755,8 @@ def main() -> int:
         "matrix": matrix,
     }
     out_path = root / "sidora" / "SCOREBOARD-1V1.json"
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(out, indent=2), encoding="utf-8")
-    print(f"SIDORA_SCOREBOARD_WRITTEN packs={len(matrix)} path={out_path}", flush=True)
+    _write_json_sorted(out_path, out)
+    print(f"SIDORA_SCOREBOARD_WRITTEN packs={len(matrix)} path={_display_token(str(out_path))}", flush=True)
     return 0
 
 

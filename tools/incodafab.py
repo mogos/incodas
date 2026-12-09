@@ -33,7 +33,14 @@ import unicodedata
 import urllib.error
 import urllib.request
 
-SCRATCH_TMP_DIR = "/data/tmp" if os.path.isdir("/data/tmp") else tempfile.gettempdir()
+def _default_scratch_tmp_dir() -> str:
+    candidate = "/data/tmp"
+    if os.path.isdir(candidate) and os.access(candidate, os.W_OK | os.X_OK):
+        return candidate
+    return tempfile.gettempdir()
+
+
+SCRATCH_TMP_DIR = _default_scratch_tmp_dir()
 
 DEFAULT_ROOT = str(pathlib.Path(__file__).resolve().parent.parent)
 GATEWAY_BASE = os.environ.get("EMBERFAB_GATEWAY_BASE", "http://127.0.0.1:18420")
@@ -51,6 +58,7 @@ DESIGN_GUARD_SH = os.environ.get(
 )
 
 SKIP_DIRS = {".git", "tools", "__pycache__", ".github", "docs", "_star", "sidora", "evals"}
+_SKIP_DIRS_CASEFOLD = frozenset(d.casefold() for d in SKIP_DIRS)
 STAR_PREFIX_CEILING = 1500
 TIER_CEILINGS = {"micro": 2500, "standard": 8000, "full": 15000}
 TOKEN_CEILING = 15000
@@ -194,17 +202,84 @@ def wilson_ci_95(passed: int, total: int) -> tuple[float, float]:
     return round(max(0.0, (center - half) * 100.0), 2), round(min(100.0, (center + half) * 100.0), 2)
 
 
+def _resolve_pack_dir(root: pathlib.Path, slug) -> tuple[pathlib.Path | None, str | None]:
+    """Resolve ``root / slug`` as a direct child, rejecting escapes.
+
+    Returns ``(pack_dir, None)`` on success or ``(None, message)`` when
+    the slug is empty, is an absolute path, names a nested path, or
+    resolves (via ``..`` or symlinks) outside ``root``. A slug that is
+    a symlink to a directory under a different top-level name is also
+    rejected: the resolved name must match the slug, so pack identity
+    stays tied to its directory name. Non-string slugs are rejected
+    without leaking a TypeError from pathlib.
+    """
+    if not isinstance(slug, str) or not slug.strip():
+        return None, f"invalid slug {slug!r}: slug must be a non-empty directory name"
+    if pathlib.PurePath(slug).is_absolute() or "/" in slug or "\\" in slug:
+        return None, f"invalid slug '{slug}': slug must be a single directory name under --root"
+    try:
+        root_resolved = pathlib.Path(root).expanduser().resolve()
+    except (OSError, RuntimeError, ValueError, TypeError) as exc:
+        return None, f"invalid root '{root}': {exc}"
+    candidate = root_resolved / slug
+    try:
+        resolved = candidate.resolve()
+    except (OSError, RuntimeError, ValueError) as exc:
+        return None, f"invalid slug '{slug}': {exc}"
+    if resolved.parent != root_resolved or resolved.name != slug:
+        return None, f"invalid slug '{slug}': slug escapes --root or resolves outside it"
+    return resolved, None
+
+
 def discover_packs(root: pathlib.Path) -> list[pathlib.Path]:
+    """Discover pack dirs under root in deterministic sorted order.
+
+    Only manifest-bearing top-level directories count as packs. A
+    directory with INCODA.md but no manifest.json is malformed input,
+    not a pack, so it is excluded here and surfaced only when named
+    directly (validate_pack reports the missing manifest). Missing
+    or non-directory roots yield an empty list instead of leaking
+    an OS error; the caller decides the appropriate failure. Str or
+    PathLike roots are accepted; any other type yields an empty
+    list, never a leaked AttributeError. Symlinked children whose
+    target resolves outside ``root`` (or to a different name) are
+    excluded, so discovery cannot escape the tree; skip-list and
+    dot-directory matching is case-insensitive for the listed names.
+    """
     packs: list[pathlib.Path] = []
-    for child in sorted(root.iterdir()):
-        if not child.is_dir() or child.name in SKIP_DIRS or child.name.startswith("."):
+    try:
+        root_p = pathlib.Path(root)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return packs
+    try:
+        children = sorted(root_p.iterdir(), key=lambda p: (p.name.casefold(), p.name))
+    except (OSError, ValueError, AttributeError):
+        return packs
+    try:
+        root_resolved = root_p.resolve()
+    except (OSError, RuntimeError, ValueError):
+        root_resolved = root_p
+    for child in children:
+        try:
+            if not child.is_dir() or child.name.casefold() in _SKIP_DIRS_CASEFOLD or child.name.startswith("."):
+                continue
+            if child.is_symlink():
+                try:
+                    resolved = child.resolve()
+                except (OSError, RuntimeError, ValueError):
+                    continue
+                if resolved.parent != root_resolved or resolved.name != child.name:
+                    continue
+            if (child / "manifest.json").is_file():
+                packs.append(child)
+        except OSError:
             continue
-        if (child / "INCODA.md").exists() or (child / "manifest.json").exists():
-            packs.append(child)
     return packs
 
 
 def compile_layers_bytes(pack_dir: pathlib.Path, man: dict) -> tuple[bytes, list[str]]:
+    if not isinstance(man, dict):
+        raise TypeError("manifest must be a dict")
     layers_dir = pack_dir / "layers"
     layer_files = sorted(
         (p for p in layers_dir.glob("*.md") if p.is_file()),
@@ -225,21 +300,40 @@ def compile_layers_bytes(pack_dir: pathlib.Path, man: dict) -> tuple[bytes, list
 
 def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[list[str], dict]:
     errs: list[str] = []
-    slug = pack_dir.name
+    try:
+        pack_dir = pathlib.Path(pack_dir)
+    except Exception as exc:
+        return [f"invalid pack path: {exc}"], {}
+    slug = pack_dir.name or str(pack_dir)
     incoda_p = pack_dir / "INCODA.md"
     man_p = pack_dir / "manifest.json"
     dev_p = pack_dir / "bench/dev.jsonl"
     unseen_p = pack_dir / "bench/unseen.jsonl"
     layers_dir = pack_dir / "layers"
 
-    if not incoda_p.exists():
-        errs.append(f"{slug}: missing INCODA.md")
+    def _report_missing_name() -> str:
+        return slug
+
+    try:
+        _incoda_is_file = incoda_p.is_file()
+    except OSError:
+        _incoda_is_file = False
+    if not _incoda_is_file:
+        errs.append(f"{_report_missing_name()}: missing INCODA.md")
         return errs, {}
-    if not man_p.exists():
-        errs.append(f"{slug}: missing manifest.json")
+    try:
+        _man_is_file = man_p.is_file()
+    except OSError:
+        _man_is_file = False
+    if not _man_is_file:
+        errs.append(f"{_report_missing_name()}: missing manifest.json")
         return errs, {}
 
-    raw_bytes = incoda_p.read_bytes()
+    try:
+        raw_bytes = incoda_p.read_bytes()
+    except OSError as exc:
+        errs.append(f"{slug}: INCODA.md unreadable ({exc})")
+        return errs, {}
     _incoda_utf8_ok = True
     try:
         raw_bytes.decode("utf-8", errors="strict")
@@ -254,14 +348,22 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
         errs.append(f"{slug}: CRLF/CR forbidden in INCODA.md (LF only)")
     if not raw_bytes.endswith(b"\n") or raw_bytes.endswith(b"\n\n"):
         if fix_hashes:
-            raw_bytes = raw_bytes.replace(b"\r\n", b"\n").rstrip(b"\n") + b"\n"
-            incoda_p.write_bytes(raw_bytes)
+            try:
+                raw_bytes = raw_bytes.replace(b"\r\n", b"\n").replace(b"\r", b"\n").rstrip(b"\n") + b"\n"
+                incoda_p.write_bytes(raw_bytes)
+            except OSError as exc:
+                errs.append(f"{slug}: INCODA.md unreadable ({exc})")
+                return errs, {}
         else:
             errs.append(f"{slug}: INCODA.md must end with exactly one trailing LF")
 
     if not _incoda_utf8_ok:
         return errs, {}
-    text = raw_bytes.decode("utf-8", errors="strict")
+    try:
+        text = raw_bytes.decode("utf-8", errors="strict")
+    except UnicodeDecodeError:
+        errs.append(f"{slug}: INCODA.md is not valid UTF-8")
+        return errs, {}
     if unicodedata.normalize("NFC", text) != text:
         errs.append(f"{slug}: INCODA.md is not NFC normalized")
     lines = text.splitlines()
@@ -274,7 +376,10 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
     # The FORBIDDEN_DYNAMIC_RE below additionally bans /data/tmp/ in INCODA.md;
     # documented /data/tmp prose is only tolerated in layers/bench/manifest
     # surfaces checked here, never as a workspace-root or /root/ leak.
-    _ws_roots = [pack_dir.resolve().parent]
+    try:
+        _ws_roots = [pack_dir.resolve().parent]
+    except (OSError, RuntimeError, ValueError):
+        _ws_roots = [pack_dir.parent]
     try:
         _ws_roots.append(pathlib.Path(DEFAULT_ROOT).resolve())
     except Exception:
@@ -285,13 +390,19 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
         errs.append(f"{slug}: INCODA.md line 1 must start with [INCODA-PREFIX:")
     if not lines or lines[-1].strip() != "[INCODA-END]":
         errs.append(f"{slug}: INCODA.md final line must be [INCODA-END]")
+    if lines and not lines[0].startswith(f"[INCODA-PREFIX: {slug}"):
+        errs.append(f"{slug}: INCODA.md header slug mismatch (expected [INCODA-PREFIX: {slug})")
     if tok_est > TOKEN_CEILING:
         errs.append(f"{slug}: INCODA.md exceeds global token ceiling ({tok_est} > {TOKEN_CEILING})")
     m_dyn = FORBIDDEN_DYNAMIC_RE.search(text)
     if m_dyn:
         errs.append(f"{slug}: dynamic cache-busting token in INCODA.md ({m_dyn.group(0)})")
 
-    man_bytes = man_p.read_bytes()
+    try:
+        man_bytes = man_p.read_bytes()
+    except OSError as exc:
+        errs.append(f"{slug}: manifest.json unreadable ({exc})")
+        return errs, {}
     if EM_DASH_UTF8 in man_bytes:
         errs.append(f"{slug}: U+2014 em dash inside manifest.json (raw bytes)")
     try:
@@ -314,15 +425,47 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
 
     if man.get("schema") not in ("mogos.incoda/1", "mogos.incoda/2", "mogos.incoda/2.1"):
         errs.append(f"{slug}: manifest schema must be mogos.incoda/1, /2, or /2.1")
-    tier = str(man.get("tier") or ("micro" if man.get("schema") == "mogos.incoda/1" else "full"))
+    # Tier: only a str field participates; a missing or empty tier
+    # defaults (micro for schema /1, full otherwise). Non-strings and
+    # bool are treated as unknown rather than stringified.
+    _raw_tier = man.get("tier")
+    if type(_raw_tier) is str and _raw_tier:
+        tier = _raw_tier
+    elif _raw_tier in (None, ""):
+        tier = "micro" if man.get("schema") == "mogos.incoda/1" else "full"
+    else:
+        tier = ""
     if tier not in TIER_CEILINGS:
         errs.append(f"{slug}: unknown tier '{tier}'")
     tier_cap = TIER_CEILINGS.get(tier, TOKEN_CEILING)
-    declared_budget = int(man.get("token_budget") or tier_cap)
-    if declared_budget > tier_cap:
+    # Declared budget: bool is never an int. A present non-int or
+    # negative budget is rejected explicitly; a missing, null, or
+    # zero budget defaults to the tier cap (pinned behavior).
+    _raw_budget = man.get("token_budget")
+    _budget_invalid = False
+    if _raw_budget is None or (type(_raw_budget) is int and _raw_budget == 0):
+        declared_budget = tier_cap
+    elif type(_raw_budget) is int:
+        declared_budget = _raw_budget
+        if _raw_budget < 0:
+            _budget_invalid = True
+            declared_budget = tier_cap
+            errs.append(f"{slug}: token_budget must be a positive int ({_raw_budget!r})")
+    elif type(_raw_budget) is float and _raw_budget.is_integer() and 0 < _raw_budget <= TOKEN_CEILING:
+        declared_budget = int(_raw_budget)
+    else:
+        _budget_invalid = True
+        declared_budget = tier_cap
+        errs.append(f"{slug}: token_budget must be a positive int ({_raw_budget!r})")
+    if declared_budget > tier_cap and not _budget_invalid:
         errs.append(f"{slug}: token_budget ({declared_budget}) exceeds tier '{tier}' ceiling ({tier_cap})")
     if tok_est > min(declared_budget, tier_cap):
         errs.append(f"{slug}: INCODA.md exceeds {tier} budget ({tok_est} > {min(declared_budget, tier_cap)})")
+    # actual_tokens_est, when present, must be an int equal to the estimate.
+    if "actual_tokens_est" in man and man.get("actual_tokens_est") is not None and not fix_hashes:
+        _ate = man.get("actual_tokens_est")
+        if type(_ate) is not int or _ate != tok_est:
+            errs.append(f"{slug}: actual_tokens_est mismatch (manifest={_ate!r}, actual={tok_est})")
     if man.get("slug") != slug:
         errs.append(f"{slug}: manifest slug '{man.get('slug')}' != dir '{slug}'")
     if man.get("visibility") != "open_cleanroom":
@@ -330,22 +473,53 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
     if man.get("license") not in ("Apache-2.0", "MIT"):
         errs.append(f"{slug}: license must be Apache-2.0 or MIT")
 
-    # 5-layer compilation integrity check when layers/ exists
+    # 5-layer compilation integrity check when layers/ exists.
+    # Missing, extra, or unreadable layer files are errors, never
+    # leaked exceptions. Layer order is exactly 00 to 04.
     layers_sha = None
-    if layers_dir.is_dir():
-        for lf in sorted(layers_dir.glob("*.md")):
-            ltxt = lf.read_text(encoding="utf-8")
+    _has_layers = False
+    try:
+        _has_layers = layers_dir.is_dir()
+    except OSError:
+        _has_layers = False
+    if _has_layers:
+        try:
+            _layer_paths = sorted(layers_dir.glob("*.md"))
+        except OSError as exc:
+            errs.append(f"{slug}: layers/ unreadable ({exc})")
+            _layer_paths = []
+        for lf in _layer_paths:
+            try:
+                if not lf.is_file():
+                    continue
+                ltxt = lf.read_text(encoding="utf-8")
+            except UnicodeDecodeError as exc:
+                errs.append(f"{slug}: layers/{lf.name} is not valid UTF-8 ({exc})")
+                continue
+            except OSError as exc:
+                errs.append(f"{slug}: layers/{lf.name} unreadable ({exc})")
+                continue
             if "\u2014" in ltxt:
                 errs.append(f"{slug}: U+2014 em dash in layers/{lf.name}")
             for _leak in _find_host_specific_leaks(ltxt, _ws_roots):
                 errs.append(f"{slug}: host-specific leaked path in layers/{lf.name} ({_leak})")
-        compiled_bytes, layer_names = compile_layers_bytes(pack_dir, man)
+        try:
+            compiled_bytes, layer_names = compile_layers_bytes(pack_dir, man)
+        except (UnicodeDecodeError, UnicodeEncodeError, OSError, ValueError, TypeError) as exc:
+            errs.append(f"{slug}: layers/ recompile failed ({exc})")
+            compiled_bytes, layer_names = b"", []
         missing_req = [n for n in REQUIRED_5_LAYERS if n not in layer_names]
         if missing_req:
             errs.append(f"{slug}: layers/ missing required 5-layer files: {missing_req}")
-        layers_sha = sha256_bytes(compiled_bytes)
-        if compiled_bytes != raw_bytes:
-            errs.append(f"{slug}: INCODA.md out of sync with layers/ (run incodafab.py pack --slug {slug})")
+        extra_layers = [n for n in layer_names if n not in REQUIRED_5_LAYERS]
+        if extra_layers:
+            errs.append(f"{slug}: layers/ has unexpected extra files: {extra_layers}")
+        if list(layer_names) != list(REQUIRED_5_LAYERS) and set(layer_names) == set(REQUIRED_5_LAYERS):
+            errs.append(f"{slug}: layers/ order must be exactly 00 to 04 ({layer_names})")
+        if compiled_bytes:
+            layers_sha = sha256_bytes(compiled_bytes)
+            if compiled_bytes != raw_bytes:
+                errs.append(f"{slug}: INCODA.md out of sync with layers/ (run incodafab.py pack --slug {slug})")
 
     if fix_hashes:
         changed = False
@@ -359,7 +533,12 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
             man["actual_tokens_est"] = tok_est
             changed = True
         if changed:
-            man_p.write_text(json.dumps(man, indent=2) + "\n", encoding="utf-8")
+            try:
+                _new_man = json.dumps(man, indent=2) + "\n"
+                if _new_man.encode("utf-8") != man_bytes:
+                    man_p.write_text(_new_man, encoding="utf-8")
+            except (OSError, UnicodeEncodeError, ValueError, TypeError) as exc:
+                errs.append(f"{slug}: manifest.json fix-hashes write failed ({exc})")
     else:
         if man.get("byte0_sha256") != actual_sha:
             errs.append(f"{slug}: byte0_sha256 mismatch (manifest={man.get('byte0_sha256')}, actual={actual_sha})")
@@ -370,11 +549,27 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
     unseen_n = 0
     low_incoda = text.lower()
     for lbl, bp in (("dev", dev_p), ("unseen", unseen_p)):
-        if not bp.exists():
+        try:
+            _bp_is_file = bp.is_file()
+        except OSError:
+            _bp_is_file = False
+        if not _bp_is_file:
             errs.append(f"{slug}: missing bench/{lbl}.jsonl")
             continue
+        try:
+            _bench_bytes = bp.read_bytes()
+        except OSError as exc:
+            errs.append(f"{slug}: bench/{lbl}.jsonl unreadable ({exc})")
+            continue
+        try:
+            _bench_text = _bench_bytes.decode("utf-8", errors="strict")
+        except UnicodeDecodeError as exc:
+            errs.append(f"{slug}: bench/{lbl}.jsonl is not valid UTF-8 ({exc})")
+            continue
+        if EM_DASH_UTF8 in _bench_bytes:
+            errs.append(f"{slug}: U+2014 em dash in bench/{lbl}.jsonl (raw bytes)")
         seen_ids: set[str] = set()
-        for idx, ln in enumerate(bp.read_text(encoding="utf-8").splitlines(), 1):
+        for idx, ln in enumerate(_bench_text.splitlines(), 1):
             if not ln.strip():
                 continue
             if "\u2014" in ln:
@@ -386,6 +581,9 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
                 t = json.loads(ln)
             except Exception as e:
                 errs.append(f"{slug}: bad JSON in bench/{lbl}.jsonl:{idx}: {e}")
+                continue
+            if not isinstance(t, dict):
+                errs.append(f"{slug}: bench/{lbl}.jsonl:{idx} must be a JSON object")
                 continue
             tid = str(t.get("id") or "")
             if not tid or tid in seen_ids:
@@ -429,13 +627,28 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
 
 
 def cmd_validate(args: argparse.Namespace) -> int:
-    root = pathlib.Path(args.root).resolve()
-    packs = discover_packs(root)
     all_errs: list[str] = []
     catalog_entries: list[dict] = []
+    try:
+        min_packs = int(getattr(args, "min_packs", 1))
+    except (TypeError, ValueError):
+        print(f"FAIL: --min-packs must be a non-negative int ({getattr(args, 'min_packs', None)!r})", file=sys.stderr)
+        return 2
+    if min_packs < 0:
+        print(f"FAIL: --min-packs must be a non-negative int ({min_packs})", file=sys.stderr)
+        return 2
+    try:
+        root = pathlib.Path(args.root).expanduser().resolve()
+    except (OSError, RuntimeError, ValueError, TypeError) as exc:
+        print(f"FAIL: invalid --root '{args.root}': {exc}", file=sys.stderr)
+        return 2
+    if not root.is_dir():
+        print(f"FAIL: --root is not an existing directory: {root}", file=sys.stderr)
+        return 2
+    packs = discover_packs(root)
 
-    if len(packs) < args.min_packs:
-        all_errs.append(f"Found only {len(packs)} Incoda packs (< min {args.min_packs})")
+    if len(packs) < min_packs:
+        all_errs.append(f"Found only {len(packs)} Incoda packs (< min {min_packs})")
 
     for p in packs:
         errs, summ = validate_pack(p, fix_hashes=args.fix_hashes)
@@ -450,10 +663,35 @@ def cmd_validate(args: argparse.Namespace) -> int:
     }
     cat_path = root / "CATALOG.json"
     expected_cat = json.dumps(catalog, indent=2) + "\n"
-    if args.fix_hashes or not cat_path.exists():
-        cat_path.write_text(expected_cat, encoding="utf-8")
-    elif args.check_catalog and cat_path.read_text(encoding="utf-8") != expected_cat:
-        all_errs.append("CATALOG.json is stale (run incodafab.py validate --fix-hashes)")
+    if args.fix_hashes and not all_errs:
+        # Write only when the generated bytes differ, so a clean
+        # --fix-hashes run is a byte and mtime no-op. On any error
+        # (including duplicate slugs) no catalog write occurs at
+        # all, so a failed run can never leave a partial or
+        # freshly-timestamped catalog behind.
+        try:
+            _existing_cat = cat_path.read_bytes() if cat_path.is_file() else None
+        except OSError as exc:
+            all_errs.append(f"CATALOG.json unreadable ({exc})")
+            _existing_cat = None
+        if not all_errs and _existing_cat != expected_cat.encode("utf-8"):
+            try:
+                cat_path.write_text(expected_cat, encoding="utf-8")
+            except (OSError, UnicodeEncodeError) as exc:
+                all_errs.append(f"CATALOG.json write failed ({exc})")
+    elif not args.fix_hashes and not cat_path.exists():
+        try:
+            cat_path.write_text(expected_cat, encoding="utf-8")
+        except (OSError, UnicodeEncodeError) as exc:
+            all_errs.append(f"CATALOG.json write failed ({exc})")
+    elif args.check_catalog and not args.fix_hashes:
+        try:
+            _cat_text = cat_path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            all_errs.append(f"CATALOG.json unreadable ({exc})")
+        else:
+            if _cat_text != expected_cat:
+                all_errs.append("CATALOG.json is stale (run incodafab.py validate --fix-hashes)")
 
     if all_errs:
         for e in all_errs:

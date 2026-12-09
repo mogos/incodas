@@ -73,7 +73,7 @@
           }
         ],
         "passed_checks": 10,
-        "path": "/data/.worktrees/universe-wo-mogos-01721-r3-main-full/11-COLLECTIVE/collective-autonomy/emberfab/dashboard/index.html",
+        "path": "index.html",
         "score_10": 9.09,
         "surface": "emberfab-command-center-18421",
         "total_checks": 11,
@@ -149,7 +149,7 @@
           }
         ],
         "passed_checks": 11,
-        "path": "/data/.worktrees/universe-wo-mogos-01721-r3-main-full/05-WEB/graders-site/web/index.html",
+        "path": "index.html",
         "score_10": 10.0,
         "surface": "mogos-graders-site-18422",
         "total_checks": 11,
@@ -407,5 +407,5 @@
     "schema": "mogos.rsi-eval/1"
   },
   "schema": "mogos.design-and-rsi-eval-suite/1",
-  "ts": "2026-12-09T12:16:56.723925+00:00"
+  "ts": "1970-01-01T00:00:00+00:00"
 }

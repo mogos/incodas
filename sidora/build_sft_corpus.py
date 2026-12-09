@@ -20,10 +20,22 @@ DETERMINISM CONTRACT:
   --out-dir are derived from this script's location, never from the caller's
   working directory, and no absolute local paths are written to outputs.
   Private-path scrubbing applies prefixes in a stable length-then-lexical
-  order, and training rows are serialized with sorted JSON keys. Malformed
-  inputs (non-object rows, non-boolean verdicts, passed receipts without a
-  matching dev task, empty layer files, packs with no corpus source) fail
-  fast with a safe repo-relative location instead of being silently skipped.
+  order (every ancestor of the pack, corpus root, output dir, working
+  directory, and home, in both resolved and unresolved absolute forms),
+  and training rows are serialized with sorted JSON keys. Display paths
+  in errors are repo-relative or a bare basename and never depend on the
+  caller's working directory. The corpus manifest is serialized with
+  sorted keys as well. Every output payload is fully rendered in memory
+  before the output directory or any output file is created, and each
+  file is written via a temporary file plus atomic replace, so a failed
+  run leaves no partial corpus behind. Stale train files and staging
+  leftovers from an earlier run into the same output directory are
+  removed only after a successful write, so a reused output directory
+  ends up byte-identical to a fresh one.
+  Malformed inputs (non-object rows, non-boolean verdicts, passed
+  receipts without a matching dev task, empty layer files, packs with no
+  corpus source) fail fast with a safe repo-relative location instead of
+  being silently skipped.
 """
 from __future__ import annotations
 
@@ -48,22 +60,23 @@ _FIXED_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc).isoformat()
 
 
 def _safe_display(path: pathlib.Path) -> str:
-    """Return a repo-relative or cwd-relative display path, else the basename.
+    """Return a repo-relative display path, else the bare basename.
 
     Error messages and logs use this helper so absolute private filesystem
-    paths never leak into corpus outputs or logs.
+    paths never leak into corpus outputs or logs. The caller's working
+    directory is deliberately not a base: a path under the cwd but outside
+    the repo renders as its basename on every host and from every cwd, so
+    diagnostics never depend on where the caller happens to run from.
     """
     p = pathlib.Path(path)
     try:
         resolved = p.resolve()
     except OSError:
         return p.name
-    for base in (_repo_root(), pathlib.Path.cwd().resolve()):
-        try:
-            return resolved.relative_to(base).as_posix()
-        except ValueError:
-            continue
-    return p.name
+    try:
+        return resolved.relative_to(_repo_root()).as_posix()
+    except ValueError:
+        return p.name
 
 
 def _canonical(obj: object) -> str:
@@ -77,6 +90,33 @@ def _read_text(path: pathlib.Path) -> str:
         raise ValueError(f"input at {_safe_display(path)} is not valid UTF-8: {exc.reason}") from exc
     except OSError as exc:
         raise ValueError(f"cannot read input at {_safe_display(path)} ({exc.strerror or 'I/O error'})") from exc
+
+
+def _ancestor_prefixes(path: pathlib.Path) -> list[str]:
+    """Return every ancestor prefix of path, resolved and unresolved.
+
+    Scrubbing only the resolved form leaks the caller's spelling: a
+    symlinked temp dir (for example /var resolving to /private/var on
+    macOS) or a path spelled with a trailing slash or a ``..`` segment
+    would survive untouched and make output host-dependent. Collecting
+    both spellings of the path itself and of each ancestor guarantees
+    extracted content never carries a host-specific absolute prefix, no
+    matter how the caller spelled the input.
+    """
+    forms: list[str] = []
+    candidates = [path]
+    try:
+        candidates.append(path.resolve())
+    except OSError:
+        pass
+    for candidate in candidates:
+        current = candidate
+        while True:
+            forms.append(current.as_posix().rstrip("/"))
+            if current.parent == current:
+                break
+            current = current.parent
+    return forms
 
 
 def _scrub_private_paths(text: str, prefixes: tuple[str, ...]) -> str:
@@ -237,14 +277,15 @@ def build_pack_corpus(
     except OSError as exc:
         raise ValueError(f"cannot resolve pack directory at {_safe_display(pack_path)}") from exc
     prefixes: list[str] = list(private_prefixes)
-    prefixes.append(str(pack_resolved))
-    prefixes.append(str(pack_resolved.parent))
+    prefixes.extend(_ancestor_prefixes(pack_path))
+    prefixes.extend(_ancestor_prefixes(pack_resolved))
+    for extra in (pathlib.Path.cwd(), _repo_root()):
+        try:
+            prefixes.extend(_ancestor_prefixes(extra))
+        except OSError:
+            continue
     try:
-        prefixes.append(str(pathlib.Path.cwd().resolve()))
-    except OSError:
-        pass
-    try:
-        prefixes.append(str(pathlib.Path.home()))
+        prefixes.extend(_ancestor_prefixes(pathlib.Path.home()))
     except (OSError, RuntimeError):
         pass
     scrub_prefixes = tuple(prefixes)
@@ -536,25 +577,85 @@ def main(argv: list[str] | None = None) -> int:
                 }
             )
 
+        # Render every payload fully in memory before touching the
+        # filesystem, so a serialization failure cannot leave partial
+        # output. Rows and the manifest use sorted JSON keys, so the
+        # bytes never depend on dict insertion or hash iteration order.
+        payloads: list[tuple[str, bytes]] = []
+        all_lines: list[str] = []
+        for res in pack_results:
+            lines = [_canonical(row) for row in res["examples"]]
+            all_lines.extend(lines)
+            payloads.append(
+                (
+                    f"{res['slug']}.train.jsonl",
+                    "".join(line + "\n" for line in lines).encode("utf-8"),
+                )
+            )
+        payloads.append(
+            (
+                "all_18_incodas_train.jsonl",
+                "".join(line + "\n" for line in all_lines).encode("utf-8"),
+            )
+        )
+        payloads.append(
+            (
+                "corpus_manifest.json",
+                (
+                    json.dumps(summary, ensure_ascii=False, sort_keys=True, indent=2)
+                    + "\n"
+                ).encode("utf-8"),
+            )
+        )
+        tmp_paths: list[pathlib.Path] = []
         try:
             out_dir.mkdir(parents=True, exist_ok=True)
             if not out_dir.is_dir():
                 raise ValueError("--out-dir must be a directory")
-            all_rows_path = out_dir / "all_18_incodas_train.jsonl"
-            with all_rows_path.open("w", encoding="utf-8", newline="\n") as all_fh:
-                for res in pack_results:
-                    pack_out = out_dir / f"{res['slug']}.train.jsonl"
-                    with pack_out.open("w", encoding="utf-8", newline="\n") as fh:
-                        for row in res["examples"]:
-                            # Sorted keys: row bytes never depend on dict
-                            # insertion or hash iteration order.
-                            line = _canonical(row)
-                            fh.write(line + "\n")
-                            all_fh.write(line + "\n")
+            # Preflight every target path before writing anything, so a
+            # blocked target (for example a directory where a corpus file
+            # belongs) refuses the run with no partial output.
+            for filename, _data in payloads:
+                target = out_dir / filename
+                if target.exists() and not target.is_file():
+                    raise ValueError("--out-dir contains a non-file target path")
+            # Stage every payload to a sibling temp file first, then atomically
+            # replace the targets, so readers never observe a torn corpus.
+            for index, (filename, data) in enumerate(payloads):
+                tmp_path = out_dir / f".{filename}.tmp-{index}"
+                tmp_paths.append(tmp_path)
+                with tmp_path.open("wb") as fh:
+                    fh.write(data)
+            for tmp_path, (filename, _data) in zip(tmp_paths, payloads, strict=True):
+                tmp_path.replace(out_dir / filename)
             manifest_path = out_dir / "corpus_manifest.json"
-            with manifest_path.open("w", encoding="utf-8", newline="\n") as fh:
-                fh.write(json.dumps(summary, indent=2) + "\n")
+            # Remove stale corpus files from an earlier run into this same
+            # output directory (packs that no longer exist, renamed slugs,
+            # staging leftovers). Only now that the fresh corpus is fully
+            # in place, so a failure above never destroys prior output and
+            # a reused directory ends up identical to a fresh one.
+            keep = {filename for filename, _data in payloads}
+            for entry in sorted(out_dir.iterdir(), key=lambda item: item.name):
+                if entry.name in keep:
+                    continue
+                if entry.name.endswith(".train.jsonl") or (
+                    entry.name.startswith(".") and ".tmp-" in entry.name
+                ):
+                    if entry.is_file() or entry.is_symlink():
+                        entry.unlink()
+        except ValueError:
+            for tmp_path in tmp_paths:
+                try:
+                    tmp_path.unlink(missing_ok=True)
+                except OSError:
+                    pass
+            raise
         except OSError as exc:
+            for tmp_path in tmp_paths:
+                try:
+                    tmp_path.unlink(missing_ok=True)
+                except OSError:
+                    pass
             raise ValueError(
                 f"failed to write corpus output ({exc.strerror or 'I/O error'})"
             ) from exc

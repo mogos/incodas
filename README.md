@@ -12,28 +12,31 @@ See [SPEC.md](SPEC.md) for the complete `mogos.incoda/2.1` specification and [do
 
 Pack discovery is dynamic: the validator scans top-level directories that contain a `manifest.json` (skipping `tools/`, `docs/`, `_star/`, `sidora/`, `evals/`, dot directories, and other entries in the tool's skip list). Do not hardcode the pack count in tests or docs; the count below is the discovered count at this revision.
 
-`python3 tools/incodafab.py validate` exits 0 and prints:
+`python3 tools/incodafab.py validate` exits 0. At this revision its output is:
 
 ```text
-VALIDATED 28 Incoda packs cleanly (26 5-layer compiled, 0 errors, all <= 15000 tok)
+VALIDATED 28 Incoda packs cleanly (28 5-layer compiled, 0 errors, all <= 15000 tok)
 ```
 
-- Total packs discovered (top-level dirs with `manifest.json`): **28**.
-- Of those, **26** carry a `layers/` directory with the 5 required layers and a compiled `INCODA.md`.
-- The remaining **2** are legacy monolithic packs with no `layers/` directory (`sql-clickhouse-telemetry`, `star-unified-design`). The validator enforces the 5-layer rule only when `layers/` is present, so these 2 still validate.
-- The stale **27-pack** status predates dynamic discovery of the 28th pack, `incoda-router` (Star Fleet Captain InCoDa Router, tier `standard`, 5-layer). The registry is therefore a **28-pack catalog**, not 27.
+The counts in that line are validator output at this revision, not a hardcoded invariant for tests or docs: derive the live count from `python3 tools/incodafab.py validate` (dynamic discovery of top-level dirs with `manifest.json`) whenever packs change.
+
+- Every pack discovered at this revision carries a `layers/` directory with the 5 required layers (`00-persona.md` through `04-exemplars.md`), a compiled `INCODA.md`, and validates cleanly.
+- `sql-clickhouse-telemetry` and `star-unified-design` are now 5-layer compiled packs: each has the full `layers/` directory and a compiled `INCODA.md`, and both are counted in the validator's 5-layer compiled total above. Neither is a legacy monolithic pack anymore.
+- The stale **27-pack** status predates dynamic discovery of `incoda-router` (Star Fleet Captain InCoDa Router, tier `standard`, 5-layer). Treat the validator's discovered count as the registry truth, not any fixed number quoted in older docs.
 - `CATALOG.json` regeneration is deferred to a single follow-up wave (see "Star Fleet Captain Routing" below): parallel workers must not edit the shared catalog concurrently. When packs or hashes change, one follow-up worker syncs `CATALOG.json` after leaf pack files settle, and `bash gate.sh` (which runs `validate --check-catalog`) verifies the result.
 
 ### Upgraded packs
 
-The following 4 packs were upgraded to full 5-layer structure (each has `layers/00-persona.md` through `layers/04-exemplars.md`, a compiled `INCODA.md`, `manifest.json`, and `bench/dev.jsonl` plus `bench/unseen.jsonl`):
+The following packs were upgraded to full 5-layer structure (each has `layers/00-persona.md` through `layers/04-exemplars.md`, a compiled `INCODA.md`, `manifest.json`, and `bench/dev.jsonl` plus `bench/unseen.jsonl`):
 
 - `vc-demo-critic` (fixed so `tools/incodafab.py validate` passes across the full registry)
 - `agent-tool-recovery`
 - `frontier-audit-mdl`
 - `libssloc-telemetry-audit`
+- `sql-clickhouse-telemetry`
+- `star-unified-design`
 
-## Pack Catalog (28 packs)
+## Pack Catalog (discovered dynamically)
 
 Every discovered pack at this revision, with its manifest tier and layer status. Tier `(effective full)` means the manifest omits `tier` and the validator resolves it to `full` for schema `mogos.incoda/2.1` (see `tools/incodafab.py`). Verify the live list at any time with `python3 tools/incodafab.py validate` (discovery output) rather than trusting a hardcoded count here.
 
@@ -62,8 +65,8 @@ Every discovered pack at this revision, with its manifest tier and layer status.
 | `property-fuzz-fortress` | Deterministic Property-Based Parser and Codec Robustness Testing (5-Layer CachePack) | `full` | yes |
 | `repo-architecture-hygiene` | Repository Architecture, Folder Taxonomy & Living-Doc Hygiene | `full` | yes |
 | `rust-compiler-hardening` | Rust 2024 Compiler Hardening & Zero-Panic Discipline | `full` | yes |
-| `sql-clickhouse-telemetry` | ClickHouse ReplacingMergeTree Async-Insert Telemetry & Rate Physics | `(effective full)` | no (legacy monolithic) |
-| `star-unified-design` | Mainstar & Star* Unified Design System (star-unified) | `(effective full)` | no (legacy monolithic) |
+| `sql-clickhouse-telemetry` | ClickHouse ReplacingMergeTree Async-Insert Telemetry & Rate Physics | `(effective full)` | yes |
+| `star-unified-design` | Mainstar & Star* Unified Design System (star-unified) | `(effective full)` | yes |
 | `strategy-pattern-deep-think` | Strategy, 5D Pattern Engine, Adversarial Attack Cards & Deep-Think Single Decisive Move | `full` | yes |
 | `unistruct-starscript` | Unistruct & Starscript (.uni / .uni.ts / .ss.ts) | `full` | yes |
 | `vc-demo-critic` | Tier-1 VC Partner Live Demo, Telemetry Dashboard & Pitch Critic | `standard` | yes |
@@ -152,7 +155,7 @@ Coverage by module:
 - `tests/test_emdash_refusal.py`: U+2014 refusal in pack artifacts, synthetic detector cases, and tool-level rejection.
 - `tests/test_evals_determinism.py`: evals determinism.
 - `tests/test_bench_schema.py`: `bench/dev.jsonl` and `bench/unseen.jsonl` schema (unique `id`, `prompt`, `oracle_kind`).
-- `tests/test_upgraded_packs.py`: the 4 upgraded packs listed above have all 5 layers with matching slug, bench files, and no U+2014.
+- `tests/test_upgraded_packs.py`: the upgraded packs listed above have all 5 layers with matching slug, bench files, and no U+2014.
 - `tests/test_catalog_sync.py`: `CATALOG.json` stays in sync with the discovered packs.
 - `tests/test_token_budget.py`: tier token ceilings.
 - `tests/test_manifest_schema.py`: manifest schema, allowed values, and required keys across all packs.

@@ -4,14 +4,22 @@
   "slug": "star-unified-design",
   "title": "Mainstar & Star* Unified Design System (star-unified)",
   "version": "1.0.0",
+  "tier": "standard",
   "domain": "design_ui",
   "oracle_kind": "html_design_guard",
   "target_models": [
     "meta-muse/muse-ember-1.1"
   ],
-  "token_budget": 2500,
-  "actual_tokens_est": 936,
-  "byte0_sha256": "b0b59b08697ceb5f6fb6e9806d92e9f86e835ec5af748e044b28b8ee12bbde03",
+  "token_budget": 8000,
+  "actual_tokens_est": 4867,
+  "byte0_sha256": "f9208ffdbb872f944649f86686e94cc244b435f3e535865c76467dcd0de563e4",
+  "layers": [
+    "00-persona.md",
+    "01-rules.md",
+    "02-skills.md",
+    "03-tools-scripts.md",
+    "04-exemplars.md"
+  ],
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
   "status": "verified",
@@ -26,5 +34,6 @@
   "used_by": [
     "V2-14 Surface+Asset",
     "Emberfab Command Dashboard"
-  ]
+  ],
+  "layers_sha256": "f9208ffdbb872f944649f86686e94cc244b435f3e535865c76467dcd0de563e4"
 }

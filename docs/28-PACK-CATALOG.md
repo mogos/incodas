@@ -1,13 +1,13 @@
 # Pack Catalog Reference
 
-Scope: every top-level pack directory discovered from `manifest.json` at the repository root. This is a Reference document (lookup only): signatures, tiers, layer presence, and bench files. It is generated from repository truth, not from a hardcoded count in code.
+Scope: every top-level pack directory discovered from `manifest.json` at the repository root. This is a Reference document (lookup only): signatures, tiers, layer presence, and bench files. It is generated from repository truth, not from a hardcoded count in code. The pack count is validator output at this revision derived from manifest discovery (`python3 tools/incodafab.py validate`); derive any count from that discovery at runtime and never treat a snapshot number as an invariant in code, tests, or routing.
 
 ## Discovery Rule
 
 | Item | Rule |
 |---|---|
 | Discovery root | Repository root, top-level directories only |
-| Skip set | `.git`, `tools`, `__pycache__`, `.github`, `docs`, `_star`, `sidora`, `evals`, and any dot directory |
+| Skip set | `.git`, `tools`, `__pycache__`, `.github`, `docs`, `_star`, `sidora`, `evals`, `tests`, and any dot directory |
 | Pack marker | `manifest.json` present (the validator in `tools/incodafab.py` also accepts `INCODA.md` as a marker) |
 | Sort order | Directory name, ascending |
 | Regeneration | Re-derive from `*/manifest.json` plus `layers/` and `bench/` presence; do not edit a count constant to force a match |
@@ -40,8 +40,8 @@ Scope: every top-level pack directory discovered from `manifest.json` at the rep
 | `property-fuzz-fortress` | full | candidate | yes (5-layer) | `bench/dev.jsonl`, `bench/unseen.jsonl` | Deterministic Property-Based Parser and Codec Robustness Testing (5-Layer CachePack) |
 | `repo-architecture-hygiene` | full | verified | yes (5-layer) | `bench/dev.jsonl`, `bench/unseen.jsonl` | Repository Architecture, Folder Taxonomy & Living-Doc Hygiene |
 | `rust-compiler-hardening` | full | candidate | yes (5-layer) | `bench/dev.jsonl`, `bench/unseen.jsonl` | Rust 2024 Compiler Hardening & Zero-Panic Discipline |
-| `sql-clickhouse-telemetry` | unknown (absent in manifest) | candidate | no (legacy monolithic) | `bench/dev.jsonl`, `bench/unseen.jsonl` | ClickHouse ReplacingMergeTree Async-Insert Telemetry & Rate Physics |
-| `star-unified-design` | unknown (absent in manifest) | verified | no (legacy monolithic) | `bench/dev.jsonl`, `bench/unseen.jsonl` | Mainstar & Star* Unified Design System (star-unified) |
+| `sql-clickhouse-telemetry` | standard | candidate | yes (5-layer) | `bench/dev.jsonl`, `bench/unseen.jsonl` | ClickHouse ReplacingMergeTree Async-Insert Telemetry & Rate Physics |
+| `star-unified-design` | standard | verified | yes (5-layer) | `bench/dev.jsonl`, `bench/unseen.jsonl` | Mainstar & Star* Unified Design System (star-unified) |
 | `strategy-pattern-deep-think` | full | verified | yes (5-layer) | `bench/dev.jsonl`, `bench/unseen.jsonl` | Strategy, 5D Pattern Engine, Adversarial Attack Cards & Deep-Think Single Decisive Move |
 | `unistruct-starscript` | full | verified | yes (5-layer) | `bench/dev.jsonl`, `bench/unseen.jsonl` | Unistruct & Starscript (.uni / .uni.ts / .ss.ts) |
 | `vc-demo-critic` | standard | live | yes (5-layer) | `bench/dev.jsonl`, `bench/unseen.jsonl` | Tier-1 VC Partner Live Demo, Telemetry Dashboard & Pitch Critic |
@@ -50,9 +50,9 @@ Notes on shape:
 
 | Case | Detection | Handling |
 |---|---|---|
-| 5-layer pack | `layers/` directory present with `00-persona.md`, `01-rules.md`, `02-skills.md`, `03-tools-scripts.md`, `04-exemplars.md`, compiled to `INCODA.md` | Layer compile parity is checked by the validator |
-| Legacy monolithic pack | No `layers/` directory; content lives in `INCODA.md` only (`sql-clickhouse-telemetry`, `star-unified-design`) | Listed here with `no (legacy monolithic)`; validator applies its default tier when `tier` is absent |
-| Absent tier | `tier` key missing in `manifest.json` | Shown verbatim as `unknown (absent in manifest)`, never invented |
+| 5-layer compiled pack (every discovered pack at this revision, including `sql-clickhouse-telemetry` and `star-unified-design`) | `layers/` directory present with `00-persona.md`, `01-rules.md`, `02-skills.md`, `03-tools-scripts.md`, `04-exemplars.md`, compiled to `INCODA.md` | Layer compile parity is checked by the validator; `python3 tools/incodafab.py validate` reports every discovered pack as 5-layer compiled at this revision |
+| Legacy monolithic pack | No `layers/` directory; content lives in `INCODA.md` only | No discovered pack matches this case at this revision; if one appears, list it from discovery with `no (legacy monolithic)` rather than forcing a match |
+| Absent tier | `tier` key missing in `manifest.json` | Validator applies its default tier (`micro` for schema `mogos.incoda/1`, otherwise `full`); no discovered pack at this revision needs the fallback (`sql-clickhouse-telemetry` and `star-unified-design` both declare tier `standard` in their manifests) |
 | Bench files | Files under `<pack>/bench/` | `dev.jsonl` and `unseen.jsonl` expected by `tests/test_validate_packs.py` |
 
 ## Star Fleet Captain Routing (`incoda-router`)
@@ -73,7 +73,7 @@ Pack: `incoda-router` (tier `standard`, status `candidate`, 5-layer, bench `dev.
 
 | Command | Expected result |
 |---|---|
-| `python3 tools/incodafab.py validate --root . --min-packs 10 --check-catalog` | Exit `0`; output contains `VALIDATED` |
+| `python3 tools/incodafab.py validate --root . --min-packs 10 --check-catalog` | Exit `0`; output contains `VALIDATED`; the reported count is validator output at this revision derived from manifest discovery, not a hardcoded invariant |
 | `python3 -m unittest tests/test_validate_packs.py` | Exit `0` (unittest OK) |
 | `python3 -m unittest discover -s tests` | Exit `0` (unittest OK), as run by `bash gate.sh` |
 | `bash gate.sh` | Exit `0`; final line `INCODAS_GATE_PASS` |
@@ -86,7 +86,7 @@ Discovery snippet (stdlib only, mirrors `discover_packs` in `tools/incodafab.py`
 ```bash
 python3 -c "
 import pathlib, json
-skip = {'.git', 'tools', '__pycache__', '.github', 'docs', '_star', 'sidora', 'evals'}
+skip = {'.git', 'tools', '__pycache__', '.github', 'docs', '_star', 'sidora', 'evals', 'tests'}
 for p in sorted(pathlib.Path('.').iterdir()):
     if p.is_dir() and p.name not in skip and not p.name.startswith('.') and (p / 'manifest.json').exists():
         d = json.loads((p / 'manifest.json').read_text())
@@ -94,4 +94,4 @@ for p in sorted(pathlib.Path('.').iterdir()):
 "
 ```
 
-Expected output: one line per discovered pack, in directory order, including `incoda-router standard layers`. Derive any count from `len(rows)` at runtime; never hardcode an exact pack count in tests or tooling.
+Expected output: one line per discovered pack, in directory order, including `incoda-router standard layers`, `sql-clickhouse-telemetry standard layers`, and `star-unified-design standard layers`. The pack count is validator output at this revision derived from manifest discovery; derive any count from `len(rows)` at runtime and never hardcode an exact pack count in tests, tooling, or routing.

@@ -4,14 +4,15 @@
   "slug": "sql-clickhouse-telemetry",
   "title": "ClickHouse ReplacingMergeTree Async-Insert Telemetry & Rate Physics",
   "version": "1.0.0",
+  "tier": "standard",
   "domain": "observability_telemetry",
   "oracle_kind": "python_exec",
   "target_models": [
     "meta-muse/muse-ember-1.1"
   ],
-  "token_budget": 2500,
-  "actual_tokens_est": 353,
-  "byte0_sha256": "2afcdf4920b1429e54242eef23c3075dd766f83d3ca9b988e86c318fe89d327e",
+  "token_budget": 8000,
+  "actual_tokens_est": 6025,
+  "byte0_sha256": "4876529505f4a21f5477dac08681fd2d9588eab1901c8d3a3b4a35cde585a2ef",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
   "status": "candidate",
@@ -27,5 +28,13 @@
     "Gateway v2",
     "Emberfab Command Dashboard",
     "V2-04 MogFarm"
-  ]
+  ],
+  "layers": [
+    "layers/00-persona.md",
+    "layers/01-rules.md",
+    "layers/02-skills.md",
+    "layers/03-tools-scripts.md",
+    "layers/04-exemplars.md"
+  ],
+  "layers_sha256": "4876529505f4a21f5477dac08681fd2d9588eab1901c8d3a3b4a35cde585a2ef"
 }
