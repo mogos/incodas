@@ -1,0 +1,41 @@
+{
+  "schema": "mogos.incoda/2.1",
+  "slug": "strategy-pattern-deep-think",
+  "name": "Strategy, 5D Pattern Engine, Adversarial Attack Cards & Deep-Think Single Decisive Move",
+  "version": "2.1.0",
+  "tier": "full",
+  "domain": "strategy-pattern-deep-think",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "verified",
+  "layers": [
+    "layers/00-persona.md",
+    "layers/01-rules.md",
+    "layers/02-skills.md",
+    "layers/03-tools-scripts.md",
+    "layers/04-exemplars.md"
+  ],
+  "target_models": [
+    "meta-muse/muse-ember-1.1",
+    "ink2mini",
+    "cpm5-15"
+  ],
+  "primary_oracle": "structured_spec_oracle",
+  "est_tokens": 0,
+  "incoda_sha256": "",
+  "byte0_sha256": "486f7f08ab7cd3967ad3c654e5e49649a3043d27ada4ddb0a9922a2941794d2a",
+  "layers_sha256": "486f7f08ab7cd3967ad3c654e5e49649a3043d27ada4ddb0a9922a2941794d2a",
+  "actual_tokens_est": 2596,
+  "metrics": {
+    "baseline_dev_pass": 0.0,
+    "adapted_dev_pass": 100.0,
+    "dev_lift_pp": 100.0,
+    "dev_ceiling": false,
+    "last_eval_ts": "2026-12-09T01:02:37Z",
+    "reasoning_effort": "max",
+    "baseline_unseen_pass": 0.0,
+    "adapted_unseen_pass": 100.0,
+    "unseen_lift_pp": 100.0,
+    "unseen_ceiling": false
+  }
+}

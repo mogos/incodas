@@ -1,0 +1,117 @@
+{
+  "schema": "mogos.incoda-eval/2",
+  "ts": "2026-12-09T01:01:53Z",
+  "slug": "deep-ml-rl-rsi-models",
+  "split": "dev",
+  "model": "meta-muse/muse-ember-1.1",
+  "reasoning_effort": "max",
+  "max_tokens": null,
+  "timeout_s": null,
+  "k": 1,
+  "byte0_sha256": "aaa71adeeccc1022215bea5f8c9e1b19eba0defadcb9bbfd487a62950ae2c73b",
+  "ceiling_non_discriminating": false,
+  "infra_errors": 0,
+  "baseline": {
+    "mode": "baseline",
+    "split": "dev",
+    "k": 1,
+    "passed": 0,
+    "total": 2,
+    "infra_errors": 0,
+    "pass_rate": 0.0,
+    "wilson_ci95": [
+      0.0,
+      65.76
+    ],
+    "results": [
+      {
+        "id": "mlr-dev-01",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "obj_missing_keys:base_model:['active_params', 'name', 'quant_scheme', 'target_gpu', 'vram_budget_gb']",
+        "usage": {
+          "completion_tokens": 12359,
+          "prompt_tokens": 178,
+          "total_tokens": 12537,
+          "completion_tokens_details": {
+            "reasoning_tokens": 6200
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "mlr-dev-02",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "missing_keys:['base_model', 'data_pipeline', 'eval_harness', 'promotion_and_mlops', 'rsi_autoloop', 'target_capability', 'training_recipe', 'uncertainty']",
+        "usage": {
+          "completion_tokens": 11316,
+          "prompt_tokens": 133,
+          "total_tokens": 11449,
+          "completion_tokens_details": {
+            "reasoning_tokens": 6043
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "dev",
+    "k": 1,
+    "passed": 2,
+    "total": 2,
+    "infra_errors": 0,
+    "pass_rate": 100.0,
+    "wilson_ci95": [
+      34.24,
+      100.0
+    ],
+    "results": [
+      {
+        "id": "mlr-dev-01",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 3586,
+          "prompt_tokens": 2971,
+          "total_tokens": 6557,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2500
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "mlr-dev-02",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 3302,
+          "prompt_tokens": 2926,
+          "total_tokens": 6228,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2003
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": 100.0
+}

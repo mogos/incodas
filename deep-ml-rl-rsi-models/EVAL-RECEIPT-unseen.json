@@ -1,0 +1,117 @@
+{
+  "schema": "mogos.incoda-eval/2",
+  "ts": "2026-12-09T01:03:13Z",
+  "slug": "deep-ml-rl-rsi-models",
+  "split": "unseen",
+  "model": "meta-muse/muse-ember-1.1",
+  "reasoning_effort": "max",
+  "max_tokens": null,
+  "timeout_s": null,
+  "k": 1,
+  "byte0_sha256": "aaa71adeeccc1022215bea5f8c9e1b19eba0defadcb9bbfd487a62950ae2c73b",
+  "ceiling_non_discriminating": false,
+  "infra_errors": 0,
+  "baseline": {
+    "mode": "baseline",
+    "split": "unseen",
+    "k": 1,
+    "passed": 0,
+    "total": 2,
+    "infra_errors": 0,
+    "pass_rate": 0.0,
+    "wilson_ci95": [
+      0.0,
+      65.76
+    ],
+    "results": [
+      {
+        "id": "mlr-unseen-01",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "missing_keys:['base_model', 'cheapest_falsifier_experiment', 'data_pipeline', 'eval_harness', 'promotion_and_mlops', 'rsi_autoloop', 'target_capability', 'training_recipe', 'uncertainty']",
+        "usage": {
+          "completion_tokens": 12473,
+          "prompt_tokens": 132,
+          "total_tokens": 12605,
+          "completion_tokens_details": {
+            "reasoning_tokens": 5992
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "mlr-unseen-02",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "missing_keys:['base_model', 'cheapest_falsifier_experiment', 'data_pipeline', 'eval_harness', 'promotion_and_mlops', 'rsi_autoloop', 'target_capability', 'training_recipe', 'uncertainty']",
+        "usage": {
+          "completion_tokens": 10552,
+          "prompt_tokens": 122,
+          "total_tokens": 10674,
+          "completion_tokens_details": {
+            "reasoning_tokens": 4957
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "unseen",
+    "k": 1,
+    "passed": 2,
+    "total": 2,
+    "infra_errors": 0,
+    "pass_rate": 100.0,
+    "wilson_ci95": [
+      34.24,
+      100.0
+    ],
+    "results": [
+      {
+        "id": "mlr-unseen-01",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 3634,
+          "prompt_tokens": 2925,
+          "total_tokens": 6559,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2474
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 2804
+          }
+        }
+      },
+      {
+        "id": "mlr-unseen-02",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 3471,
+          "prompt_tokens": 2915,
+          "total_tokens": 6386,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2162
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 2804
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": 100.0
+}

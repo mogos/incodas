@@ -1,0 +1,107 @@
+{
+  "schema": "mogos.incoda-eval/2",
+  "ts": "2026-12-09T01:08:45Z",
+  "slug": "frontier-innovation-magic",
+  "split": "unseen",
+  "model": "meta-muse/muse-ember-1.1",
+  "reasoning_effort": "max",
+  "max_tokens": null,
+  "timeout_s": null,
+  "k": 1,
+  "byte0_sha256": "bf175cbe9ee3589770a8a9903b080caca8d448eaf61bb1748381f0472fa775e0",
+  "ceiling_non_discriminating": false,
+  "infra_errors": 0,
+  "baseline": {
+    "mode": "baseline",
+    "split": "unseen",
+    "k": 1,
+    "passed": 0,
+    "total": 2,
+    "infra_errors": 0,
+    "pass_rate": 0.0,
+    "wilson_ci95": [
+      0.0,
+      65.76
+    ],
+    "results": [
+      {
+        "id": "fim-unseen-01",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "item_missing_keys:inverted_assumptions[0]:['hidden_assumption', 'inversion']",
+        "usage": {
+          "completion_tokens": 14871,
+          "prompt_tokens": 191,
+          "total_tokens": 15062,
+          "completion_tokens_details": {
+            "reasoning_tokens": 9710
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "fim-unseen-02",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "item_missing_keys:inverted_assumptions[0]:['hidden_assumption', 'inversion']",
+        "usage": {
+          "completion_tokens": 10658,
+          "prompt_tokens": 171,
+          "total_tokens": 10829,
+          "completion_tokens_details": {
+            "reasoning_tokens": 6971
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "unseen",
+    "k": 1,
+    "passed": 1,
+    "total": 2,
+    "infra_errors": 0,
+    "pass_rate": 50.0,
+    "wilson_ci95": [
+      9.45,
+      90.55
+    ],
+    "results": [
+      {
+        "id": "fim-unseen-01",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 18978,
+          "prompt_tokens": 6975,
+          "total_tokens": 25953,
+          "completion_tokens_details": {
+            "reasoning_tokens": 13404
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 6772
+          }
+        }
+      },
+      {
+        "id": "fim-unseen-02",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "invalid_json:Expecting value: line 1 column 1 (char 0)",
+        "usage": {}
+      }
+    ]
+  },
+  "lift_pp": 50.0
+}

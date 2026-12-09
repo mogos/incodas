@@ -1,6 +1,6 @@
 {
   "schema": "mogos.incoda-catalog/2",
-  "pack_count": 20,
+  "pack_count": 24,
   "packs": [
     {
       "slug": "agent-tool-recovery",
@@ -28,6 +28,34 @@
         "V2-09 ToolTrajFab",
         "All star-portable Ember Lanes"
       ]
+    },
+    {
+      "slug": "audit-to-next-steps-epic",
+      "title": "audit-to-next-steps-epic",
+      "version": "2.1.0",
+      "schema": "mogos.incoda/2.1",
+      "tier": "full",
+      "has_layers": true,
+      "domain": "audit-product-roadmap-epic",
+      "oracle_kind": "",
+      "tokens_est": 2600,
+      "byte0_sha256": "e376271ab59d56327bbe992ada8401dd80c74197198674a297708262cfb01688",
+      "dev_tasks": 2,
+      "unseen_tasks": 2,
+      "status": "verified",
+      "metrics": {
+        "baseline_dev_pass": 0.0,
+        "adapted_dev_pass": 100.0,
+        "dev_lift_pp": 100.0,
+        "dev_ceiling": false,
+        "last_eval_ts": "2026-12-09T01:03:22Z",
+        "reasoning_effort": "max",
+        "baseline_unseen_pass": 0.0,
+        "adapted_unseen_pass": 100.0,
+        "unseen_lift_pp": 100.0,
+        "unseen_ceiling": false
+      },
+      "used_by": []
     },
     {
       "slug": "brand-concept-philosophy",
@@ -86,6 +114,34 @@
       "used_by": [
         "V2-12 PerfDiet"
       ]
+    },
+    {
+      "slug": "deep-ml-rl-rsi-models",
+      "title": "deep-ml-rl-rsi-models",
+      "version": "2.1.0",
+      "schema": "mogos.incoda/2.1",
+      "tier": "full",
+      "has_layers": true,
+      "domain": "deep-ml-rl-rsi",
+      "oracle_kind": "",
+      "tokens_est": 2588,
+      "byte0_sha256": "aaa71adeeccc1022215bea5f8c9e1b19eba0defadcb9bbfd487a62950ae2c73b",
+      "dev_tasks": 2,
+      "unseen_tasks": 2,
+      "status": "verified",
+      "metrics": {
+        "baseline_dev_pass": 0.0,
+        "adapted_dev_pass": 100.0,
+        "dev_lift_pp": 100.0,
+        "dev_ceiling": false,
+        "last_eval_ts": "2026-12-09T01:03:13Z",
+        "reasoning_effort": "max",
+        "baseline_unseen_pass": 0.0,
+        "adapted_unseen_pass": 100.0,
+        "unseen_lift_pp": 100.0,
+        "unseen_ceiling": false
+      },
+      "used_by": []
     },
     {
       "slug": "discriminative-grader-forge",
@@ -168,6 +224,34 @@
         "V2-04 MogFarm",
         "V2-03 GraderForge+D7"
       ]
+    },
+    {
+      "slug": "frontier-innovation-magic",
+      "title": "frontier-innovation-magic",
+      "version": "2.1.0",
+      "schema": "mogos.incoda/2.1",
+      "tier": "full",
+      "has_layers": true,
+      "domain": "frontier-innovation-magic",
+      "oracle_kind": "",
+      "tokens_est": 7046,
+      "byte0_sha256": "bf175cbe9ee3589770a8a9903b080caca8d448eaf61bb1748381f0472fa775e0",
+      "dev_tasks": 2,
+      "unseen_tasks": 2,
+      "status": "verified",
+      "metrics": {
+        "baseline_dev_pass": 0.0,
+        "adapted_dev_pass": 100.0,
+        "dev_lift_pp": 100.0,
+        "dev_ceiling": false,
+        "last_eval_ts": "2026-12-09T01:08:45Z",
+        "reasoning_effort": "max",
+        "baseline_unseen_pass": 0.0,
+        "adapted_unseen_pass": 50.0,
+        "unseen_lift_pp": 50.0,
+        "unseen_ceiling": false
+      },
+      "used_by": []
     },
     {
       "slug": "grandos-relos-osmos-specs",
@@ -527,6 +611,34 @@
         "V2-14 Surface+Asset",
         "Emberfab Command Dashboard"
       ]
+    },
+    {
+      "slug": "strategy-pattern-deep-think",
+      "title": "strategy-pattern-deep-think",
+      "version": "2.1.0",
+      "schema": "mogos.incoda/2.1",
+      "tier": "full",
+      "has_layers": true,
+      "domain": "strategy-pattern-deep-think",
+      "oracle_kind": "",
+      "tokens_est": 2596,
+      "byte0_sha256": "486f7f08ab7cd3967ad3c654e5e49649a3043d27ada4ddb0a9922a2941794d2a",
+      "dev_tasks": 2,
+      "unseen_tasks": 2,
+      "status": "verified",
+      "metrics": {
+        "baseline_dev_pass": 0.0,
+        "adapted_dev_pass": 100.0,
+        "dev_lift_pp": 100.0,
+        "dev_ceiling": false,
+        "last_eval_ts": "2026-12-09T01:02:37Z",
+        "reasoning_effort": "max",
+        "baseline_unseen_pass": 0.0,
+        "adapted_unseen_pass": 100.0,
+        "unseen_lift_pp": 100.0,
+        "unseen_ceiling": false
+      },
+      "used_by": []
     },
     {
       "slug": "unistruct-starscript",

@@ -1,0 +1,117 @@
+{
+  "schema": "mogos.incoda-eval/2",
+  "ts": "2026-12-09T01:03:22Z",
+  "slug": "audit-to-next-steps-epic",
+  "split": "unseen",
+  "model": "meta-muse/muse-ember-1.1",
+  "reasoning_effort": "max",
+  "max_tokens": null,
+  "timeout_s": null,
+  "k": 1,
+  "byte0_sha256": "e376271ab59d56327bbe992ada8401dd80c74197198674a297708262cfb01688",
+  "ceiling_non_discriminating": false,
+  "infra_errors": 0,
+  "baseline": {
+    "mode": "baseline",
+    "split": "unseen",
+    "k": 1,
+    "passed": 0,
+    "total": 2,
+    "infra_errors": 0,
+    "pass_rate": 0.0,
+    "wilson_ci95": [
+      0.0,
+      65.76
+    ],
+    "results": [
+      {
+        "id": "a2e-unseen-01",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "missing_keys:['audit_verdict', 'findings', 'gate_a_product_triage', 'gate_b_adversarial_audit', 'roadmap_t7a', 'setup_gaps', 'terminal_state', 'uncertainty']",
+        "usage": {
+          "completion_tokens": 15229,
+          "prompt_tokens": 180,
+          "total_tokens": 15409,
+          "completion_tokens_details": {
+            "reasoning_tokens": 5130
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "a2e-unseen-02",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "missing_keys:['audit_verdict', 'findings', 'gate_a_product_triage', 'gate_b_adversarial_audit', 'roadmap_t7a', 'setup_gaps', 'terminal_state', 'uncertainty']",
+        "usage": {
+          "completion_tokens": 13212,
+          "prompt_tokens": 195,
+          "total_tokens": 13407,
+          "completion_tokens_details": {
+            "reasoning_tokens": 4813
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "unseen",
+    "k": 1,
+    "passed": 2,
+    "total": 2,
+    "infra_errors": 0,
+    "pass_rate": 100.0,
+    "wilson_ci95": [
+      34.24,
+      100.0
+    ],
+    "results": [
+      {
+        "id": "a2e-unseen-01",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 6721,
+          "prompt_tokens": 3000,
+          "total_tokens": 9721,
+          "completion_tokens_details": {
+            "reasoning_tokens": 4282
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 2804
+          }
+        }
+      },
+      {
+        "id": "a2e-unseen-02",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 7230,
+          "prompt_tokens": 3015,
+          "total_tokens": 10245,
+          "completion_tokens_details": {
+            "reasoning_tokens": 4661
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 2804
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": 100.0
+}

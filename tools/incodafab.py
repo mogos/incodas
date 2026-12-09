@@ -67,6 +67,7 @@ SUPPORTED_ORACLES = {
     "interface_ux_oracle",
     "repo_tree_hygiene",
     "doc_adr_oracle",
+    "structured_spec_oracle",
     "json_schema",
     "grader_discriminative",
 }
@@ -683,6 +684,55 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
             if req not in raw:
                 return False, f"missing_substring:{req}"
         return True, "JSON_SCHEMA_PASS"
+
+    if kind == "structured_spec_oracle":
+        raw = extract_code_block(response_text, ("json", ""))
+        if "\u2014" in raw:
+            return False, "em_dash_present"
+        try:
+            obj = json.loads(raw)
+        except Exception as e:
+            return False, f"invalid_json:{e}"
+        if not isinstance(obj, dict):
+            return False, "expected_json_object"
+        req_keys = set(spec.get("required_keys") or [])
+        missing = req_keys - set(obj.keys())
+        if missing:
+            return False, f"missing_keys:{sorted(missing)}"
+        for k, min_n in (spec.get("min_list_lens") or {}).items():
+            v = obj.get(k)
+            if not isinstance(v, list) or len(v) < int(min_n):
+                return False, f"list_too_short:{k}:{len(v) if isinstance(v, list) else 'nonlist'}<{min_n}"
+        for k, exact_n in (spec.get("exact_list_lens") or {}).items():
+            v = obj.get(k)
+            if not isinstance(v, list) or len(v) != int(exact_n):
+                return False, f"list_len_mismatch:{k}:{len(v) if isinstance(v, list) else 'nonlist'}!={exact_n}"
+        for k, req_sub in (spec.get("item_required_keys") or {}).items():
+            v = obj.get(k)
+            if not isinstance(v, list):
+                return False, f"nonlist:{k}"
+            for idx, it in enumerate(v):
+                if not isinstance(it, dict) or not set(req_sub).issubset(it.keys()):
+                    return False, f"item_missing_keys:{k}[{idx}]:{sorted(set(req_sub) - set(it.keys() if isinstance(it, dict) else []))}"
+        for k, req_sub in (spec.get("obj_required_keys") or {}).items():
+            v = obj.get(k)
+            if not isinstance(v, dict) or not set(req_sub).issubset(v.keys()):
+                return False, f"obj_missing_keys:{k}:{sorted(set(req_sub) - set(v.keys() if isinstance(v, dict) else []))}"
+        if spec.get("check_disjoint_owned_paths"):
+            seen_p: set[str] = set()
+            for ep in obj.get(spec["check_disjoint_owned_paths"]) or []:
+                for pth in ep.get("owned_paths") or []:
+                    if pth in seen_p:
+                        return False, f"overlapping_owned_path:{pth}"
+                    seen_p.add(pth)
+        low_raw = raw.lower()
+        for bad in spec.get("forbid_substrings") or ["todo", "tbd", "lorem ipsum", "swot", "synergy"]:
+            if bad.lower() in low_raw:
+                return False, f"forbidden_slop:{bad}"
+        for req in spec.get("require_substrings") or []:
+            if req.lower() not in low_raw:
+                return False, f"missing_token:{req}"
+        return True, "STRUCTURED_SPEC_ORACLE_PASS"
 
     if kind == "grader_discriminative":
         raw = extract_code_block(response_text, ("json", ""))

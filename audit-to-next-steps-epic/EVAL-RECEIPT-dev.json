@@ -1,0 +1,117 @@
+{
+  "schema": "mogos.incoda-eval/2",
+  "ts": "2026-12-09T01:01:14Z",
+  "slug": "audit-to-next-steps-epic",
+  "split": "dev",
+  "model": "meta-muse/muse-ember-1.1",
+  "reasoning_effort": "max",
+  "max_tokens": null,
+  "timeout_s": null,
+  "k": 1,
+  "byte0_sha256": "e376271ab59d56327bbe992ada8401dd80c74197198674a297708262cfb01688",
+  "ceiling_non_discriminating": false,
+  "infra_errors": 0,
+  "baseline": {
+    "mode": "baseline",
+    "split": "dev",
+    "k": 1,
+    "passed": 0,
+    "total": 2,
+    "infra_errors": 0,
+    "pass_rate": 0.0,
+    "wilson_ci95": [
+      0.0,
+      65.76
+    ],
+    "results": [
+      {
+        "id": "a2e-dev-01",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "missing_keys:['audit_verdict', 'findings', 'gate_a_product_triage', 'gate_b_adversarial_audit', 'roadmap_t7a', 'setup_gaps', 'terminal_state', 'uncertainty']",
+        "usage": {
+          "completion_tokens": 13428,
+          "prompt_tokens": 192,
+          "total_tokens": 13620,
+          "completion_tokens_details": {
+            "reasoning_tokens": 4678
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "a2e-dev-02",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "missing_keys:['audit_verdict', 'gate_a_product_triage', 'gate_b_adversarial_audit', 'roadmap_t7a', 'setup_gaps', 'terminal_state', 'uncertainty']",
+        "usage": {
+          "completion_tokens": 13357,
+          "prompt_tokens": 171,
+          "total_tokens": 13528,
+          "completion_tokens_details": {
+            "reasoning_tokens": 6287
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "dev",
+    "k": 1,
+    "passed": 2,
+    "total": 2,
+    "infra_errors": 0,
+    "pass_rate": 100.0,
+    "wilson_ci95": [
+      34.24,
+      100.0
+    ],
+    "results": [
+      {
+        "id": "a2e-dev-01",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 5366,
+          "prompt_tokens": 3012,
+          "total_tokens": 8378,
+          "completion_tokens_details": {
+            "reasoning_tokens": 3130
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "a2e-dev-02",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 6922,
+          "prompt_tokens": 2991,
+          "total_tokens": 9913,
+          "completion_tokens_details": {
+            "reasoning_tokens": 4917
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": 100.0
+}

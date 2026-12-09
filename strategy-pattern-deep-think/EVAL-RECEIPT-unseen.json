@@ -1,0 +1,117 @@
+{
+  "schema": "mogos.incoda-eval/2",
+  "ts": "2026-12-09T01:02:37Z",
+  "slug": "strategy-pattern-deep-think",
+  "split": "unseen",
+  "model": "meta-muse/muse-ember-1.1",
+  "reasoning_effort": "max",
+  "max_tokens": null,
+  "timeout_s": null,
+  "k": 1,
+  "byte0_sha256": "486f7f08ab7cd3967ad3c654e5e49649a3043d27ada4ddb0a9922a2941794d2a",
+  "ceiling_non_discriminating": false,
+  "infra_errors": 0,
+  "baseline": {
+    "mode": "baseline",
+    "split": "unseen",
+    "k": 1,
+    "passed": 0,
+    "total": 2,
+    "infra_errors": 0,
+    "pass_rate": 0.0,
+    "wilson_ci95": [
+      0.0,
+      65.76
+    ],
+    "results": [
+      {
+        "id": "spd-unseen-01",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "item_missing_keys:critical_next_moves[0]:['expected_asymmetry', 'imperative', 'kill_criteria', 'mechanism']",
+        "usage": {
+          "completion_tokens": 5264,
+          "prompt_tokens": 148,
+          "total_tokens": 5412,
+          "completion_tokens_details": {
+            "reasoning_tokens": 4144
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "spd-unseen-02",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "item_missing_keys:critical_next_moves[0]:['expected_asymmetry', 'imperative', 'kill_criteria']",
+        "usage": {
+          "completion_tokens": 6801,
+          "prompt_tokens": 139,
+          "total_tokens": 6940,
+          "completion_tokens_details": {
+            "reasoning_tokens": 5590
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "unseen",
+    "k": 1,
+    "passed": 2,
+    "total": 2,
+    "infra_errors": 0,
+    "pass_rate": 100.0,
+    "wilson_ci95": [
+      34.24,
+      100.0
+    ],
+    "results": [
+      {
+        "id": "spd-unseen-01",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 4616,
+          "prompt_tokens": 2698,
+          "total_tokens": 7314,
+          "completion_tokens_details": {
+            "reasoning_tokens": 3343
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 2548
+          }
+        }
+      },
+      {
+        "id": "spd-unseen-02",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 4407,
+          "prompt_tokens": 2689,
+          "total_tokens": 7096,
+          "completion_tokens_details": {
+            "reasoning_tokens": 3164
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 2548
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": 100.0
+}
