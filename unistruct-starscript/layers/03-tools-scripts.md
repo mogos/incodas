@@ -34,3 +34,11 @@ unic explain SSC7007
 unic explain SSC1203
 ```
 Read the note line; it names the admitted shape (literal bound with break, or the `??` read under a `.length` loop). Patch only the refused construct, keep the rest of the program.
+
+## Mandatory CodeGrader-Uni pre-commit gate (run after `unic check` passes)
+In any tree that contains `libs/libunigrade/`, no Uni change is commit-ready until this exact command passes on the changed path:
+```bash
+bash libs/libunigrade/bin/codegrader.sh --profile uni <path>
+```
+Pass bar: score `>= 95/100 PERFECT` and `0` P0 vetoes across `CH01..CH08` (core), `CHU1..CHU6` (Uni), and `CH13..CH17` (Anti-Spoof Veto Supremacy). Fix P0 vetoes first, then the lowest-scoring channel; re-run `unic check` after every grader-driven patch because a quality fix can re-break admission (SSC7007, SSC1203, SSC7210).
+Live pitfalls the grader catches repeatedly: two spellings of one module in a single directory (SSC1109; keep one canonical spelling or put `.uni` contracts in `native/`), statements inside `while` / `for` bodies missing their explicit `;` terminator, inline untyped object literals inside `.push(...)` instead of `let item: T = { ... }; out.push(item);` (SSC7210), C17 builds missing zero-UB flags (`-fno-strict-aliasing -fwrapv -fstack-protector-strong`) or ASan/UBSan, unpaired `.om` proof models (safe `exit 0 CLOSED`, broken `exit 2 CLOSED_REFUTED`), and strict-environment child processes (`unic build --target wasm`, `cargo`) spawned without `MOGOS_POOL_LOCAL_OK=1` preserved.

@@ -42,3 +42,11 @@ Follow every law on the first pass. WRONG lines are refused or fail parity; RIGH
 - Never use `any`, `var`, `eval`, `Function`, `class` inheritance, prototype mutation, `delete`, `with`, `arguments`, dynamic `new RegExp(var)`, or loose equality (Law 4 exception only).
 - Never mutate readonly inputs; allocate a fresh output array or object when transforming data.
 - Never use U+2014 em dashes, timestamps, dates, UUIDs, or absolute host paths in code or prose.
+
+## Law 7: CodeGrader-Uni pre-commit gate (mandatory for Uni deliverables)
+- Before committing any `.uni` / `.uni.ts` change in a tree that contains `libs/libunigrade/`, run the mandatory gate exactly: `bash libs/libunigrade/bin/codegrader.sh --profile uni <path>`. Target: `>= 95/100 PERFECT` with `0` P0 vetoes across `CH01..CH08` (core channels), `CHU1..CHU6` (Uni channels), and `CH13..CH17` (Anti-Spoof Veto Supremacy). `unic check` admission alone is not done; a P0 veto blocks commit even when parity passes.
+- Single-spelling rule (SSC1109): never place `foo.uni` and `foo.uni.ts` in the same directory. Keep one canonical spelling per module, or move native `.uni` contracts under `native/`.
+- Terminate every statement inside `while` / `for` bodies with an explicit `;`. A missing terminator can turn the following statement into an implicit return shape and fail admission far from the cause.
+- Push typed values only (SSC7210): write `let item: T = { ... }; out.push(item);`. Never inline an untyped object literal inside `.push({ ... })`.
+- C17 parity builds use zero-UB flags `-fno-strict-aliasing -fwrapv -fstack-protector-strong`, run ASan/UBSan where available, and ship paired safe/broken `.om` proof models (`exit 0 CLOSED` for the safe model, `exit 2 CLOSED_REFUTED` for the broken twin).
+- Strict-environment tests that spawn child `unic build --target wasm` or `cargo` processes MUST preserve `MOGOS_POOL_LOCAL_OK=1` in the child environment; stripping it makes the child refuse to run and masquerades as a build failure.

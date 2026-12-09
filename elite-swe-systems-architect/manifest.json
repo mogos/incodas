@@ -11,9 +11,9 @@
   "license": "Apache-2.0",
   "author": "MOGOS Collective",
   "description": "Generalist principal software engineer and systems architect InCoDa targeting hard multi-constraint terminal, storage, streaming, security, numerical, and systems verification tasks.",
-  "byte0_sha256": "7bd5a13ad3803b5361c73a48b3a6790e73db557cd3e8a192572f886bde42bcdf",
-  "layers_sha256": "7bd5a13ad3803b5361c73a48b3a6790e73db557cd3e8a192572f886bde42bcdf",
-  "actual_tokens_est": 3679,
+  "byte0_sha256": "9311c633ae0418c481c54b0312a885ad7498b3df5ccdf1353ab4ce1280559fb8",
+  "layers_sha256": "9311c633ae0418c481c54b0312a885ad7498b3df5ccdf1353ab4ce1280559fb8",
+  "actual_tokens_est": 3957,
   "metrics": {
     "baseline_unseen_pass": 100.0,
     "adapted_unseen_pass": 80.0,

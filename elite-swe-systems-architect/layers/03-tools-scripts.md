@@ -19,3 +19,10 @@ When asked to produce a self-contained module or solution in one response:
 - Implement every helper cleanly in stdlib-only code unless third-party deps are explicitly specified.
 - Handle every edge case explicitly (never leave `TODO`, `pass`, silent broad `except: pass`, or unverified assumptions).
 - Return exact requested module/function signatures and return types with zero extra prose if raw code is requested.
+
+## 4. CodeGrader-Uni Mandatory Pre-Commit Gate (Uni Deliverables)
+When a deliverable touches `.uni` / `.uni.ts` code in a tree containing `libs/libunigrade/`, `unic check` admission is necessary but not sufficient. Before committing, run exactly:
+```bash
+bash libs/libunigrade/bin/codegrader.sh --profile uni <path>
+```
+Pass bar: `>= 95/100 PERFECT` with `0` P0 vetoes across `CH01..CH08` (core), `CHU1..CHU6` (Uni), and `CH13..CH17` (Anti-Spoof Veto Supremacy). Fix vetoes first and re-run `unic check` after grader-driven patches. Recurring live pitfalls: `foo.uni` and `foo.uni.ts` in one directory (SSC1109; one canonical spelling, or native contracts in `native/`), loop-body statements missing explicit `;` terminators, inline untyped literals in `.push(...)` instead of `let item: T = { ... }; out.push(item);` (SSC7210), C17 builds without `-fno-strict-aliasing -fwrapv -fstack-protector-strong` plus ASan/UBSan and paired safe/broken `.om` models (`exit 0 CLOSED` / `exit 2 CLOSED_REFUTED`), and child `unic build --target wasm` / `cargo` processes spawned without preserving `MOGOS_POOL_LOCAL_OK=1`.

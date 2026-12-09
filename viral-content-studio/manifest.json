@@ -1,0 +1,31 @@
+{
+  "schema": "mogos.incoda/2.1",
+  "slug": "viral-content-studio",
+  "title": "Viral Content Studio: Multimodal ContentGrader, Wincer 6+3 Critique & Volcanic Graphite / Mineral Daylight Visuals",
+  "version": "1.0.0",
+  "tier": "standard",
+  "domain": "viral_content_studio",
+  "oracle_kind": "structured_spec_oracle",
+  "token_budget": 8000,
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "candidate",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "metrics": {
+    "baseline_dev_pass": null,
+    "adapted_dev_pass": null,
+    "baseline_unseen_pass": null,
+    "adapted_unseen_pass": null,
+    "lift_pp": null,
+    "last_eval_ts": null
+  },
+  "used_by": [
+    "R-58 Content Leg",
+    "Wincer Content Screening"
+  ],
+  "byte0_sha256": "05b4eab344d08005f91f4270663732c094bf9f8a9c1d96fc98cb6c974c5a4441",
+  "layers_sha256": "05b4eab344d08005f91f4270663732c094bf9f8a9c1d96fc98cb6c974c5a4441",
+  "actual_tokens_est": 3282
+}

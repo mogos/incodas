@@ -15,7 +15,7 @@ Pack discovery is dynamic: the validator scans top-level directories that contai
 `python3 tools/incodafab.py validate` exits 0. At this revision its output is:
 
 ```text
-VALIDATED 28 Incoda packs cleanly (28 5-layer compiled, 0 errors, all <= 15000 tok)
+VALIDATED 33 Incoda packs cleanly (33 5-layer compiled, 0 errors, all <= 15000 tok)
 ```
 
 The counts in that line are validator output at this revision, not a hardcoded invariant for tests or docs: derive the live count from `python3 tools/incodafab.py validate` (dynamic discovery of top-level dirs with `manifest.json`) whenever packs change.
@@ -43,6 +43,7 @@ Every discovered pack at this revision, with its manifest tier and layer status.
 | Slug | Title (from `manifest.json`) | Tier | 5-layer `layers/` |
 |---|---|---|---|
 | `agent-tool-recovery` | Bounded Multi-Step Agentic Tool Recovery (FAIL -> DIAGNOSE -> PATCH -> PASS) | `micro` | yes |
+| `architecture-elegance-designer` | Architecture Elegance Designer: Stage 0-2 Scan, Frozen Contracts, Single Invariant Owners & moduleX <-> moduleX-pro Swap Seams | `standard` | yes |
 | `audit-to-next-steps-epic` | Frontier Audit, Product/Roadmap Triage & Double-Gated Frontier Epic Planning | `full` | yes |
 | `brand-concept-philosophy` | Exploratory Brand Concept, Worldview & Philosophy CachePack | `standard` | yes |
 | `c17-freestanding-diet` | Freestanding C17 Binary-Size Diet (<131 KB) & Zero-UB Systems | `full` | yes |
@@ -70,6 +71,7 @@ Every discovered pack at this revision, with its manifest tier and layer status.
 | `strategy-pattern-deep-think` | Strategy, 5D Pattern Engine, Adversarial Attack Cards & Deep-Think Single Decisive Move | `full` | yes |
 | `unistruct-starscript` | Unistruct & Starscript (.uni / .uni.ts / .ss.ts) | `full` | yes |
 | `vc-demo-critic` | Tier-1 VC Partner Live Demo, Telemetry Dashboard & Pitch Critic | `standard` | yes |
+| `viral-content-studio` | Viral Content Studio: Multimodal ContentGrader, Wincer 6+3 Critique & Volcanic Graphite / Mineral Daylight Visuals | `standard` | yes |
 
 ### incoda-router: Star Fleet Captain InCoDa Router
 
@@ -89,7 +91,7 @@ Two corollaries follow from the same pack and are enforced in every wave:
 - **No shared mutable catalog in parallel.** Regenerating `CATALOG.json` (and similar root indexes or lockfiles) is deferred to a single worker in a follow-up wave after leaf files and hashes settle. `CATALOG.json` is therefore synced in a follow-up wave, not by parallel leaf workers.
 - **Fix red gates first, split by leaf unit.** Failing checks in the current global verify command get dedicated workers before speculative polish, and each worker receives one module plus its dedicated test file, or one self-contained pack directory.
 
-Domain routing examples from the `incoda-router` pack (checked against the live catalog): Starscript/compiler work to `unistruct-starscript` (or `rust-compiler-hardening`, `c17-freestanding-diet`); formal OM work to `om-modelling`; UI/UX to `interface-ux-delight` or `star-unified-design`, landing pages to `minimalist-web-landing-design`, brand to `brand-concept-philosophy`; property/fuzz tests to `property-fuzz-fortress`, mutation to `mutation-killer-gauntlet`, graders to `discriminative-grader-forge`; ClickHouse/SQL to `sql-clickhouse-telemetry`, LOC telemetry to `libssloc-telemetry-audit`; repo hygiene to `repo-architecture-hygiene`, architecture docs/ADRs/READMEs to `documentation-packs-adrs`, security/MDL audits to `frontier-audit-mdl`; SiDoRA/ML training to `deep-ml-rl-rsi-models`, tool recovery to `agent-tool-recovery`, kernels to `kernel-unizero-staros-mindos`, VC diligence to `vc-demo-critic` or `deep-vc-tech-diligence`; pure general systems engineering falls back to `elite-swe-systems-architect`. The Captain self-checks before emitting a plan: every slug is in the catalog, all owned-path pairs are disjoint, and every verify command uses a proven runner.
+Domain routing examples from the `incoda-router` pack (checked against the live catalog): Starscript/compiler work to `unistruct-starscript` (or `rust-compiler-hardening`, `c17-freestanding-diet`); formal OM work to `om-modelling`; UI/UX to `interface-ux-delight` or `star-unified-design`, landing pages to `minimalist-web-landing-design`, brand to `brand-concept-philosophy`, viral short-form content packages to `viral-content-studio`, architecture elegance scans and swap-seam design to `architecture-elegance-designer`; property/fuzz tests to `property-fuzz-fortress`, mutation to `mutation-killer-gauntlet`, graders to `discriminative-grader-forge`; ClickHouse/SQL to `sql-clickhouse-telemetry`, LOC telemetry to `libssloc-telemetry-audit`; repo hygiene to `repo-architecture-hygiene`, architecture docs/ADRs/READMEs to `documentation-packs-adrs`, security/MDL audits to `frontier-audit-mdl`; SiDoRA/ML training to `deep-ml-rl-rsi-models`, tool recovery to `agent-tool-recovery`, kernels to `kernel-unizero-staros-mindos`, VC diligence to `vc-demo-critic` or `deep-vc-tech-diligence`; pure general systems engineering falls back to `elite-swe-systems-architect`. The Captain self-checks before emitting a plan: every slug is in the catalog, all owned-path pairs are disjoint, and every verify command uses a proven runner.
 
 ## Star Harness Special InCoDa Mode & Ember Swarm Rule
 

@@ -1,0 +1,31 @@
+{
+  "schema": "mogos.incoda/2.1",
+  "slug": "architecture-elegance-designer",
+  "title": "Architecture Elegance Designer: Stage 0-2 Scan, Frozen Contracts, Single Invariant Owners & moduleX <-> moduleX-pro Swap Seams",
+  "version": "1.0.0",
+  "tier": "standard",
+  "domain": "architecture_elegance_design",
+  "oracle_kind": "structured_spec_oracle",
+  "token_budget": 8000,
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "candidate",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "metrics": {
+    "baseline_dev_pass": null,
+    "adapted_dev_pass": null,
+    "baseline_unseen_pass": null,
+    "adapted_unseen_pass": null,
+    "lift_pp": null,
+    "last_eval_ts": null
+  },
+  "used_by": [
+    "R-58 Architecture Leg",
+    "Repo Architecture Hygiene"
+  ],
+  "byte0_sha256": "23cd933104d5e4a05370fc9d8b20db2d27edf2be98fb350146bc5e36e0f65478",
+  "layers_sha256": "23cd933104d5e4a05370fc9d8b20db2d27edf2be98fb350146bc5e36e0f65478",
+  "actual_tokens_est": 3153
+}

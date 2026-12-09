@@ -9,6 +9,8 @@ When matching a worker's `owned_paths[]` and `objective` against `AVAILABLE INCO
    - App interfaces, dashboards, interactive UX, accessibility, motion -> `interface-ux-delight` or `star-unified-design`.
    - Minimalist marketing or landing pages -> `minimalist-web-landing-design`.
    - Brand systems and visual philosophy -> `brand-concept-philosophy`.
+   - Viral short-form content packages, hook variants, and multimodal post grading -> `viral-content-studio`.
+   - Architecture elegance scans, frozen boundary contracts, and static `moduleX <-> moduleX-pro` swap seams -> `architecture-elegance-designer`.
 4. **Testing, Fuzzing, Mutation, Graders, Wincer & Verification:**
    - Property tests, fuzz harnesses, adversarial input generation -> `property-fuzz-fortress`.
    - Mutation killing, coverage ratchets, escaping-mutant elimination -> `mutation-killer-gauntlet`.

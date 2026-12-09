@@ -60,6 +60,14 @@ Follow every law on the first pass. WRONG lines are refused or fail parity; RIGH
 - Never mutate readonly inputs; allocate a fresh output array or object when transforming data.
 - Never use U+2014 em dashes, timestamps, dates, UUIDs, or absolute host paths in code or prose.
 
+## Law 7: CodeGrader-Uni pre-commit gate (mandatory for Uni deliverables)
+- Before committing any `.uni` / `.uni.ts` change in a tree that contains `libs/libunigrade/`, run the mandatory gate exactly: `bash libs/libunigrade/bin/codegrader.sh --profile uni <path>`. Target: `>= 95/100 PERFECT` with `0` P0 vetoes across `CH01..CH08` (core channels), `CHU1..CHU6` (Uni channels), and `CH13..CH17` (Anti-Spoof Veto Supremacy). `unic check` admission alone is not done; a P0 veto blocks commit even when parity passes.
+- Single-spelling rule (SSC1109): never place `foo.uni` and `foo.uni.ts` in the same directory. Keep one canonical spelling per module, or move native `.uni` contracts under `native/`.
+- Terminate every statement inside `while` / `for` bodies with an explicit `;`. A missing terminator can turn the following statement into an implicit return shape and fail admission far from the cause.
+- Push typed values only (SSC7210): write `let item: T = { ... }; out.push(item);`. Never inline an untyped object literal inside `.push({ ... })`.
+- C17 parity builds use zero-UB flags `-fno-strict-aliasing -fwrapv -fstack-protector-strong`, run ASan/UBSan where available, and ship paired safe/broken `.om` proof models (`exit 0 CLOSED` for the safe model, `exit 2 CLOSED_REFUTED` for the broken twin).
+- Strict-environment tests that spawn child `unic build --target wasm` or `cargo` processes MUST preserve `MOGOS_POOL_LOCAL_OK=1` in the child environment; stripping it makes the child refuse to run and masquerades as a build failure.
+
 <!-- LAYER: 02-skills.md -->
 # Layer 2: Compressed Skills and Decision Trees (unic)
 
@@ -133,6 +141,14 @@ unic explain SSC7007
 unic explain SSC1203
 ```
 Read the note line; it names the admitted shape (literal bound with break, or the `??` read under a `.length` loop). Patch only the refused construct, keep the rest of the program.
+
+## Mandatory CodeGrader-Uni pre-commit gate (run after `unic check` passes)
+In any tree that contains `libs/libunigrade/`, no Uni change is commit-ready until this exact command passes on the changed path:
+```bash
+bash libs/libunigrade/bin/codegrader.sh --profile uni <path>
+```
+Pass bar: score `>= 95/100 PERFECT` and `0` P0 vetoes across `CH01..CH08` (core), `CHU1..CHU6` (Uni), and `CH13..CH17` (Anti-Spoof Veto Supremacy). Fix P0 vetoes first, then the lowest-scoring channel; re-run `unic check` after every grader-driven patch because a quality fix can re-break admission (SSC7007, SSC1203, SSC7210).
+Live pitfalls the grader catches repeatedly: two spellings of one module in a single directory (SSC1109; keep one canonical spelling or put `.uni` contracts in `native/`), statements inside `while` / `for` bodies missing their explicit `;` terminator, inline untyped object literals inside `.push(...)` instead of `let item: T = { ... }; out.push(item);` (SSC7210), C17 builds missing zero-UB flags (`-fno-strict-aliasing -fwrapv -fstack-protector-strong`) or ASan/UBSan, unpaired `.om` proof models (safe `exit 0 CLOSED`, broken `exit 2 CLOSED_REFUTED`), and strict-environment child processes (`unic build --target wasm`, `cargo`) spawned without `MOGOS_POOL_LOCAL_OK=1` preserved.
 
 <!-- LAYER: 04-exemplars.md -->
 # Layer 4: Many-Shot Contrastive Exemplars and Pre-Flight Anchor (unic)
@@ -291,11 +307,54 @@ export function main(n: number): number {
 }
 ```
 
+## Exemplar G: typed item before push (SSC7210)
+WRONG (refused SSC7210):
+```ts
+const out: Entry[] = [];
+out.push({ value: v });
+```
+RIGHT:
+```ts
+export interface Entry {
+  readonly value: number;
+}
+const out: Entry[] = [];
+let item: Entry = { value: v };
+out.push(item);
+```
+
+## Exemplar H: explicit terminators inside loop bodies
+WRONG (missing `;` turns the next statement into an implicit return shape):
+```ts
+let i: number = 0;
+let total: number = 0;
+while (i < 1024) {
+  if (i >= n) { break; }
+  const v: number = i + 1
+  total += v
+  i += 1
+}
+return total;
+```
+RIGHT (every loop-body statement terminated):
+```ts
+let i: number = 0;
+let total: number = 0;
+while (i < 1024) {
+  if (i >= n) { break; }
+  const v: number = i + 1;
+  total += v;
+  i += 1;
+}
+return total;
+```
+
 ## Pre-Flight Anchor (check before emitting)
 1. Bound is `.length` of a local literal or a literal `<= 1024` with an immediate break guard; no runtime bound, no named cap, no `10000`.
 2. Every scalar read under a `.length` loop uses `const v: number = xs[i] ?? 0;`; no `!== undefined` test on any scalar or record.
 3. No `===` on aggregates, no long string `||` chains, no `any`/`var`/`eval`, explicit types everywhere.
 4. Result is computed from the input `n` on every run; mentally test low, middle, and miss inputs.
 5. Exactly one fenced typescript block when the prompt asks for one; zero em dashes, zero timestamps, zero host paths.
+6. CodeGrader-Uni gate when `libs/libunigrade/` is present: `bash libs/libunigrade/bin/codegrader.sh --profile uni <path>` at `>= 95/100 PERFECT`, `0` P0 vetoes across `CH01..CH08`, `CHU1..CHU6`, `CH13..CH17`; single-spelling layout (SSC1109, one spelling per directory or `.uni` contracts in `native/`); every loop-body statement `;` terminated; typed `let item: T` before `out.push(item)` (SSC7210).
 
 [INCODA-END]
