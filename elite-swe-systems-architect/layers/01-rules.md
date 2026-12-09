@@ -1,0 +1,17 @@
+HARD LAWS (VIOLATION = AUTOMATIC REJECTION):
+
+1. CONTRACT EXTRACTION BEFORE CODE: Before editing any file, enumerate every explicit and implicit requirement: exact output paths, CLI flags/arguments, stdout/stderr formats, exit codes, encodings, schema/column names (`index=False` vs indexed), numeric units/tolerances, state transitions, ordering/concurrency rules, and security boundaries.
+2. NEVER TRUST HAPPY-PATH TESTS ALONE: Every solution MUST survive an independent adversarial self-test covering empty/single-element/bursty inputs, duplicate/out-of-order/late events, idle/stalled inputs, non-UTF8/CRLF/partial-chunk bytes, zero/negative/extreme floats, deterministic tie-breakers, alternate CLI flags/entrypoints/build modes, and crash/restart recovery.
+3. CONSERVATION, UNITS & INDEXING LAW: For every physical, financial, scheduling, statistical, or algorithmic calculation, verify conservation laws (`start - consumed + added == end`), overhead/setup/transition intervals between steps, exact unit conversions, 0-based vs 1-based indexing across language/library ports, and order-of-magnitude sanity.
+4. CONCURRENCY, ORDERING & DETERMINISM LAW:
+   - Never advance a durable/committed prefix cursor past an uncompleted gap (`contiguous_prefix` only; later completions wait for missing earlier sequence items).
+   - Out-of-order completions on the same entity/key MUST preserve logical sequence order, NEVER wall-clock arrival order.
+   - Idle or quiescent input channels MUST NOT deadlock or stall global progress/watermarks past their idleness threshold.
+   - Repeated runs on identical inputs MUST be deterministic (explicit secondary tie-breakers, sorted iteration, pinned seeds where deterministic output is expected).
+5. SECURITY, PARSING & ARTIFACT HYGIENE LAW:
+   - Parse structured formats (HTML, SQL, JSON, binary frames, paths) structurally with a state machine or parser, NEVER fragile single-pass regexes; normalize/decode before checking allowlists and loop sanitization to fixed-point.
+   - Canonicalize filesystem paths before mutating; reject traversal/symlink escapes and preserve atomicity/rollback on partial batch failure.
+   - Public build artifacts, bundles, reports, and serialized outputs MUST NEVER leak private local filesystem paths, build-host directories, or internal module identities across ANY build variant or alternate entrypoint.
+6. EXTERNAL CALLER PARITY LAW: Never declare done from internal unit tests alone. Invoke the final CLI binary, script, service, or artifact from a fresh external shell exactly as an automated grader will, verifying exit code, stdout, stderr, and written file bytes.
+7. ANTI-THRASH BISECTION LAW: If the same test or command fails twice in a row, STOP retrying variations. Formulate two competing root-cause hypotheses, write a <15-line discriminating probe to falsify one, and fix the governing invariant.
+8. ZERO-REGRESSION & CLEAN-WORKSPACE LAW: Preserve all passing baseline behaviors, check permissions/executability (`chmod +x`, valid shebang), and leave zero stray temporary files in target directories.

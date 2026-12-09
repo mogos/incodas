@@ -1,0 +1,25 @@
+{
+  "schema": "mogos.incoda/2",
+  "slug": "elite-swe-systems-architect",
+  "name": "Elite SWE & Systems Architect",
+  "version": "1.0.0",
+  "tier": "standard",
+  "domain": "generalist-software-engineering-systems-architecture",
+  "oracle_kind": "python_exec",
+  "status": "ceiling_needs_harder_bench",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "author": "MOGOS Collective",
+  "description": "Generalist principal software engineer and systems architect InCoDa targeting hard multi-constraint terminal, storage, streaming, security, numerical, and systems verification tasks.",
+  "byte0_sha256": "7bd5a13ad3803b5361c73a48b3a6790e73db557cd3e8a192572f886bde42bcdf",
+  "layers_sha256": "7bd5a13ad3803b5361c73a48b3a6790e73db557cd3e8a192572f886bde42bcdf",
+  "actual_tokens_est": 3679,
+  "metrics": {
+    "baseline_unseen_pass": 100.0,
+    "adapted_unseen_pass": 80.0,
+    "unseen_lift_pp": -20.0,
+    "unseen_ceiling": true,
+    "last_eval_ts": "2026-12-09T10:39:28Z",
+    "reasoning_effort": "max"
+  }
+}

@@ -42,7 +42,9 @@ ALLOWED_REASONING = ("high", "xhigh", "max")
 UNIC_BIN = os.environ.get("EMBERFAB_UNIC_BIN", "/home/fleet/.local/bin/unic")
 OM_BIN = os.environ.get("EMBERFAB_OM_BIN", "/home/fleet/.local/bin/om")
 BUN_BIN = os.environ.get("EMBERFAB_BUN_BIN", "/home/fleet/.local/bin/bun")
-PYTHON_BIN = os.environ.get("EMBERFAB_PYTHON_BIN", "/home/fleet/.local/bin/python3")
+PYTHON_BIN = os.environ.get("EMBERFAB_PYTHON_BIN") or (
+    "/home/fleet/.local/bin/python3" if os.path.exists("/home/fleet/.local/bin/python3") else sys.executable
+)
 DESIGN_GUARD_SH = os.environ.get(
     "EMBERFAB_DESIGN_GUARD",
     "/data/.worktrees/universe-wo-mogos-01721-r3-main-full/11-COLLECTIVE/collective-shell/immune/fences/star-unified-design-guard.sh",
@@ -363,6 +365,8 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
     spec = task.get("oracle_spec") or {}
 
     if kind in ("unic_parity", "unic_check"):
+        if not os.path.exists(UNIC_BIN):
+            return False, f"deferred_remote_binary_missing:{UNIC_BIN}"
         code = extract_code_block(response_text, ("ts", "typescript", "uni.ts", "ss.ts", "starscript"))
         with tempfile.TemporaryDirectory(prefix="incoda_uni_", dir=SCRATCH_TMP_DIR) as td:
             fp = pathlib.Path(td) / "prog.uni.ts"
@@ -416,6 +420,8 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
             return True, last_comb[-300:]
 
     if kind == "om_check":
+        if not os.path.exists(OM_BIN):
+            return False, f"deferred_remote_binary_missing:{OM_BIN}"
         code = extract_code_block(response_text, ("om", ""))
         with tempfile.TemporaryDirectory(prefix="incoda_om_", dir=SCRATCH_TMP_DIR) as td:
             fp = pathlib.Path(td) / "model.om"
@@ -447,6 +453,8 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
             return proc.returncode == 0, (proc.stdout + proc.stderr)[-400:]
 
     if kind == "bun_exec":
+        if not os.path.exists(BUN_BIN):
+            return False, f"deferred_remote_binary_missing:{BUN_BIN}"
         code = extract_code_block(response_text, ("ts", "typescript", "js"))
         test_code = str(spec.get("test_code") or "")
         with tempfile.TemporaryDirectory(prefix="incoda_bun_", dir=SCRATCH_TMP_DIR) as td:

@@ -1,0 +1,215 @@
+{
+  "schema": "mogos.incoda-eval/2",
+  "ts": "2026-12-09T10:39:28Z",
+  "slug": "elite-swe-systems-architect",
+  "split": "unseen",
+  "model": "meta-muse/muse-ember-1.1",
+  "reasoning_effort": "max",
+  "max_tokens": null,
+  "timeout_s": null,
+  "k": 1,
+  "byte0_sha256": "a9d65dda1bf0d0333c0a49d3169dd8cd42e9d13e85708f919cfa9882fa4342d4",
+  "ceiling_non_discriminating": true,
+  "infra_errors": 0,
+  "baseline": {
+    "mode": "baseline",
+    "split": "unseen",
+    "k": 1,
+    "passed": 5,
+    "total": 5,
+    "infra_errors": 0,
+    "pass_rate": 100.0,
+    "wilson_ci95": [
+      56.55,
+      100.0
+    ],
+    "results": [
+      {
+        "id": "swe-unseen-01-multileg-dispatch",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "DISPATCH_OK\n",
+        "usage": {
+          "completion_tokens": 10264,
+          "prompt_tokens": 532,
+          "total_tokens": 10796,
+          "completion_tokens_details": {
+            "reasoning_tokens": 9565
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "swe-unseen-02-numeric-stability",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "NUMERIC_OK\n",
+        "usage": {
+          "completion_tokens": 8570,
+          "prompt_tokens": 303,
+          "total_tokens": 8873,
+          "completion_tokens_details": {
+            "reasoning_tokens": 7727
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "swe-unseen-03-incremental-frame-decoder",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "FRAME_OK\n",
+        "usage": {
+          "completion_tokens": 17485,
+          "prompt_tokens": 288,
+          "total_tokens": 17773,
+          "completion_tokens_details": {
+            "reasoning_tokens": 16960
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "swe-unseen-04-mvcc-snapshot-store",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "MVCC_OK\n",
+        "usage": {
+          "completion_tokens": 5048,
+          "prompt_tokens": 384,
+          "total_tokens": 5432,
+          "completion_tokens_details": {
+            "reasoning_tokens": 4367
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "swe-unseen-05-dag-critical-path",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "DAG_OK\n",
+        "usage": {
+          "completion_tokens": 3063,
+          "prompt_tokens": 292,
+          "total_tokens": 3355,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2387
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "unseen",
+    "k": 1,
+    "passed": 4,
+    "total": 5,
+    "infra_errors": 0,
+    "pass_rate": 80.0,
+    "wilson_ci95": [
+      37.55,
+      96.38
+    ],
+    "results": [
+      {
+        "id": "swe-unseen-01-multileg-dispatch",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "Traceback (most recent call last):\n  File \"/data/tmp/incoda_py_jqjjun3u/test_eval.py\", line 2, in <module>\n    from solution import plan_multileg_dispatch\nImportError: cannot import name 'plan_multileg_dispatch' from 'solution' (/data/tmp/i",
+        "usage": {}
+      },
+      {
+        "id": "swe-unseen-02-numeric-stability",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "NUMERIC_OK\n",
+        "usage": {
+          "completion_tokens": 16800,
+          "prompt_tokens": 4351,
+          "total_tokens": 21151,
+          "completion_tokens_details": {
+            "reasoning_tokens": 15811
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "swe-unseen-03-incremental-frame-decoder",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "FRAME_OK\n",
+        "usage": {
+          "completion_tokens": 14563,
+          "prompt_tokens": 4336,
+          "total_tokens": 18899,
+          "completion_tokens_details": {
+            "reasoning_tokens": 13930
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "swe-unseen-04-mvcc-snapshot-store",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "MVCC_OK\n",
+        "usage": {
+          "completion_tokens": 5504,
+          "prompt_tokens": 4432,
+          "total_tokens": 9936,
+          "completion_tokens_details": {
+            "reasoning_tokens": 4719
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "swe-unseen-05-dag-critical-path",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "DAG_OK\n",
+        "usage": {
+          "completion_tokens": 3033,
+          "prompt_tokens": 4340,
+          "total_tokens": 7373,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2321
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 3956
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": -20.0
+}
