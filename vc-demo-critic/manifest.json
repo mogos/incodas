@@ -1,0 +1,17 @@
+{
+  "schema": "mogos.incoda/2.1",
+  "slug": "vc-demo-critic",
+  "name": "Tier-1 VC Partner Live Demo, Telemetry Dashboard & Pitch Critic",
+  "version": "1.0.0",
+  "tier": "compact",
+  "domain": "vc-demo-critic",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "live",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "primary_oracle": "venture_grader",
+  "grader_path": "05-WEB/graders-site/venture_grader.py",
+  "mcp_tool": "venturegrader_run"
+}
