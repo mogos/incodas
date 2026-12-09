@@ -33,6 +33,8 @@ import unicodedata
 import urllib.error
 import urllib.request
 
+SCRATCH_TMP_DIR = "/data/tmp" if os.path.isdir("/data/tmp") else tempfile.gettempdir()
+
 DEFAULT_ROOT = str(pathlib.Path(__file__).resolve().parent.parent)
 GATEWAY_BASE = os.environ.get("EMBERFAB_GATEWAY_BASE", "http://127.0.0.1:18420")
 MODEL_ID = "meta-muse/muse-ember-1.1"
@@ -362,7 +364,7 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
 
     if kind in ("unic_parity", "unic_check"):
         code = extract_code_block(response_text, ("ts", "typescript", "uni.ts", "ss.ts", "starscript"))
-        with tempfile.TemporaryDirectory(prefix="incoda_uni_", dir="/data/tmp") as td:
+        with tempfile.TemporaryDirectory(prefix="incoda_uni_", dir=SCRATCH_TMP_DIR) as td:
             fp = pathlib.Path(td) / "prog.uni.ts"
             fp.write_text(code + "\n", encoding="utf-8")
             if kind == "unic_check":
@@ -415,7 +417,7 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
 
     if kind == "om_check":
         code = extract_code_block(response_text, ("om", ""))
-        with tempfile.TemporaryDirectory(prefix="incoda_om_", dir="/data/tmp") as td:
+        with tempfile.TemporaryDirectory(prefix="incoda_om_", dir=SCRATCH_TMP_DIR) as td:
             fp = pathlib.Path(td) / "model.om"
             fp.write_text(code + "\n", encoding="utf-8")
             cmd = [OM_BIN, "check", str(fp), "--json"]
@@ -437,7 +439,7 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
     if kind == "python_exec":
         code = extract_code_block(response_text, ("python", "py"))
         test_code = str(spec.get("test_code") or "")
-        with tempfile.TemporaryDirectory(prefix="incoda_py_", dir="/data/tmp") as td:
+        with tempfile.TemporaryDirectory(prefix="incoda_py_", dir=SCRATCH_TMP_DIR) as td:
             p = pathlib.Path(td)
             (p / "solution.py").write_text(code + "\n", encoding="utf-8")
             (p / "test_eval.py").write_text(test_code + "\n", encoding="utf-8")
@@ -447,7 +449,7 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
     if kind == "bun_exec":
         code = extract_code_block(response_text, ("ts", "typescript", "js"))
         test_code = str(spec.get("test_code") or "")
-        with tempfile.TemporaryDirectory(prefix="incoda_bun_", dir="/data/tmp") as td:
+        with tempfile.TemporaryDirectory(prefix="incoda_bun_", dir=SCRATCH_TMP_DIR) as td:
             p = pathlib.Path(td)
             (p / "solution.ts").write_text(code + "\n", encoding="utf-8")
             (p / "test_eval.ts").write_text(test_code + "\n", encoding="utf-8")
@@ -516,7 +518,7 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
                     return False, f"multi_primary_cta_S2:found={prim_n}>max={spec['max_primary_ctas']}"
 
         if pathlib.Path(DESIGN_GUARD_SH).exists():
-            with tempfile.TemporaryDirectory(prefix="incoda_html_", dir="/data/tmp") as td:
+            with tempfile.TemporaryDirectory(prefix="incoda_html_", dir=SCRATCH_TMP_DIR) as td:
                 fp = pathlib.Path(td) / "surface.html"
                 fp.write_text(html, encoding="utf-8")
                 proc = subprocess.run(["bash", DESIGN_GUARD_SH, "--file", str(fp)], capture_output=True, text=True, timeout=15)
@@ -745,7 +747,7 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
         grd_py = str(obj.get("grader_py") or "")
         if not (ref_py and b1_py and grd_py) or ref_py == b1_py or len(b1_py.strip()) < 60:
             return False, "incomplete_or_trivial_variants"
-        with tempfile.TemporaryDirectory(prefix="incoda_grd_", dir="/data/tmp") as td:
+        with tempfile.TemporaryDirectory(prefix="incoda_grd_", dir=SCRATCH_TMP_DIR) as td:
             p = pathlib.Path(td)
             (p / "test_grader.py").write_text(grd_py + "\n", encoding="utf-8")
             (p / "solution.py").write_text(ref_py + "\n", encoding="utf-8")
