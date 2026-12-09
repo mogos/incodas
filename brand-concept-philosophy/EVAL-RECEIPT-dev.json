@@ -1,0 +1,117 @@
+{
+  "schema": "mogos.incoda-eval/2",
+  "ts": "2026-12-08T23:49:39Z",
+  "slug": "brand-concept-philosophy",
+  "split": "dev",
+  "model": "meta-muse/muse-ember-1.1",
+  "reasoning_effort": "max",
+  "max_tokens": null,
+  "timeout_s": null,
+  "k": 1,
+  "byte0_sha256": "d69846c0364cbcd3b523cc6f2f027720e9787c6c12373702a12aed288c4b302f",
+  "ceiling_non_discriminating": false,
+  "infra_errors": 0,
+  "baseline": {
+    "mode": "baseline",
+    "split": "dev",
+    "k": 1,
+    "passed": 0,
+    "total": 2,
+    "infra_errors": 0,
+    "pass_rate": 0.0,
+    "wilson_ci95": [
+      0.0,
+      65.76
+    ],
+    "results": [
+      {
+        "id": "bcp-dev-01",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "missing_keys:{'commitment_rationale', 'category_line', 'committed_territory_id', 'uncertainty', 'governing_axiom'}",
+        "usage": {
+          "completion_tokens": 11896,
+          "prompt_tokens": 132,
+          "total_tokens": 12028,
+          "completion_tokens_details": {
+            "reasoning_tokens": 7133
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "bcp-dev-02",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "missing_keys:{'commitment_rationale', 'enemy', 'category_line', 'committed_territory_id', 'governing_axiom'}",
+        "usage": {
+          "completion_tokens": 14723,
+          "prompt_tokens": 128,
+          "total_tokens": 14851,
+          "completion_tokens_details": {
+            "reasoning_tokens": 9979
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "dev",
+    "k": 1,
+    "passed": 2,
+    "total": 2,
+    "infra_errors": 0,
+    "pass_rate": 100.0,
+    "wilson_ci95": [
+      34.24,
+      100.0
+    ],
+    "results": [
+      {
+        "id": "bcp-dev-01",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "JSON_SCHEMA_PASS",
+        "usage": {
+          "completion_tokens": 7527,
+          "prompt_tokens": 3190,
+          "total_tokens": 10717,
+          "completion_tokens_details": {
+            "reasoning_tokens": 6037
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 3060
+          }
+        }
+      },
+      {
+        "id": "bcp-dev-02",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "JSON_SCHEMA_PASS",
+        "usage": {
+          "completion_tokens": 8350,
+          "prompt_tokens": 3186,
+          "total_tokens": 11536,
+          "completion_tokens_details": {
+            "reasoning_tokens": 6540
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": 100.0
+}

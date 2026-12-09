@@ -1,0 +1,331 @@
+{
+  "schema": "mogos.design-and-rsi-eval-suite/1",
+  "ts": "2026-12-09T00:05:16.670300+00:00",
+  "design_evals": {
+    "surfaces_evaluated": 2,
+    "all_pass": false,
+    "mean_score_10": 9.54,
+    "surfaces": [
+      {
+        "surface": "emberfab-command-center-18421",
+        "path": "/data/.worktrees/universe-wo-mogos-01721-r3-main-full/11-COLLECTIVE/collective-autonomy/emberfab/dashboard/index.html",
+        "passed_checks": 10,
+        "total_checks": 11,
+        "score_10": 9.09,
+        "verdict": "NEEDS_FIX",
+        "checks": [
+          {
+            "code": "D01",
+            "label": "Dual-polarity Volcanic Graphite / Mineral Daylight tokens",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "code": "D02",
+            "label": "Zero banned slop colors (#000000, muddy brown, mogosflame)",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "code": "D03",
+            "label": "Editorial typography (Plaza/Instrument Sans, zero monospace/Inter)",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "code": "D04",
+            "label": "Single primary CTA budget (S2: <= 1 .btn-primary in document)",
+            "passed": true,
+            "detail": "found=1"
+          },
+          {
+            "code": "D05",
+            "label": "Zero native chrome (<select>, title=, window.confirm, alert)",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "code": "D06",
+            "label": "Zero 3-card equal grid clich\u00e9 and zero border-left accent rails",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "code": "D07",
+            "label": "Thermal/GPU motion & viewport hygiene (prefers-reduced-motion, 100dvh)",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "code": "D08",
+            "label": "Accessibility & keyboard paths (skip-link, tablist, focus-visible, 44px touch)",
+            "passed": false,
+            "detail": ""
+          },
+          {
+            "code": "D09",
+            "label": "Copy hygiene (zero U+2014 em dashes, zero Lorem/Acme)",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "code": "D10",
+            "label": "Figure-first presence (<svg> or <canvas> artifact)",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "code": "D11",
+            "label": "Canonical star-unified-design-guard.sh exit 0",
+            "passed": true,
+            "detail": "rc=0 "
+          }
+        ]
+      },
+      {
+        "surface": "mogos-graders-site-18422",
+        "path": "/data/.worktrees/universe-wo-mogos-01721-r3-main-full/05-WEB/graders-site/web/index.html",
+        "passed_checks": 11,
+        "total_checks": 11,
+        "score_10": 10.0,
+        "verdict": "PASS",
+        "checks": [
+          {
+            "code": "D01",
+            "label": "Dual-polarity Volcanic Graphite / Mineral Daylight tokens",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "code": "D02",
+            "label": "Zero banned slop colors (#000000, muddy brown, mogosflame)",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "code": "D03",
+            "label": "Editorial typography (Plaza/Instrument Sans, zero monospace/Inter)",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "code": "D04",
+            "label": "Single primary CTA budget (S2: <= 1 .btn-primary in document)",
+            "passed": true,
+            "detail": "found=1"
+          },
+          {
+            "code": "D05",
+            "label": "Zero native chrome (<select>, title=, window.confirm, alert)",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "code": "D06",
+            "label": "Zero 3-card equal grid clich\u00e9 and zero border-left accent rails",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "code": "D07",
+            "label": "Thermal/GPU motion & viewport hygiene (prefers-reduced-motion, 100dvh)",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "code": "D08",
+            "label": "Accessibility & keyboard paths (skip-link, tablist, focus-visible, 44px touch)",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "code": "D09",
+            "label": "Copy hygiene (zero U+2014 em dashes, zero Lorem/Acme)",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "code": "D10",
+            "label": "Figure-first presence (<svg> or <canvas> artifact)",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "code": "D11",
+            "label": "Canonical star-unified-design-guard.sh exit 0",
+            "passed": true,
+            "detail": "rc=0 "
+          }
+        ]
+      }
+    ]
+  },
+  "rsi_evals": {
+    "schema": "mogos.rsi-eval/1",
+    "rsi_score_10": 10.0,
+    "incodafab": {
+      "total_packs": 18,
+      "verified_packs": 7,
+      "evaluated_unseen_packs": 3,
+      "mean_unseen_lift_pp": 100.0,
+      "overfit_flags": 0,
+      "ceiling_flags": 0,
+      "packs": [
+        {
+          "slug": "agent-tool-recovery",
+          "status": "candidate",
+          "dev_lift_pp": null,
+          "unseen_lift_pp": null,
+          "ceiling": false,
+          "overfit_flag": false
+        },
+        {
+          "slug": "brand-concept-philosophy",
+          "status": "verified",
+          "dev_lift_pp": 100.0,
+          "unseen_lift_pp": 100.0,
+          "ceiling": false,
+          "overfit_flag": false
+        },
+        {
+          "slug": "c17-freestanding-diet",
+          "status": "candidate",
+          "dev_lift_pp": null,
+          "unseen_lift_pp": null,
+          "ceiling": false,
+          "overfit_flag": false
+        },
+        {
+          "slug": "discriminative-grader-forge",
+          "status": "candidate",
+          "dev_lift_pp": null,
+          "unseen_lift_pp": null,
+          "ceiling": false,
+          "overfit_flag": false
+        },
+        {
+          "slug": "frontier-audit-mdl",
+          "status": "candidate",
+          "dev_lift_pp": null,
+          "unseen_lift_pp": null,
+          "ceiling": false,
+          "overfit_flag": false
+        },
+        {
+          "slug": "grandos-relos-osmos-specs",
+          "status": "candidate",
+          "dev_lift_pp": null,
+          "unseen_lift_pp": null,
+          "ceiling": false,
+          "overfit_flag": false
+        },
+        {
+          "slug": "interface-ux-delight",
+          "status": "verified",
+          "dev_lift_pp": 66.67,
+          "unseen_lift_pp": 100.0,
+          "ceiling": false,
+          "overfit_flag": false
+        },
+        {
+          "slug": "libssloc-telemetry-audit",
+          "status": "candidate",
+          "dev_lift_pp": null,
+          "unseen_lift_pp": null,
+          "ceiling": false,
+          "overfit_flag": false
+        },
+        {
+          "slug": "minimalist-web-landing-design",
+          "status": "verified",
+          "dev_lift_pp": 100.0,
+          "unseen_lift_pp": 100.0,
+          "ceiling": false,
+          "overfit_flag": false
+        },
+        {
+          "slug": "mutation-killer-gauntlet",
+          "status": "candidate",
+          "dev_lift_pp": null,
+          "unseen_lift_pp": null,
+          "ceiling": false,
+          "overfit_flag": false
+        },
+        {
+          "slug": "om-modelling",
+          "status": "verified",
+          "dev_lift_pp": null,
+          "unseen_lift_pp": null,
+          "ceiling": false,
+          "overfit_flag": false
+        },
+        {
+          "slug": "polyglot-rosetta-kernels",
+          "status": "candidate",
+          "dev_lift_pp": null,
+          "unseen_lift_pp": null,
+          "ceiling": false,
+          "overfit_flag": false
+        },
+        {
+          "slug": "property-fuzz-fortress",
+          "status": "candidate",
+          "dev_lift_pp": null,
+          "unseen_lift_pp": null,
+          "ceiling": false,
+          "overfit_flag": false
+        },
+        {
+          "slug": "repo-architecture-hygiene",
+          "status": "verified",
+          "dev_lift_pp": null,
+          "unseen_lift_pp": null,
+          "ceiling": false,
+          "overfit_flag": false
+        },
+        {
+          "slug": "rust-compiler-hardening",
+          "status": "candidate",
+          "dev_lift_pp": null,
+          "unseen_lift_pp": null,
+          "ceiling": false,
+          "overfit_flag": false
+        },
+        {
+          "slug": "sql-clickhouse-telemetry",
+          "status": "candidate",
+          "dev_lift_pp": null,
+          "unseen_lift_pp": null,
+          "ceiling": false,
+          "overfit_flag": false
+        },
+        {
+          "slug": "star-unified-design",
+          "status": "verified",
+          "dev_lift_pp": null,
+          "unseen_lift_pp": null,
+          "ceiling": false,
+          "overfit_flag": false
+        },
+        {
+          "slug": "unistruct-starscript",
+          "status": "verified",
+          "dev_lift_pp": null,
+          "unseen_lift_pp": null,
+          "ceiling": false,
+          "overfit_flag": false
+        }
+      ]
+    },
+    "graderfab": {
+      "verified_graders": 11,
+      "strict_3way_discriminating": 11,
+      "v2_plus_hardened": 0
+    },
+    "mogfarm": {
+      "total_mogs": 6,
+      "super_verified_mogs": 6,
+      "r08_pass_rate_pct": 100.0
+    }
+  }
+}

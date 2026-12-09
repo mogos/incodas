@@ -1,6 +1,6 @@
 {
   "schema": "mogos.incoda-eval/2",
-  "ts": "2026-12-08T23:38:19Z",
+  "ts": "2026-12-09T00:01:21Z",
   "slug": "interface-ux-delight",
   "split": "dev",
   "model": "meta-muse/muse-ember-1.1",
@@ -8,7 +8,7 @@
   "max_tokens": null,
   "timeout_s": null,
   "k": 1,
-  "byte0_sha256": "3ddab639dd43d62168f2fc947fc0eaf37dc2c88fcd0de9b46c3600e7fb76feff",
+  "byte0_sha256": "9d4b2136dd16e00711de5d9d079cb4904cfaf073d79685a4a8bda02b15972407",
   "ceiling_non_discriminating": false,
   "infra_errors": 0,
   "baseline": {
@@ -31,11 +31,11 @@
         "infra_error": false,
         "detail": "em_dash_present",
         "usage": {
-          "completion_tokens": 44756,
+          "completion_tokens": 37175,
           "prompt_tokens": 117,
-          "total_tokens": 44873,
+          "total_tokens": 37292,
           "completion_tokens_details": {
-            "reasoning_tokens": 20796
+            "reasoning_tokens": 15824
           },
           "prompt_tokens_details": {
             "cached_tokens": 0
@@ -49,11 +49,11 @@
         "infra_error": false,
         "detail": "em_dash_present",
         "usage": {
-          "completion_tokens": 28952,
+          "completion_tokens": 37196,
           "prompt_tokens": 116,
-          "total_tokens": 29068,
+          "total_tokens": 37312,
           "completion_tokens_details": {
-            "reasoning_tokens": 12196
+            "reasoning_tokens": 20768
           },
           "prompt_tokens_details": {
             "cached_tokens": 0
@@ -67,11 +67,11 @@
         "infra_error": false,
         "detail": "em_dash_present",
         "usage": {
-          "completion_tokens": 35091,
+          "completion_tokens": 39558,
           "prompt_tokens": 103,
-          "total_tokens": 35194,
+          "total_tokens": 39661,
           "completion_tokens_details": {
-            "reasoning_tokens": 15113
+            "reasoning_tokens": 20084
           },
           "prompt_tokens_details": {
             "cached_tokens": 0
@@ -98,13 +98,13 @@
         "trial": 0,
         "pass": false,
         "infra_error": false,
-        "detail": "multi_primary_cta_S2:found=2>max=1",
+        "detail": "missing_data_agent_confirm_required_S12",
         "usage": {
-          "completion_tokens": 34486,
-          "prompt_tokens": 5356,
-          "total_tokens": 39842,
+          "completion_tokens": 37418,
+          "prompt_tokens": 5407,
+          "total_tokens": 42825,
           "completion_tokens_details": {
-            "reasoning_tokens": 23025
+            "reasoning_tokens": 22195
           },
           "prompt_tokens_details": {
             "cached_tokens": 0
@@ -118,14 +118,14 @@
         "infra_error": false,
         "detail": "INTERFACE_UX_ORACLE_PASS",
         "usage": {
-          "completion_tokens": 30124,
-          "prompt_tokens": 5355,
-          "total_tokens": 35479,
+          "completion_tokens": 37063,
+          "prompt_tokens": 5406,
+          "total_tokens": 42469,
           "completion_tokens_details": {
-            "reasoning_tokens": 19650
+            "reasoning_tokens": 25486
           },
           "prompt_tokens_details": {
-            "cached_tokens": 5236
+            "cached_tokens": 0
           }
         }
       },
@@ -136,14 +136,14 @@
         "infra_error": false,
         "detail": "INTERFACE_UX_ORACLE_PASS",
         "usage": {
-          "completion_tokens": 33872,
-          "prompt_tokens": 5342,
-          "total_tokens": 39214,
+          "completion_tokens": 34616,
+          "prompt_tokens": 5393,
+          "total_tokens": 40009,
           "completion_tokens_details": {
-            "reasoning_tokens": 21424
+            "reasoning_tokens": 21724
           },
           "prompt_tokens_details": {
-            "cached_tokens": 5236
+            "cached_tokens": 0
           }
         }
       }

@@ -5,9 +5,9 @@
    - At least 1 real, non-hollow hero figure (interactive SVG/product schematic/live state frame/artifact canvas) occupying >= 30% of the first viewport area (`>= 50x50`, never a tiny logo or decorative abstract blob).
    - Numbers live ON or INSIDE the figure, never duplicated in a side legend or redundant caption.
 2. **One Intent, One Loud Action (`S2`):**
-   - Exactly ONE filled `#B84309` Precision Capsule primary CTA (`#FFFFFF` ink only, `999px` radius) above the fold.
+   - Exactly ONE filled `#B84309` Precision Capsule primary CTA (`#FFFFFF` ink only, `999px` radius, class `.btn-primary`) in the **ENTIRE HTML document** (zero duplicate `.btn-primary` or `[data-primary-cta]` buttons in the topbar, mid-page bands, or closing footer).
    - CTA label is verb + exact outcome (`"Run Local Check"`, `"Download Binary"`, `"See Live Diff"`), NEVER `"Learn More"`, `"Get Started"`, or `"Submit"`.
-   - Any secondary action is quiet transparent text/link only.
+   - Every other action in the nav, proof bands, and closing section MUST be a quiet transparent `.btn-ghost` or `.btn-secondary` control.
 3. **Dual Polarity & Zero-Slop Color Law:**
    - Support `data-theme="dark"` (Volcanic Graphite `#0B0C10`, surfaces `#12141B`/`#191C26`, ink `#F8FAFC`/`#CBD5E1`/`#94A3B8`) and `data-theme="light"` (Mineral Daylight `#F8FAFC`, surfaces `#FFFFFF`/`#F1F5F9`, ink `#0F172A`/`#334155`/`#475569`) with a clean toggle.
    - **BANNED:** `#000000` pure black, muddy browns (`#1D1814`..`#3B322A`), `mogosflame`, purple/blue AI gradients, neon glows, gradient text, dark ink on orange.

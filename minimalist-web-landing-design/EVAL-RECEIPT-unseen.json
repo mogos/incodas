@@ -1,0 +1,117 @@
+{
+  "schema": "mogos.incoda-eval/2",
+  "ts": "2026-12-08T23:58:06Z",
+  "slug": "minimalist-web-landing-design",
+  "split": "unseen",
+  "model": "meta-muse/muse-ember-1.1",
+  "reasoning_effort": "max",
+  "max_tokens": null,
+  "timeout_s": null,
+  "k": 1,
+  "byte0_sha256": "947c9eb66ecb7230a7909180c9cbdd2e2a9bc73ec3ec677150b7edd23310d7d0",
+  "ceiling_non_discriminating": false,
+  "infra_errors": 0,
+  "baseline": {
+    "mode": "baseline",
+    "split": "unseen",
+    "k": 1,
+    "passed": 0,
+    "total": 2,
+    "infra_errors": 0,
+    "pass_rate": 0.0,
+    "wilson_ci95": [
+      0.0,
+      65.76
+    ],
+    "results": [
+      {
+        "id": "mwl-unseen-01",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "em_dash_present",
+        "usage": {
+          "completion_tokens": 23659,
+          "prompt_tokens": 109,
+          "total_tokens": 23768,
+          "completion_tokens_details": {
+            "reasoning_tokens": 14727
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "mwl-unseen-02",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "em_dash_present",
+        "usage": {
+          "completion_tokens": 26730,
+          "prompt_tokens": 104,
+          "total_tokens": 26834,
+          "completion_tokens_details": {
+            "reasoning_tokens": 17376
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "unseen",
+    "k": 1,
+    "passed": 2,
+    "total": 2,
+    "infra_errors": 0,
+    "pass_rate": 100.0,
+    "wilson_ci95": [
+      34.24,
+      100.0
+    ],
+    "results": [
+      {
+        "id": "mwl-unseen-01",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "INTERFACE_UX_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 29807,
+          "prompt_tokens": 4054,
+          "total_tokens": 33861,
+          "completion_tokens_details": {
+            "reasoning_tokens": 19897
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 3828
+          }
+        }
+      },
+      {
+        "id": "mwl-unseen-02",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "INTERFACE_UX_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 27827,
+          "prompt_tokens": 4049,
+          "total_tokens": 31876,
+          "completion_tokens_details": {
+            "reasoning_tokens": 19300
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 3828
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": 100.0
+}

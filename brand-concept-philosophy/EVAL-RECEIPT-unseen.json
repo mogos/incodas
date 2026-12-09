@@ -1,0 +1,117 @@
+{
+  "schema": "mogos.incoda-eval/2",
+  "ts": "2026-12-08T23:51:20Z",
+  "slug": "brand-concept-philosophy",
+  "split": "unseen",
+  "model": "meta-muse/muse-ember-1.1",
+  "reasoning_effort": "max",
+  "max_tokens": null,
+  "timeout_s": null,
+  "k": 1,
+  "byte0_sha256": "d69846c0364cbcd3b523cc6f2f027720e9787c6c12373702a12aed288c4b302f",
+  "ceiling_non_discriminating": false,
+  "infra_errors": 0,
+  "baseline": {
+    "mode": "baseline",
+    "split": "unseen",
+    "k": 1,
+    "passed": 0,
+    "total": 2,
+    "infra_errors": 0,
+    "pass_rate": 0.0,
+    "wilson_ci95": [
+      0.0,
+      65.76
+    ],
+    "results": [
+      {
+        "id": "bcp-unseen-01",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "missing_keys:{'commitment_rationale', 'category_line', 'governing_axiom', 'committed_territory_id'}",
+        "usage": {
+          "completion_tokens": 13372,
+          "prompt_tokens": 129,
+          "total_tokens": 13501,
+          "completion_tokens_details": {
+            "reasoning_tokens": 7719
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "bcp-unseen-02",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "missing_keys:{'governing_axiom', 'uncertainty', 'committed_territory_id', 'commitment_rationale', 'category_line'}",
+        "usage": {
+          "completion_tokens": 12121,
+          "prompt_tokens": 123,
+          "total_tokens": 12244,
+          "completion_tokens_details": {
+            "reasoning_tokens": 6341
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "unseen",
+    "k": 1,
+    "passed": 2,
+    "total": 2,
+    "infra_errors": 0,
+    "pass_rate": 100.0,
+    "wilson_ci95": [
+      34.24,
+      100.0
+    ],
+    "results": [
+      {
+        "id": "bcp-unseen-01",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "JSON_SCHEMA_PASS",
+        "usage": {
+          "completion_tokens": 7605,
+          "prompt_tokens": 3187,
+          "total_tokens": 10792,
+          "completion_tokens_details": {
+            "reasoning_tokens": 5961
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 3060
+          }
+        }
+      },
+      {
+        "id": "bcp-unseen-02",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "JSON_SCHEMA_PASS",
+        "usage": {
+          "completion_tokens": 9775,
+          "prompt_tokens": 3181,
+          "total_tokens": 12956,
+          "completion_tokens_details": {
+            "reasoning_tokens": 7971
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 3060
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": 100.0
+}

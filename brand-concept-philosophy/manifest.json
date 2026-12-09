@@ -16,8 +16,19 @@
   "layers_sha256": "d69846c0364cbcd3b523cc6f2f027720e9787c6c12373702a12aed288c4b302f",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
-  "status": "candidate",
-  "metrics": {},
+  "status": "verified",
+  "metrics": {
+    "baseline_dev_pass": 0.0,
+    "adapted_dev_pass": 100.0,
+    "dev_lift_pp": 100.0,
+    "dev_ceiling": false,
+    "last_eval_ts": "2026-12-08T23:51:20Z",
+    "reasoning_effort": "max",
+    "baseline_unseen_pass": 0.0,
+    "adapted_unseen_pass": 100.0,
+    "unseen_lift_pp": 100.0,
+    "unseen_ceiling": false
+  },
   "used_by": [
     "Brand-Architecture",
     "Launch-Flows",

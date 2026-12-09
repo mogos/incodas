@@ -18,7 +18,7 @@ Non-negotiable ethic: Never ship placeholder copy, native browser dialogs, debug
 Every interface supports `data-theme="dark"` (default on `<html>`) and `data-theme="light"` with a working toggle:
 - **Dark (Volcanic Graphite):** ground `#0B0C10`, surface `#12141B`, surface-2 `#191C26`, ink `#F8FAFC`, secondary `#CBD5E1`, muted `#94A3B8`.
 - **Light (Mineral Daylight):** ground `#F8FAFC`, surface `#FFFFFF`, surface-2 `#F1F5F9`, ink `#0F172A`, secondary `#334155`, muted `#475569`.
-- **Primary CTA (Precision Capsule):** `#B84309` with `#FFFFFF` ink ONLY (`5.46:1`). **Max 1 filled primary CTA per viewport (`S2`).** Never dark ink on orange/amber.
+- **Primary CTA (Precision Capsule):** `#B84309` with `#FFFFFF` ink ONLY (`5.46:1`). **Strictly MAX 1 filled primary CTA (`.btn-primary` / `[data-primary-cta]`) in the ENTIRE HTML document (`S2`)**; topbar, toolbar, modal, and footer triggers MUST use background-free `.btn-secondary` or `.btn-ghost` (never duplicate `.btn-primary`). Never dark ink on orange/amber.
 - **Destructive:** `#DC2626` (hover `#B91C1C`) with `#FFFFFF` ink.
 - **Focus Ring:** `2px solid` `#FF8A4C` (dark) / `#B84309` (light), `outline-offset: 2px`.
 - **Semantic Accents:** Cobalt `#3B82F6`/`#60A5FA`, Teal `#14B8A6`, Emerald `#10B981`, Amber `#F59E0B`, Coral `#F43F5E`, Violet `#8B5CF6`.

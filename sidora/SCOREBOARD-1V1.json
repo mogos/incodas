@@ -1,0 +1,205 @@
+{
+  "schema": "mogos.sidora-vs-incoda-scoreboard/1",
+  "generated_at": "2026-12-09T00:05:16.765669+00:00",
+  "total_packs": 18,
+  "matrix": [
+    {
+      "slug": "agent-tool-recovery",
+      "status": "candidate",
+      "incoda_tokens": 0,
+      "ember_split": "none",
+      "ember_baseline_pass": "pending",
+      "ember_incoda_pass": "pending",
+      "ember_lift_pp": null,
+      "sidora_ink2mini": "pending_gpu_run",
+      "sidora_cpm5_15": "pending_gpu_run"
+    },
+    {
+      "slug": "brand-concept-philosophy",
+      "status": "verified",
+      "incoda_tokens": 0,
+      "ember_split": "unseen",
+      "ember_baseline_pass": "0/2",
+      "ember_incoda_pass": "2/2",
+      "ember_lift_pp": 100.0,
+      "sidora_ink2mini": "pending_gpu_run",
+      "sidora_cpm5_15": "pending_gpu_run"
+    },
+    {
+      "slug": "c17-freestanding-diet",
+      "status": "candidate",
+      "incoda_tokens": 0,
+      "ember_split": "none",
+      "ember_baseline_pass": "pending",
+      "ember_incoda_pass": "pending",
+      "ember_lift_pp": null,
+      "sidora_ink2mini": "pending_gpu_run",
+      "sidora_cpm5_15": "pending_gpu_run"
+    },
+    {
+      "slug": "discriminative-grader-forge",
+      "status": "candidate",
+      "incoda_tokens": 0,
+      "ember_split": "none",
+      "ember_baseline_pass": "pending",
+      "ember_incoda_pass": "pending",
+      "ember_lift_pp": null,
+      "sidora_ink2mini": "pending_gpu_run",
+      "sidora_cpm5_15": "pending_gpu_run"
+    },
+    {
+      "slug": "frontier-audit-mdl",
+      "status": "candidate",
+      "incoda_tokens": 0,
+      "ember_split": "none",
+      "ember_baseline_pass": "pending",
+      "ember_incoda_pass": "pending",
+      "ember_lift_pp": null,
+      "sidora_ink2mini": "pending_gpu_run",
+      "sidora_cpm5_15": "pending_gpu_run"
+    },
+    {
+      "slug": "grandos-relos-osmos-specs",
+      "status": "candidate",
+      "incoda_tokens": 0,
+      "ember_split": "none",
+      "ember_baseline_pass": "pending",
+      "ember_incoda_pass": "pending",
+      "ember_lift_pp": null,
+      "sidora_ink2mini": "pending_gpu_run",
+      "sidora_cpm5_15": "pending_gpu_run"
+    },
+    {
+      "slug": "interface-ux-delight",
+      "status": "verified",
+      "incoda_tokens": 0,
+      "ember_split": "unseen",
+      "ember_baseline_pass": "0/3",
+      "ember_incoda_pass": "3/3",
+      "ember_lift_pp": 100.0,
+      "sidora_ink2mini": "pending_gpu_run",
+      "sidora_cpm5_15": "pending_gpu_run"
+    },
+    {
+      "slug": "libssloc-telemetry-audit",
+      "status": "candidate",
+      "incoda_tokens": 0,
+      "ember_split": "none",
+      "ember_baseline_pass": "pending",
+      "ember_incoda_pass": "pending",
+      "ember_lift_pp": null,
+      "sidora_ink2mini": "pending_gpu_run",
+      "sidora_cpm5_15": "pending_gpu_run"
+    },
+    {
+      "slug": "minimalist-web-landing-design",
+      "status": "verified",
+      "incoda_tokens": 0,
+      "ember_split": "unseen",
+      "ember_baseline_pass": "0/2",
+      "ember_incoda_pass": "2/2",
+      "ember_lift_pp": 100.0,
+      "sidora_ink2mini": "pending_gpu_run",
+      "sidora_cpm5_15": "pending_gpu_run"
+    },
+    {
+      "slug": "mutation-killer-gauntlet",
+      "status": "candidate",
+      "incoda_tokens": 0,
+      "ember_split": "none",
+      "ember_baseline_pass": "pending",
+      "ember_incoda_pass": "pending",
+      "ember_lift_pp": null,
+      "sidora_ink2mini": "pending_gpu_run",
+      "sidora_cpm5_15": "pending_gpu_run"
+    },
+    {
+      "slug": "om-modelling",
+      "status": "verified",
+      "incoda_tokens": 0,
+      "ember_split": "none",
+      "ember_baseline_pass": "pending",
+      "ember_incoda_pass": "pending",
+      "ember_lift_pp": null,
+      "sidora_ink2mini": "pending_gpu_run",
+      "sidora_cpm5_15": "pending_gpu_run"
+    },
+    {
+      "slug": "polyglot-rosetta-kernels",
+      "status": "candidate",
+      "incoda_tokens": 0,
+      "ember_split": "none",
+      "ember_baseline_pass": "pending",
+      "ember_incoda_pass": "pending",
+      "ember_lift_pp": null,
+      "sidora_ink2mini": "pending_gpu_run",
+      "sidora_cpm5_15": "pending_gpu_run"
+    },
+    {
+      "slug": "property-fuzz-fortress",
+      "status": "candidate",
+      "incoda_tokens": 0,
+      "ember_split": "none",
+      "ember_baseline_pass": "pending",
+      "ember_incoda_pass": "pending",
+      "ember_lift_pp": null,
+      "sidora_ink2mini": "pending_gpu_run",
+      "sidora_cpm5_15": "pending_gpu_run"
+    },
+    {
+      "slug": "repo-architecture-hygiene",
+      "status": "verified",
+      "incoda_tokens": 0,
+      "ember_split": "none",
+      "ember_baseline_pass": "pending",
+      "ember_incoda_pass": "pending",
+      "ember_lift_pp": null,
+      "sidora_ink2mini": "pending_gpu_run",
+      "sidora_cpm5_15": "pending_gpu_run"
+    },
+    {
+      "slug": "rust-compiler-hardening",
+      "status": "candidate",
+      "incoda_tokens": 0,
+      "ember_split": "none",
+      "ember_baseline_pass": "pending",
+      "ember_incoda_pass": "pending",
+      "ember_lift_pp": null,
+      "sidora_ink2mini": "pending_gpu_run",
+      "sidora_cpm5_15": "pending_gpu_run"
+    },
+    {
+      "slug": "sql-clickhouse-telemetry",
+      "status": "candidate",
+      "incoda_tokens": 0,
+      "ember_split": "none",
+      "ember_baseline_pass": "pending",
+      "ember_incoda_pass": "pending",
+      "ember_lift_pp": null,
+      "sidora_ink2mini": "pending_gpu_run",
+      "sidora_cpm5_15": "pending_gpu_run"
+    },
+    {
+      "slug": "star-unified-design",
+      "status": "verified",
+      "incoda_tokens": 0,
+      "ember_split": "none",
+      "ember_baseline_pass": "pending",
+      "ember_incoda_pass": "pending",
+      "ember_lift_pp": null,
+      "sidora_ink2mini": "pending_gpu_run",
+      "sidora_cpm5_15": "pending_gpu_run"
+    },
+    {
+      "slug": "unistruct-starscript",
+      "status": "verified",
+      "incoda_tokens": 0,
+      "ember_split": "none",
+      "ember_baseline_pass": "pending",
+      "ember_incoda_pass": "pending",
+      "ember_lift_pp": null,
+      "sidora_ink2mini": "pending_gpu_run",
+      "sidora_cpm5_15": "pending_gpu_run"
+    }
+  ]
+}

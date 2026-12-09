@@ -11,19 +11,23 @@
     "meta-muse/muse-ember-1.1"
   ],
   "token_budget": 8000,
-  "actual_tokens_est": 4625,
-  "byte0_sha256": "3ddab639dd43d62168f2fc947fc0eaf37dc2c88fcd0de9b46c3600e7fb76feff",
-  "layers_sha256": "3ddab639dd43d62168f2fc947fc0eaf37dc2c88fcd0de9b46c3600e7fb76feff",
+  "actual_tokens_est": 4675,
+  "byte0_sha256": "9d4b2136dd16e00711de5d9d079cb4904cfaf073d79685a4a8bda02b15972407",
+  "layers_sha256": "9d4b2136dd16e00711de5d9d079cb4904cfaf073d79685a4a8bda02b15972407",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
-  "status": "candidate",
+  "status": "verified",
   "metrics": {
     "baseline_dev_pass": 0.0,
     "adapted_dev_pass": 66.67,
     "dev_lift_pp": 66.67,
     "dev_ceiling": false,
-    "last_eval_ts": "2026-12-08T23:38:19Z",
-    "reasoning_effort": "max"
+    "last_eval_ts": "2026-12-09T00:04:36Z",
+    "reasoning_effort": "max",
+    "baseline_unseen_pass": 0.0,
+    "adapted_unseen_pass": 100.0,
+    "unseen_lift_pp": 100.0,
+    "unseen_ceiling": false
   },
   "used_by": [
     "V2-14-SurfaceFab",
