@@ -1,0 +1,153 @@
+{
+  "schema": "mogos.incoda-eval/2",
+  "ts": "2026-12-09T00:32:14Z",
+  "slug": "documentation-packs-adrs",
+  "split": "dev",
+  "model": "meta-muse/muse-ember-1.1",
+  "reasoning_effort": "max",
+  "max_tokens": null,
+  "timeout_s": null,
+  "k": 1,
+  "byte0_sha256": "eccf1d90092e2162e254d3133897fbc54d4be7ab69af5aac93510ac0b3943125",
+  "ceiling_non_discriminating": false,
+  "infra_errors": 0,
+  "baseline": {
+    "mode": "baseline",
+    "split": "dev",
+    "k": 1,
+    "passed": 0,
+    "total": 3,
+    "infra_errors": 0,
+    "pass_rate": 0.0,
+    "wilson_ci95": [
+      0.0,
+      56.15
+    ],
+    "results": [
+      {
+        "id": "doc-dev-01",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "adr_missing_keys:['authors', 'created_at', 'tags', 'updated_at']",
+        "usage": {
+          "completion_tokens": 7851,
+          "prompt_tokens": 120,
+          "total_tokens": 7971,
+          "completion_tokens_details": {
+            "reasoning_tokens": 6680
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "doc-dev-02",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "4ar_missing_section:## Cannot break",
+        "usage": {
+          "completion_tokens": 5078,
+          "prompt_tokens": 109,
+          "total_tokens": 5187,
+          "completion_tokens_details": {
+            "reasoning_tokens": 4741
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "doc-dev-03",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "diataxis_missing_runnable_code_block",
+        "usage": {
+          "completion_tokens": 9105,
+          "prompt_tokens": 98,
+          "total_tokens": 9203,
+          "completion_tokens_details": {
+            "reasoning_tokens": 7211
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "dev",
+    "k": 1,
+    "passed": 2,
+    "total": 3,
+    "infra_errors": 0,
+    "pass_rate": 66.67,
+    "wilson_ci95": [
+      20.77,
+      93.85
+    ],
+    "results": [
+      {
+        "id": "doc-dev-01",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "DOC_ADR_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 2915,
+          "prompt_tokens": 3703,
+          "total_tokens": 6618,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2177
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "doc-dev-02",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "DOC_4AR_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 2523,
+          "prompt_tokens": 3692,
+          "total_tokens": 6215,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2170
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "doc-dev-03",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "diataxis_missing_runnable_code_block",
+        "usage": {
+          "completion_tokens": 5566,
+          "prompt_tokens": 3681,
+          "total_tokens": 9247,
+          "completion_tokens_details": {
+            "reasoning_tokens": 4462
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": 66.67
+}

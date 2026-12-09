@@ -1,6 +1,6 @@
 {
   "schema": "mogos.incoda-catalog/2",
-  "pack_count": 18,
+  "pack_count": 20,
   "packs": [
     {
       "slug": "agent-tool-recovery",
@@ -115,6 +115,34 @@
       ]
     },
     {
+      "slug": "documentation-packs-adrs",
+      "title": "documentation-packs-adrs",
+      "version": "2.1.0",
+      "schema": "mogos.incoda/2.1",
+      "tier": "full",
+      "has_layers": true,
+      "domain": "documentation-adrs-ia",
+      "oracle_kind": "",
+      "tokens_est": 3250,
+      "byte0_sha256": "eccf1d90092e2162e254d3133897fbc54d4be7ab69af5aac93510ac0b3943125",
+      "dev_tasks": 3,
+      "unseen_tasks": 3,
+      "status": "verified",
+      "metrics": {
+        "baseline_dev_pass": 0.0,
+        "adapted_dev_pass": 66.67,
+        "dev_lift_pp": 66.67,
+        "dev_ceiling": false,
+        "last_eval_ts": "2026-12-09T00:32:53Z",
+        "reasoning_effort": "max",
+        "baseline_unseen_pass": 33.33,
+        "adapted_unseen_pass": 66.67,
+        "unseen_lift_pp": 33.34,
+        "unseen_ceiling": false
+      },
+      "used_by": []
+    },
+    {
       "slug": "frontier-audit-mdl",
       "title": "Frontier Security/Correctness Audit & MDL DORAK v3 Qualification",
       "version": "1.1.0",
@@ -198,6 +226,34 @@
         "V2-04-MogFarm",
         "Star-UI-Lanes"
       ]
+    },
+    {
+      "slug": "kernel-unizero-staros-mindos",
+      "title": "kernel-unizero-staros-mindos",
+      "version": "2.1.0",
+      "schema": "mogos.incoda/2.1",
+      "tier": "full",
+      "has_layers": true,
+      "domain": "kernel-os-microkernel",
+      "oracle_kind": "",
+      "tokens_est": 4739,
+      "byte0_sha256": "21009a7faa372e46e6816dc87d033a913f8002424a88e48c7b4c85cee86ed7b6",
+      "dev_tasks": 3,
+      "unseen_tasks": 3,
+      "status": "verified",
+      "metrics": {
+        "baseline_dev_pass": 0.0,
+        "adapted_dev_pass": 100.0,
+        "dev_lift_pp": 100.0,
+        "dev_ceiling": false,
+        "last_eval_ts": "2026-12-09T00:31:24Z",
+        "reasoning_effort": "max",
+        "baseline_unseen_pass": 33.33,
+        "adapted_unseen_pass": 100.0,
+        "unseen_lift_pp": 66.67,
+        "unseen_ceiling": false
+      },
+      "used_by": []
     },
     {
       "slug": "libssloc-telemetry-audit",

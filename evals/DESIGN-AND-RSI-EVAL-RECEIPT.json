@@ -1,6 +1,6 @@
 {
   "schema": "mogos.design-and-rsi-eval-suite/1",
-  "ts": "2026-12-09T00:05:16.670300+00:00",
+  "ts": "2026-12-09T00:34:30.079601+00:00",
   "design_evals": {
     "surfaces_evaluated": 2,
     "all_pass": false,
@@ -162,13 +162,13 @@
   },
   "rsi_evals": {
     "schema": "mogos.rsi-eval/1",
-    "rsi_score_10": 10.0,
+    "rsi_score_10": 8.0,
     "incodafab": {
-      "total_packs": 18,
-      "verified_packs": 7,
-      "evaluated_unseen_packs": 3,
-      "mean_unseen_lift_pp": 100.0,
-      "overfit_flags": 0,
+      "total_packs": 20,
+      "verified_packs": 9,
+      "evaluated_unseen_packs": 5,
+      "mean_unseen_lift_pp": 80.0,
+      "overfit_flags": 2,
       "ceiling_flags": 0,
       "packs": [
         {
@@ -204,6 +204,14 @@
           "overfit_flag": false
         },
         {
+          "slug": "documentation-packs-adrs",
+          "status": "verified",
+          "dev_lift_pp": 66.67,
+          "unseen_lift_pp": 33.34,
+          "ceiling": false,
+          "overfit_flag": true
+        },
+        {
           "slug": "frontier-audit-mdl",
           "status": "candidate",
           "dev_lift_pp": null,
@@ -226,6 +234,14 @@
           "unseen_lift_pp": 100.0,
           "ceiling": false,
           "overfit_flag": false
+        },
+        {
+          "slug": "kernel-unizero-staros-mindos",
+          "status": "verified",
+          "dev_lift_pp": 100.0,
+          "unseen_lift_pp": 66.67,
+          "ceiling": false,
+          "overfit_flag": true
         },
         {
           "slug": "libssloc-telemetry-audit",
@@ -318,9 +334,9 @@
       ]
     },
     "graderfab": {
-      "verified_graders": 11,
-      "strict_3way_discriminating": 11,
-      "v2_plus_hardened": 0
+      "verified_graders": 38,
+      "strict_3way_discriminating": 38,
+      "v2_plus_hardened": 2
     },
     "mogfarm": {
       "total_mogs": 6,

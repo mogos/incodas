@@ -46,7 +46,8 @@ DESIGN_GUARD_SH = os.environ.get(
     "/data/.worktrees/universe-wo-mogos-01721-r3-main-full/11-COLLECTIVE/collective-shell/immune/fences/star-unified-design-guard.sh",
 )
 
-SKIP_DIRS = {".git", "tools", "__pycache__", ".github", "docs"}
+SKIP_DIRS = {".git", "tools", "__pycache__", ".github", "docs", "_star", "sidora", "evals"}
+STAR_PREFIX_CEILING = 1500
 TIER_CEILINGS = {"micro": 2500, "standard": 8000, "full": 15000}
 TOKEN_CEILING = 15000
 REQUIRED_5_LAYERS = (
@@ -65,6 +66,7 @@ SUPPORTED_ORACLES = {
     "html_design_guard",
     "interface_ux_oracle",
     "repo_tree_hygiene",
+    "doc_adr_oracle",
     "json_schema",
     "grader_discriminative",
 }
@@ -556,6 +558,105 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
                 return False, f"dropped_input_file:{keep_base}"
         return True, "REPO_TREE_HYGIENE_PASS"
 
+    if kind == "doc_adr_oracle":
+        doc = extract_code_block(response_text, ("markdown", "md", ""))
+        if not doc or len(doc.strip()) < 120:
+            return False, "doc_too_short"
+        if "\u2014" in doc:
+            return False, "em_dash_present_FEN057"
+        low = doc.lower()
+        for bad in ("todo", "tbd", "lorem ipsum", "coming soon", "seamless", "revolutionary", "industry-leading", "blazing fast"):
+            if re.search(rf"\b{re.escape(bad)}\b", low):
+                return False, f"forbidden_slop_or_placeholder:{bad}"
+
+        mode = str(spec.get("mode") or "adr")
+        if mode == "adr":
+            m_fm = re.match(r"^---\n(.*?)\n---\n(.*)$", doc.strip(), re.S)
+            if not m_fm:
+                return False, "missing_yaml_frontmatter_FEN074"
+            fm_lines = [ln for ln in m_fm.group(1).splitlines() if ln.strip() and not ln.strip().startswith("#")]
+            fm: dict[str, str] = {}
+            for ln in fm_lines:
+                if ":" not in ln:
+                    continue
+                if ln.startswith(" ") or ln.startswith("-"):
+                    continue
+                k, v = ln.split(":", 1)
+                fm[k.strip()] = v.strip().strip('"').strip("'")
+            req_keys = {"number", "title", "project", "status", "created_at", "updated_at", "implementation_status", "authors", "tags"}
+            allowed_keys = req_keys | {"supersedes", "superseded_by", "amends", "extends", "depends_on", "implementation_note", "work_order", "website", "review_by"}
+            missing = req_keys - set(fm.keys())
+            extra = set(fm.keys()) - allowed_keys
+            if missing:
+                return False, f"adr_missing_keys:{sorted(missing)}"
+            if extra:
+                return False, f"adr_unknown_keys:{sorted(extra)}"
+            if not re.fullmatch(r"\d{4}", fm["number"]):
+                return False, f"adr_bad_number:{fm['number']}"
+            if not re.fullmatch(r"[A-Z][A-Z0-9]*(-[A-Z0-9]+)*", fm["project"]):
+                return False, f"adr_bad_project:{fm['project']}"
+            if fm["status"] not in {"PROPOSED", "ACCEPTED", "REJECTED", "DEPRECATED", "SUPERSEDED", "TEMPSKIP"}:
+                return False, f"adr_bad_status:{fm['status']}"
+            if fm["status"] == "SUPERSEDED" and not fm.get("superseded_by"):
+                return False, "adr_superseded_missing_superseded_by"
+            if fm["implementation_status"] not in {"NONE", "PLANNED", "PARTIAL", "ACTIVE", "DONE"}:
+                return False, f"adr_bad_impl_status:{fm['implementation_status']}"
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", fm["created_at"]) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", fm["updated_at"]):
+                return False, "adr_bad_date_format"
+            if fm["updated_at"] < fm["created_at"]:
+                return False, "adr_updated_before_created"
+            expected_h1 = f"# ADR-{fm['project']}-{fm['number']}: {fm['title']}"
+            body = m_fm.group(2)
+            if expected_h1 not in body:
+                return False, f"adr_h1_mismatch:want={expected_h1}"
+            for sec in ("## Context", "## Decision", "## Consequences"):
+                if sec not in body:
+                    return False, f"adr_missing_section:{sec}"
+            if spec.get("expect_project") and fm["project"] != spec["expect_project"]:
+                return False, f"adr_wrong_project:{fm['project']}"
+            if spec.get("expect_status") and fm["status"] != spec["expect_status"]:
+                return False, f"adr_wrong_status:{fm['status']}"
+            return True, "DOC_ADR_ORACLE_PASS"
+
+        if mode == "four_ar":
+            m_fm = re.match(r"^---\n(.*?)\n---\n(.*)$", doc.strip(), re.S)
+            if not m_fm:
+                return False, "4ar_missing_frontmatter"
+            fm_txt, body = m_fm.group(1), m_fm.group(2)
+            if not re.search(r"id:\s*4ar_[0-9a-f]{16,32}", fm_txt):
+                return False, "4ar_bad_id_prefix"
+            if "status: pending" not in fm_txt:
+                return False, "4ar_status_must_be_pending"
+            if "blocks:" not in fm_txt:
+                return False, "4ar_missing_blocks"
+            body_lines = [ln for ln in body.strip().splitlines()]
+            if len(body_lines) > 40:
+                return False, f"4ar_body_over_40_lines:{len(body_lines)}"
+            h1_m = re.search(r"^#\s+(.+)$", body, re.M)
+            if not h1_m or not h1_m.group(1).strip().endswith("?"):
+                return False, "4ar_title_must_end_with_question_mark"
+            for sec in ("## Context", "## Cannot break", "## Owner", "## Options", "## Why [recommended]", "## Blast radius if wrong", "## Review", "## Unwind", "## Architect decision"):
+                if sec not in body:
+                    return False, f"4ar_missing_section:{sec}"
+            if "[recommended]" not in body or "Cost:" not in body:
+                return False, "4ar_missing_recommended_or_cost"
+            return True, "DOC_4AR_ORACLE_PASS"
+
+        if mode == "diataxis_doc":
+            for sec in spec.get("require_headings") or []:
+                if sec not in doc:
+                    return False, f"diataxis_missing_heading:{sec}"
+            for tok in spec.get("require_substrings") or []:
+                if tok.lower() not in low:
+                    return False, f"diataxis_missing_token:{tok}"
+            if spec.get("require_code_fence") and "```" not in doc:
+                return False, "diataxis_missing_runnable_code_block"
+            if spec.get("require_table") and "|---" not in doc.replace(" ", "") and "|:" not in doc.replace(" ", ""):
+                return False, "diataxis_missing_reference_table"
+            return True, "DOC_DIATAXIS_ORACLE_PASS"
+
+        return False, f"unknown_doc_adr_mode:{mode}"
+
     if kind == "json_schema":
         raw = extract_code_block(response_text, ("json", ""))
         try:
@@ -907,6 +1008,68 @@ def cmd_pack(args: argparse.Namespace) -> int:
     return 0
 
 
+def validate_star_prefix(root: pathlib.Path) -> tuple[list[str], bytes]:
+    errs: list[str] = []
+    sp = root / "_star" / "STAR-INCODA-PREFIX.md"
+    if not sp.exists():
+        return [f"missing _star/STAR-INCODA-PREFIX.md"], b""
+    raw = sp.read_bytes()
+    if raw.startswith(b"\xef\xbb\xbf"):
+        errs.append("_star/STAR-INCODA-PREFIX.md: UTF-8 BOM forbidden")
+    if b"\r" in raw:
+        errs.append("_star/STAR-INCODA-PREFIX.md: CRLF forbidden")
+    txt = raw.decode("utf-8")
+    if "\u2014" in txt:
+        errs.append("_star/STAR-INCODA-PREFIX.md: U+2014 em dash forbidden")
+    m_dyn = FORBIDDEN_DYNAMIC_RE.search(txt)
+    if m_dyn:
+        errs.append(f"_star/STAR-INCODA-PREFIX.md: dynamic cache-busting token ({m_dyn.group(0)})")
+    if not txt.startswith("[STAR-HARNESS-INCODA-SLOT-0 ") or not txt.rstrip("\n").endswith("[STAR-HARNESS-INCODA-SLOT-0-END]"):
+        errs.append("_star/STAR-INCODA-PREFIX.md: missing Slot-0 prefix/end sentinel")
+    est_tok = max(1, len(raw) // 4)
+    if est_tok > STAR_PREFIX_CEILING:
+        errs.append(f"_star/STAR-INCODA-PREFIX.md: {est_tok} est tokens exceeds ceiling {STAR_PREFIX_CEILING}")
+    return errs, raw
+
+
+def cmd_compose_star(args: argparse.Namespace) -> int:
+    root = pathlib.Path(args.root).resolve()
+    sp_errs, slot0 = validate_star_prefix(root)
+    if sp_errs:
+        for e in sp_errs:
+            print(f"FAIL: {e}", file=sys.stderr)
+        return 1
+    pack_dir = root / args.slug
+    incoda_p = pack_dir / "INCODA.md"
+    if not incoda_p.exists():
+        print(f"FAIL: unknown incoda slug '{args.slug}' (missing {incoda_p})", file=sys.stderr)
+        return 2
+    slot1 = incoda_p.read_bytes()
+    composed = slot0.rstrip(b"\n") + b"\n\n" + slot1.lstrip(b"\n")
+    if not composed.endswith(b"\n"):
+        composed += b"\n"
+    if args.out:
+        out_p = pathlib.Path(args.out)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_bytes(composed)
+    meta = {
+        "schema": "mogos.star-incoda-composed/1",
+        "slug": args.slug,
+        "slot0_sha256": sha256_bytes(slot0),
+        "slot1_sha256": sha256_bytes(slot1),
+        "composed_sha256": sha256_bytes(composed),
+        "slot0_est_tokens": max(1, len(slot0) // 4),
+        "slot1_est_tokens": max(1, len(slot1) // 4),
+        "total_est_tokens": max(1, len(composed) // 4),
+        "out_path": str(args.out) if args.out else None,
+    }
+    if not args.out and args.print_bytes:
+        sys.stdout.buffer.write(composed)
+    else:
+        print(json.dumps(meta, indent=2))
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="IncodaFab v2.1: MOGOS In-Context Adaptation Factory")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -934,6 +1097,12 @@ def main() -> int:
     p_cl.add_argument("--rounds", type=int, default=2)
     p_cl.add_argument("--root", default=DEFAULT_ROOT)
 
+    p_cs = sub.add_parser("compose-star")
+    p_cs.add_argument("--slug", required=True)
+    p_cs.add_argument("--out", default="")
+    p_cs.add_argument("--print-bytes", action="store_true")
+    p_cs.add_argument("--root", default=DEFAULT_ROOT)
+
     args = ap.parse_args()
     if args.cmd == "validate":
         return cmd_validate(args)
@@ -943,6 +1112,8 @@ def main() -> int:
         return cmd_eval(args)
     if args.cmd == "climb":
         return cmd_climb(args)
+    if args.cmd == "compose-star":
+        return cmd_compose_star(args)
     return 2
 
 

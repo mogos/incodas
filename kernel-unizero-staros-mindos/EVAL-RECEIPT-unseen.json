@@ -1,0 +1,153 @@
+{
+  "schema": "mogos.incoda-eval/2",
+  "ts": "2026-12-09T00:31:24Z",
+  "slug": "kernel-unizero-staros-mindos",
+  "split": "unseen",
+  "model": "meta-muse/muse-ember-1.1",
+  "reasoning_effort": "max",
+  "max_tokens": null,
+  "timeout_s": null,
+  "k": 1,
+  "byte0_sha256": "21009a7faa372e46e6816dc87d033a913f8002424a88e48c7b4c85cee86ed7b6",
+  "ceiling_non_discriminating": false,
+  "infra_errors": 0,
+  "baseline": {
+    "mode": "baseline",
+    "split": "unseen",
+    "k": 1,
+    "passed": 1,
+    "total": 3,
+    "infra_errors": 0,
+    "pass_rate": 33.33,
+    "wilson_ci95": [
+      6.15,
+      79.23
+    ],
+    "results": [
+      {
+        "id": "kuz-unseen-01",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "program\ttarget\tstatus\texit\tstdout bytes\tstderr bytes\n/data/tmp/incoda_uni_4hqdzif6/prog.uni.ts\tts\tidentical\t0\t3\t0\tinput 0\n/data/tmp/incoda_uni_4hqdzif6/prog.uni.ts\tc\tidentical\t0\t3\t0\tinput 0\nall-targets identical 1/1 programs; different 0; r",
+        "usage": {
+          "completion_tokens": 2452,
+          "prompt_tokens": 304,
+          "total_tokens": 2756,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1906
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "kuz-unseen-02",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "vec[0] parity failed: ta/tmp/incoda_uni_ybin64w9/prog.uni.ts:12:41 SSC1203: Core variable read is not bound to a parameter or local; /data/tmp/incoda_uni_ybin64w9/prog.uni.ts:49:1 SSC1700: program is outside the core source subset; see sour",
+        "usage": {
+          "completion_tokens": 1668,
+          "prompt_tokens": 385,
+          "total_tokens": 2053,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1298
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "kuz-unseen-03",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "vec[4] exact stdout mismatch: got '-2', want '-1'",
+        "usage": {
+          "completion_tokens": 8411,
+          "prompt_tokens": 368,
+          "total_tokens": 8779,
+          "completion_tokens_details": {
+            "reasoning_tokens": 7798
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "unseen",
+    "k": 1,
+    "passed": 3,
+    "total": 3,
+    "infra_errors": 0,
+    "pass_rate": 100.0,
+    "wilson_ci95": [
+      43.85,
+      100.0
+    ],
+    "results": [
+      {
+        "id": "kuz-unseen-01",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "program\ttarget\tstatus\texit\tstdout bytes\tstderr bytes\n/data/tmp/incoda_uni_g4p2a1z2/prog.uni.ts\tts\tidentical\t0\t3\t0\tinput 0\n/data/tmp/incoda_uni_g4p2a1z2/prog.uni.ts\tc\tidentical\t0\t3\t0\tinput 0\nall-targets identical 1/1 programs; different 0; r",
+        "usage": {
+          "completion_tokens": 1661,
+          "prompt_tokens": 5978,
+          "total_tokens": 7639,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1247
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 5620
+          }
+        }
+      },
+      {
+        "id": "kuz-unseen-02",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "program\ttarget\tstatus\texit\tstdout bytes\tstderr bytes\n/data/tmp/incoda_uni_m_vwhkb6/prog.uni.ts\tts\tidentical\t0\t3\t0\tinput 0\n/data/tmp/incoda_uni_m_vwhkb6/prog.uni.ts\tc\tidentical\t0\t3\t0\tinput 0\nall-targets identical 1/1 programs; different 0; r",
+        "usage": {
+          "completion_tokens": 1568,
+          "prompt_tokens": 6059,
+          "total_tokens": 7627,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1225
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 2036
+          }
+        }
+      },
+      {
+        "id": "kuz-unseen-03",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "program\ttarget\tstatus\texit\tstdout bytes\tstderr bytes\n/data/tmp/incoda_uni_g8d4we4p/prog.uni.ts\tts\tidentical\t0\t3\t0\tinput 0\n/data/tmp/incoda_uni_g8d4we4p/prog.uni.ts\tc\tidentical\t0\t3\t0\tinput 0\nall-targets identical 1/1 programs; different 0; r",
+        "usage": {
+          "completion_tokens": 3031,
+          "prompt_tokens": 6042,
+          "total_tokens": 9073,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2342
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 2036
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": 66.67
+}

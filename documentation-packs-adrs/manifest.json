@@ -1,0 +1,41 @@
+{
+  "schema": "mogos.incoda/2.1",
+  "slug": "documentation-packs-adrs",
+  "name": "Documentation Packs, Diataxis IA & Machine-Parseable ADRs / 4ARs",
+  "version": "2.1.0",
+  "tier": "full",
+  "domain": "documentation-adrs-ia",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "verified",
+  "layers": [
+    "layers/00-persona.md",
+    "layers/01-rules.md",
+    "layers/02-skills.md",
+    "layers/03-tools-scripts.md",
+    "layers/04-exemplars.md"
+  ],
+  "target_models": [
+    "meta-muse/muse-ember-1.1",
+    "ink2mini",
+    "cpm5-15"
+  ],
+  "primary_oracle": "doc_adr_oracle",
+  "est_tokens": 0,
+  "incoda_sha256": "",
+  "byte0_sha256": "eccf1d90092e2162e254d3133897fbc54d4be7ab69af5aac93510ac0b3943125",
+  "layers_sha256": "eccf1d90092e2162e254d3133897fbc54d4be7ab69af5aac93510ac0b3943125",
+  "actual_tokens_est": 3250,
+  "metrics": {
+    "baseline_dev_pass": 0.0,
+    "adapted_dev_pass": 66.67,
+    "dev_lift_pp": 66.67,
+    "dev_ceiling": false,
+    "last_eval_ts": "2026-12-09T00:32:53Z",
+    "reasoning_effort": "max",
+    "baseline_unseen_pass": 33.33,
+    "adapted_unseen_pass": 66.67,
+    "unseen_lift_pp": 33.34,
+    "unseen_ceiling": false
+  }
+}

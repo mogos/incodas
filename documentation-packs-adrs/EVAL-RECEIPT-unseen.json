@@ -1,0 +1,153 @@
+{
+  "schema": "mogos.incoda-eval/2",
+  "ts": "2026-12-09T00:32:53Z",
+  "slug": "documentation-packs-adrs",
+  "split": "unseen",
+  "model": "meta-muse/muse-ember-1.1",
+  "reasoning_effort": "max",
+  "max_tokens": null,
+  "timeout_s": null,
+  "k": 1,
+  "byte0_sha256": "eccf1d90092e2162e254d3133897fbc54d4be7ab69af5aac93510ac0b3943125",
+  "ceiling_non_discriminating": false,
+  "infra_errors": 0,
+  "baseline": {
+    "mode": "baseline",
+    "split": "unseen",
+    "k": 1,
+    "passed": 1,
+    "total": 3,
+    "infra_errors": 0,
+    "pass_rate": 33.33,
+    "wilson_ci95": [
+      6.15,
+      79.23
+    ],
+    "results": [
+      {
+        "id": "doc-unseen-01",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "adr_missing_keys:['authors', 'created_at', 'tags', 'updated_at']",
+        "usage": {
+          "completion_tokens": 7978,
+          "prompt_tokens": 141,
+          "total_tokens": 8119,
+          "completion_tokens_details": {
+            "reasoning_tokens": 7112
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "doc-unseen-02",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "DOC_DIATAXIS_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 4921,
+          "prompt_tokens": 133,
+          "total_tokens": 5054,
+          "completion_tokens_details": {
+            "reasoning_tokens": 4119
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "doc-unseen-03",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "diataxis_missing_heading:## Step 2",
+        "usage": {
+          "completion_tokens": 5866,
+          "prompt_tokens": 102,
+          "total_tokens": 5968,
+          "completion_tokens_details": {
+            "reasoning_tokens": 5558
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "unseen",
+    "k": 1,
+    "passed": 2,
+    "total": 3,
+    "infra_errors": 0,
+    "pass_rate": 66.67,
+    "wilson_ci95": [
+      20.77,
+      93.85
+    ],
+    "results": [
+      {
+        "id": "doc-unseen-01",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "DOC_ADR_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 1484,
+          "prompt_tokens": 3724,
+          "total_tokens": 5208,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1023
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 3572
+          }
+        }
+      },
+      {
+        "id": "doc-unseen-02",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "DOC_DIATAXIS_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 2759,
+          "prompt_tokens": 3716,
+          "total_tokens": 6475,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2075
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 3572
+          }
+        }
+      },
+      {
+        "id": "doc-unseen-03",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "diataxis_missing_heading:## Step 2",
+        "usage": {
+          "completion_tokens": 2470,
+          "prompt_tokens": 3685,
+          "total_tokens": 6155,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2176
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 3572
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": 33.34
+}

@@ -1,0 +1,153 @@
+{
+  "schema": "mogos.incoda-eval/2",
+  "ts": "2026-12-09T00:30:05Z",
+  "slug": "kernel-unizero-staros-mindos",
+  "split": "dev",
+  "model": "meta-muse/muse-ember-1.1",
+  "reasoning_effort": "max",
+  "max_tokens": null,
+  "timeout_s": null,
+  "k": 1,
+  "byte0_sha256": "21009a7faa372e46e6816dc87d033a913f8002424a88e48c7b4c85cee86ed7b6",
+  "ceiling_non_discriminating": false,
+  "infra_errors": 0,
+  "baseline": {
+    "mode": "baseline",
+    "split": "dev",
+    "k": 1,
+    "passed": 0,
+    "total": 3,
+    "infra_errors": 0,
+    "pass_rate": 0.0,
+    "wilson_ci95": [
+      0.0,
+      56.15
+    ],
+    "results": [
+      {
+        "id": "kuz-dev-01",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "vec[1] exact stdout mismatch: got '3', want '-4'",
+        "usage": {
+          "completion_tokens": 5468,
+          "prompt_tokens": 316,
+          "total_tokens": 5784,
+          "completion_tokens_details": {
+            "reasoning_tokens": 4609
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "kuz-dev-02",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "vec[6] exact stdout mismatch: got '-2', want '-3'",
+        "usage": {
+          "completion_tokens": 8070,
+          "prompt_tokens": 329,
+          "total_tokens": 8399,
+          "completion_tokens_details": {
+            "reasoning_tokens": 7499
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "kuz-dev-03",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "4r/model.om: /data/tmp/incoda_om_2bn_wi4r/model.om:2:20: unexpected character '^'; expected om 0.1 followed by model NAME and declarations; see docs/LANGUAGE.md\n/data/tmp/incoda_om_2bn_wi4r/model.om:2:20: unexpected character '^'; expected ",
+        "usage": {
+          "completion_tokens": 7718,
+          "prompt_tokens": 127,
+          "total_tokens": 7845,
+          "completion_tokens_details": {
+            "reasoning_tokens": 7163
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "dev",
+    "k": 1,
+    "passed": 3,
+    "total": 3,
+    "infra_errors": 0,
+    "pass_rate": 100.0,
+    "wilson_ci95": [
+      43.85,
+      100.0
+    ],
+    "results": [
+      {
+        "id": "kuz-dev-01",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "program\ttarget\tstatus\texit\tstdout bytes\tstderr bytes\n/data/tmp/incoda_uni_12m2kdqw/prog.uni.ts\tts\tidentical\t0\t3\t0\tinput 0\n/data/tmp/incoda_uni_12m2kdqw/prog.uni.ts\tc\tidentical\t0\t3\t0\tinput 0\nall-targets identical 1/1 programs; different 0; r",
+        "usage": {
+          "completion_tokens": 2547,
+          "prompt_tokens": 5990,
+          "total_tokens": 8537,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1796
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "kuz-dev-02",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "program\ttarget\tstatus\texit\tstdout bytes\tstderr bytes\n/data/tmp/incoda_uni_d0fyugbu/prog.uni.ts\tts\tidentical\t0\t3\t0\tinput 0\n/data/tmp/incoda_uni_d0fyugbu/prog.uni.ts\tc\tidentical\t0\t3\t0\tinput 0\nall-targets identical 1/1 programs; different 0; r",
+        "usage": {
+          "completion_tokens": 4017,
+          "prompt_tokens": 6003,
+          "total_tokens": 10020,
+          "completion_tokens_details": {
+            "reasoning_tokens": 3299
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "kuz-dev-03",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "cho_claims\":[],\"allowed_vacuous\":[],\"warnings\":[],\"fixpoint\":\"true\",\"horizon_cut_states\":\"0\",\"bound\":\"saturated@1\",\"search_cut_states\":\"0\",\"store\":\"compact\",\"store_bytes\":\"540672\",\"peak_bytes\":\"540672\",\"failing_claims\":[],\"counterexamples\":",
+        "usage": {
+          "completion_tokens": 8604,
+          "prompt_tokens": 5801,
+          "total_tokens": 14405,
+          "completion_tokens_details": {
+            "reasoning_tokens": 8245
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": 100.0
+}

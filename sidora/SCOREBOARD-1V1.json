@@ -1,7 +1,7 @@
 {
   "schema": "mogos.sidora-vs-incoda-scoreboard/1",
-  "generated_at": "2026-12-09T00:05:16.765669+00:00",
-  "total_packs": 18,
+  "generated_at": "2026-12-09T00:34:29.994678+00:00",
+  "total_packs": 20,
   "matrix": [
     {
       "slug": "agent-tool-recovery",
@@ -48,6 +48,17 @@
       "sidora_cpm5_15": "pending_gpu_run"
     },
     {
+      "slug": "documentation-packs-adrs",
+      "status": "verified",
+      "incoda_tokens": 0,
+      "ember_split": "unseen",
+      "ember_baseline_pass": "1/3",
+      "ember_incoda_pass": "2/3",
+      "ember_lift_pp": 33.34,
+      "sidora_ink2mini": "pending_gpu_run",
+      "sidora_cpm5_15": "pending_gpu_run"
+    },
+    {
       "slug": "frontier-audit-mdl",
       "status": "candidate",
       "incoda_tokens": 0,
@@ -77,6 +88,17 @@
       "ember_baseline_pass": "0/3",
       "ember_incoda_pass": "3/3",
       "ember_lift_pp": 100.0,
+      "sidora_ink2mini": "pending_gpu_run",
+      "sidora_cpm5_15": "pending_gpu_run"
+    },
+    {
+      "slug": "kernel-unizero-staros-mindos",
+      "status": "verified",
+      "incoda_tokens": 0,
+      "ember_split": "unseen",
+      "ember_baseline_pass": "1/3",
+      "ember_incoda_pass": "3/3",
+      "ember_lift_pp": 66.67,
       "sidora_ink2mini": "pending_gpu_run",
       "sidora_cpm5_15": "pending_gpu_run"
     },
