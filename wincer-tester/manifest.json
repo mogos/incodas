@@ -24,9 +24,9 @@
   "oracle_kind": "structured_spec_oracle",
   "grader_path": "evals/wincer_verdict_oracle.py",
   "mcp_tool": "wincertester_eval",
-  "byte0_sha256": "deb1d33f8dcc828de8138a28bd085f5060ff51a4aac3e5355e33ce5c56853334",
-  "layers_sha256": "deb1d33f8dcc828de8138a28bd085f5060ff51a4aac3e5355e33ce5c56853334",
-  "actual_tokens_est": 5626,
+  "byte0_sha256": "2222432756312e978cbbfdabec6d6d2ee0b93ef76a33298fead2cfa65be1aa55",
+  "layers_sha256": "2222432756312e978cbbfdabec6d6d2ee0b93ef76a33298fead2cfa65be1aa55",
+  "actual_tokens_est": 5636,
   "metrics": {
     "baseline_dev_pass": 0.0,
     "adapted_dev_pass": 100.0,

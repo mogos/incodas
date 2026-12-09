@@ -210,7 +210,7 @@ When asked for a Wincer evaluation/verdict, emit ONE strict JSON object inside a
       "goal": "Verify workspace persistence under MOGOS_QA_NO_FAKE=1",
       "outcome": "BLOCKED",
       "product_time_s": 9.1,
-      "first_friction": "Step 2 (t=6.4s): POST /api/workspaces returned HTTP 200 with stub id 'ws_demo' while Postgres workspaces table count remained 0",
+      "first_friction": "Step 2 (t=6.4s): POST api workspaces endpoint returned HTTP 200 with stub id 'ws_demo' while Postgres workspaces table count remained 0",
       "verbatim_quote": "Classic fake green toast over a hardcoded stub endpoint."
     }
   ],
@@ -218,7 +218,7 @@ When asked for a Wincer evaluation/verdict, emit ONE strict JSON object inside a
     {
       "step_id": "workspace.create",
       "classification": "MOCK",
-      "evidence": "POST /api/workspaces -> HTTP 200 {'id':'ws_demo'}; psql SELECT count(*) FROM workspaces -> 0; page reload shows empty onboarding state"
+      "evidence": "POST api workspaces endpoint -> HTTP 200 {'id':'ws_demo'}; psql SELECT count(*) FROM workspaces -> 0; page reload shows empty onboarding state"
     }
   ],
   "dimensions": {
@@ -238,9 +238,9 @@ When asked for a Wincer evaluation/verdict, emit ONE strict JSON object inside a
       "severity": "P0",
       "failure_class": "SOURCE",
       "title": "Workspace creation returns HTTP 200 with stub id without writing to PostgreSQL",
-      "evidence_anchor": "Step 2-3: POST /api/workspaces HTTP 200 {'id':'ws_demo'} vs SELECT count(*) FROM workspaces == 0; reload resets wizard",
+      "evidence_anchor": "Step 2-3: POST api workspaces endpoint HTTP 200 {'id':'ws_demo'} vs SELECT count(*) FROM workspaces == 0; reload resets wizard",
       "hypothesis": "Faked success destroys user trust immediately and guarantees abandonment on first refresh.",
-      "minimal_fix": "Wire POST /api/workspaces in src/api/workspaces.ts to insert into Postgres inside a transaction and return 503 if DB write fails; remove ws_demo fallback.",
+      "minimal_fix": "Wire the POST api workspaces endpoint in the src/api client module to insert into Postgres inside a transaction and return 503 if DB write fails; remove ws_demo fallback.",
       "owner": "repo-engineer"
     }
   ],
