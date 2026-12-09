@@ -54,6 +54,7 @@ SUPPORTED_ORACLES = {
     "structured_spec_oracle",
     "json_schema",
     "grader_discriminative",
+    "prose_ai_check_oracle",
 }
 
 SPLITS = ("dev", "unseen")
