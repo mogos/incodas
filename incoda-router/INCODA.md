@@ -44,6 +44,7 @@ When matching a worker's `owned_paths[]` and `objective` against `AVAILABLE INCO
    - Mutation killing, coverage ratchets, escaping-mutant elimination -> `mutation-killer-gauntlet`.
    - Discriminative 3-way graders and mechanical oracles -> `discriminative-grader-forge`.
    - Live product UX/usability walkthroughs, cold-audience content/copy screening, CLI/TUI/MCP AX agent-ergonomics audits, Reality Gate (`MOGOS_QA_NO_FAKE=1`), and Dork+Wincer release gating -> `wincer-tester`.
+   - Zero-trust verification, harvest and land gates, parent-swap falsifiers, pre-merge captain verification, review-lane audits, and hallucinated-bug audits -> `zero-trust-verifier`.
 5. **Telemetry, SQL, ClickHouse, LOC/Code Intelligence:**
    - ClickHouse schemas, SQL analytics, ingestion pipelines -> `sql-clickhouse-telemetry`.
    - LOC census, repo metrics, telemetry audits -> `libssloc-telemetry-audit`.

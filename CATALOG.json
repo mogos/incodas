@@ -1,6 +1,6 @@
 {
   "schema": "mogos.incoda-catalog/2",
-  "pack_count": 33,
+  "pack_count": 34,
   "packs": [
     {
       "slug": "agent-tool-recovery",
@@ -423,8 +423,8 @@
       "has_layers": true,
       "domain": "fleet-captain-incoda-routing-and-disjoint-planning",
       "oracle_kind": "python_exec",
-      "tokens_est": 2389,
-      "byte0_sha256": "2c9f39a231685f41c1ab804be1babee9e6da80d830e35659be9839fc4a302988",
+      "tokens_est": 2435,
+      "byte0_sha256": "9b31f708297cda5455448ba96767d1dbc4bc52c7170a806d33ca8cef8b551339",
       "dev_tasks": 2,
       "unseen_tasks": 2,
       "status": "candidate",
@@ -890,6 +890,34 @@
         "unseen_ceiling": false
       },
       "used_by": []
+    },
+    {
+      "slug": "zero-trust-verifier",
+      "title": "Zero-Trust Verifier: Fresh-Clone Replay, Parent-Swap Falsifier, Scope Gate & Typed Verdicts",
+      "version": "1.0.0",
+      "schema": "mogos.incoda/2.1",
+      "tier": "standard",
+      "has_layers": true,
+      "domain": "zero_trust_verification",
+      "oracle_kind": "structured_spec_oracle",
+      "tokens_est": 4164,
+      "byte0_sha256": "984458dacdc9e4549b6a0c99567a28f5e963fc91547d153f32eeb58f41a1c4c7",
+      "dev_tasks": 2,
+      "unseen_tasks": 2,
+      "status": "candidate",
+      "metrics": {
+        "baseline_dev_pass": null,
+        "adapted_dev_pass": null,
+        "baseline_unseen_pass": null,
+        "adapted_unseen_pass": null,
+        "lift_pp": null,
+        "last_eval_ts": null
+      },
+      "used_by": [
+        "R-85 Zero-Trust Verification",
+        "R-12 Harvest and Land",
+        "R-83 Captain Review"
+      ]
     }
   ]
 }

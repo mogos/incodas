@@ -15,7 +15,7 @@ Pack discovery is dynamic: the validator scans top-level directories that contai
 `python3 tools/incodafab.py validate` exits 0. At this revision its output is:
 
 ```text
-VALIDATED 33 Incoda packs cleanly (33 5-layer compiled, 0 errors, all <= 15000 tok)
+VALIDATED 34 Incoda packs cleanly (34 5-layer compiled, 0 errors, all <= 15000 tok)
 ```
 
 The counts in that line are validator output at this revision, not a hardcoded invariant for tests or docs: derive the live count from `python3 tools/incodafab.py validate` (dynamic discovery of top-level dirs with `manifest.json`) whenever packs change.
@@ -72,6 +72,8 @@ Every discovered pack at this revision, with its manifest tier and layer status.
 | `unistruct-starscript` | Unistruct & Starscript (.uni / .uni.ts / .ss.ts) | `full` | yes |
 | `vc-demo-critic` | Tier-1 VC Partner Live Demo, Telemetry Dashboard & Pitch Critic | `standard` | yes |
 | `viral-content-studio` | Viral Content Studio: Multimodal ContentGrader, Wincer 6+3 Critique & Volcanic Graphite / Mineral Daylight Visuals | `standard` | yes |
+| `wincer-tester` | Wincer Product, Content, and AX Adversarial Tester | `full` | yes |
+| `zero-trust-verifier` | Zero-Trust Verifier: Fresh-Clone Replay, Parent-Swap Falsifier, Scope Gate & Typed Verdicts | `standard` | yes |
 
 ### incoda-router: Star Fleet Captain InCoDa Router
 
@@ -91,7 +93,7 @@ Two corollaries follow from the same pack and are enforced in every wave:
 - **No shared mutable catalog in parallel.** Regenerating `CATALOG.json` (and similar root indexes or lockfiles) is deferred to a single worker in a follow-up wave after leaf files and hashes settle. `CATALOG.json` is therefore synced in a follow-up wave, not by parallel leaf workers.
 - **Fix red gates first, split by leaf unit.** Failing checks in the current global verify command get dedicated workers before speculative polish, and each worker receives one module plus its dedicated test file, or one self-contained pack directory.
 
-Domain routing examples from the `incoda-router` pack (checked against the live catalog): Starscript/compiler work to `unistruct-starscript` (or `rust-compiler-hardening`, `c17-freestanding-diet`); formal OM work to `om-modelling`; UI/UX to `interface-ux-delight` or `star-unified-design`, landing pages to `minimalist-web-landing-design`, brand to `brand-concept-philosophy`, viral short-form content packages to `viral-content-studio`, architecture elegance scans and swap-seam design to `architecture-elegance-designer`; property/fuzz tests to `property-fuzz-fortress`, mutation to `mutation-killer-gauntlet`, graders to `discriminative-grader-forge`; ClickHouse/SQL to `sql-clickhouse-telemetry`, LOC telemetry to `libssloc-telemetry-audit`; repo hygiene to `repo-architecture-hygiene`, architecture docs/ADRs/READMEs to `documentation-packs-adrs`, security/MDL audits to `frontier-audit-mdl`; SiDoRA/ML training to `deep-ml-rl-rsi-models`, tool recovery to `agent-tool-recovery`, kernels to `kernel-unizero-staros-mindos`, VC diligence to `vc-demo-critic` or `deep-vc-tech-diligence`; pure general systems engineering falls back to `elite-swe-systems-architect`. The Captain self-checks before emitting a plan: every slug is in the catalog, all owned-path pairs are disjoint, and every verify command uses a proven runner.
+Domain routing examples from the `incoda-router` pack (checked against the live catalog): Starscript/compiler work to `unistruct-starscript` (or `rust-compiler-hardening`, `c17-freestanding-diet`); formal OM work to `om-modelling`; UI/UX to `interface-ux-delight` or `star-unified-design`, landing pages to `minimalist-web-landing-design`, brand to `brand-concept-philosophy`, viral short-form content packages to `viral-content-studio`, architecture elegance scans and swap-seam design to `architecture-elegance-designer`; property/fuzz tests to `property-fuzz-fortress`, mutation to `mutation-killer-gauntlet`, graders to `discriminative-grader-forge`, zero-trust verification, harvest and land gates, and parent-swap falsifiers to `zero-trust-verifier`; ClickHouse/SQL to `sql-clickhouse-telemetry`, LOC telemetry to `libssloc-telemetry-audit`; repo hygiene to `repo-architecture-hygiene`, architecture docs/ADRs/READMEs to `documentation-packs-adrs`, security/MDL audits to `frontier-audit-mdl`; SiDoRA/ML training to `deep-ml-rl-rsi-models`, tool recovery to `agent-tool-recovery`, kernels to `kernel-unizero-staros-mindos`, VC diligence to `vc-demo-critic` or `deep-vc-tech-diligence`; pure general systems engineering falls back to `elite-swe-systems-architect`. The Captain self-checks before emitting a plan: every slug is in the catalog, all owned-path pairs are disjoint, and every verify command uses a proven runner.
 
 ## Star Harness Special InCoDa Mode & Ember Swarm Rule
 
@@ -158,6 +160,7 @@ Coverage by module:
 - `tests/test_evals_determinism.py`: evals determinism.
 - `tests/test_bench_schema.py`: `bench/dev.jsonl` and `bench/unseen.jsonl` schema (unique `id`, `prompt`, `oracle_kind`).
 - `tests/test_upgraded_packs.py`: the upgraded packs listed above have all 5 layers with matching slug, bench files, and no U+2014.
+- `tests/test_zero_trust_verifier_pack.py`: the `zero-trust-verifier` pack has all 5 layers with matching slug, bench oracle specs, router/README wiring, and no U+2014.
 - `tests/test_catalog_sync.py`: `CATALOG.json` stays in sync with the discovered packs.
 - `tests/test_token_budget.py`: tier token ceilings.
 - `tests/test_manifest_schema.py`: manifest schema, allowed values, and required keys across all packs.

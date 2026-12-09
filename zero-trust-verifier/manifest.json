@@ -1,0 +1,32 @@
+{
+  "schema": "mogos.incoda/2.1",
+  "slug": "zero-trust-verifier",
+  "title": "Zero-Trust Verifier: Fresh-Clone Replay, Parent-Swap Falsifier, Scope Gate & Typed Verdicts",
+  "version": "1.0.0",
+  "tier": "standard",
+  "domain": "zero_trust_verification",
+  "oracle_kind": "structured_spec_oracle",
+  "token_budget": 8000,
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "candidate",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "metrics": {
+    "baseline_dev_pass": null,
+    "adapted_dev_pass": null,
+    "baseline_unseen_pass": null,
+    "adapted_unseen_pass": null,
+    "lift_pp": null,
+    "last_eval_ts": null
+  },
+  "used_by": [
+    "R-85 Zero-Trust Verification",
+    "R-12 Harvest and Land",
+    "R-83 Captain Review"
+  ],
+  "byte0_sha256": "984458dacdc9e4549b6a0c99567a28f5e963fc91547d153f32eeb58f41a1c4c7",
+  "layers_sha256": "984458dacdc9e4549b6a0c99567a28f5e963fc91547d153f32eeb58f41a1c4c7",
+  "actual_tokens_est": 4164
+}
