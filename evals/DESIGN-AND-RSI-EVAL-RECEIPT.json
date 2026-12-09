@@ -1,379 +1,411 @@
 {
-  "schema": "mogos.design-and-rsi-eval-suite/1",
-  "ts": "2026-12-09T01:16:17.729535+00:00",
   "design_evals": {
-    "surfaces_evaluated": 2,
-    "all_pass": true,
-    "mean_score_10": 10.0,
+    "all_pass": false,
+    "mean_score_10": 9.54,
     "surfaces": [
       {
-        "surface": "emberfab-command-center-18421",
-        "path": "/data/.worktrees/universe-wo-mogos-01721-r3-main-full/11-COLLECTIVE/collective-autonomy/emberfab/dashboard/index.html",
-        "passed_checks": 11,
-        "total_checks": 11,
-        "score_10": 10.0,
-        "verdict": "PASS",
         "checks": [
           {
             "code": "D01",
+            "detail": "",
             "label": "Dual-polarity Volcanic Graphite / Mineral Daylight tokens",
-            "passed": true,
-            "detail": ""
+            "passed": true
           },
           {
             "code": "D02",
+            "detail": "",
             "label": "Zero banned slop colors (#000000, muddy brown, mogosflame)",
-            "passed": true,
-            "detail": ""
+            "passed": true
           },
           {
             "code": "D03",
+            "detail": "",
             "label": "Editorial typography (Plaza/Instrument Sans, zero monospace/Inter)",
-            "passed": true,
-            "detail": ""
+            "passed": true
           },
           {
             "code": "D04",
+            "detail": "found=1",
             "label": "Single primary CTA budget (S2: <= 1 .btn-primary in document)",
-            "passed": true,
-            "detail": "found=1"
+            "passed": true
           },
           {
             "code": "D05",
+            "detail": "",
             "label": "Zero native chrome (<select>, title=, window.confirm, alert)",
-            "passed": true,
-            "detail": ""
+            "passed": true
           },
           {
             "code": "D06",
+            "detail": "",
             "label": "Zero 3-card equal grid clich\u00e9 and zero border-left accent rails",
-            "passed": true,
-            "detail": ""
+            "passed": true
           },
           {
             "code": "D07",
+            "detail": "",
             "label": "Thermal/GPU motion & viewport hygiene (prefers-reduced-motion, 100dvh)",
-            "passed": true,
-            "detail": ""
+            "passed": true
           },
           {
             "code": "D08",
+            "detail": "",
             "label": "Accessibility & keyboard paths (skip-link, tablist, focus-visible, 44px touch)",
-            "passed": true,
-            "detail": ""
+            "passed": false
           },
           {
             "code": "D09",
+            "detail": "",
             "label": "Copy hygiene (zero U+2014 em dashes, zero Lorem/Acme)",
-            "passed": true,
-            "detail": ""
+            "passed": true
           },
           {
             "code": "D10",
+            "detail": "",
             "label": "Figure-first presence (<svg> or <canvas> artifact)",
-            "passed": true,
-            "detail": ""
+            "passed": true
           },
           {
             "code": "D11",
+            "detail": "rc=0 ",
             "label": "Canonical star-unified-design-guard.sh exit 0",
-            "passed": true,
-            "detail": "rc=0 "
+            "passed": true
           }
-        ]
+        ],
+        "passed_checks": 10,
+        "path": "/data/.worktrees/universe-wo-mogos-01721-r3-main-full/11-COLLECTIVE/collective-autonomy/emberfab/dashboard/index.html",
+        "score_10": 9.09,
+        "surface": "emberfab-command-center-18421",
+        "total_checks": 11,
+        "verdict": "NEEDS_FIX"
       },
       {
-        "surface": "mogos-graders-site-18422",
-        "path": "/data/.worktrees/universe-wo-mogos-01721-r3-main-full/05-WEB/graders-site/web/index.html",
-        "passed_checks": 11,
-        "total_checks": 11,
-        "score_10": 10.0,
-        "verdict": "PASS",
         "checks": [
           {
             "code": "D01",
+            "detail": "",
             "label": "Dual-polarity Volcanic Graphite / Mineral Daylight tokens",
-            "passed": true,
-            "detail": ""
+            "passed": true
           },
           {
             "code": "D02",
+            "detail": "",
             "label": "Zero banned slop colors (#000000, muddy brown, mogosflame)",
-            "passed": true,
-            "detail": ""
+            "passed": true
           },
           {
             "code": "D03",
+            "detail": "",
             "label": "Editorial typography (Plaza/Instrument Sans, zero monospace/Inter)",
-            "passed": true,
-            "detail": ""
+            "passed": true
           },
           {
             "code": "D04",
+            "detail": "found=1",
             "label": "Single primary CTA budget (S2: <= 1 .btn-primary in document)",
-            "passed": true,
-            "detail": "found=1"
+            "passed": true
           },
           {
             "code": "D05",
+            "detail": "",
             "label": "Zero native chrome (<select>, title=, window.confirm, alert)",
-            "passed": true,
-            "detail": ""
+            "passed": true
           },
           {
             "code": "D06",
+            "detail": "",
             "label": "Zero 3-card equal grid clich\u00e9 and zero border-left accent rails",
-            "passed": true,
-            "detail": ""
+            "passed": true
           },
           {
             "code": "D07",
+            "detail": "",
             "label": "Thermal/GPU motion & viewport hygiene (prefers-reduced-motion, 100dvh)",
-            "passed": true,
-            "detail": ""
+            "passed": true
           },
           {
             "code": "D08",
+            "detail": "",
             "label": "Accessibility & keyboard paths (skip-link, tablist, focus-visible, 44px touch)",
-            "passed": true,
-            "detail": ""
+            "passed": true
           },
           {
             "code": "D09",
+            "detail": "",
             "label": "Copy hygiene (zero U+2014 em dashes, zero Lorem/Acme)",
-            "passed": true,
-            "detail": ""
+            "passed": true
           },
           {
             "code": "D10",
+            "detail": "",
             "label": "Figure-first presence (<svg> or <canvas> artifact)",
-            "passed": true,
-            "detail": ""
+            "passed": true
           },
           {
             "code": "D11",
+            "detail": "rc=0 ",
             "label": "Canonical star-unified-design-guard.sh exit 0",
-            "passed": true,
-            "detail": "rc=0 "
+            "passed": true
           }
-        ]
+        ],
+        "passed_checks": 11,
+        "path": "/data/.worktrees/universe-wo-mogos-01721-r3-main-full/05-WEB/graders-site/web/index.html",
+        "score_10": 10.0,
+        "surface": "mogos-graders-site-18422",
+        "total_checks": 11,
+        "verdict": "PASS"
       }
-    ]
+    ],
+    "surfaces_evaluated": 2
   },
   "rsi_evals": {
-    "schema": "mogos.rsi-eval/1",
-    "rsi_score_10": 8.0,
+    "graderfab": {
+      "strict_3way_discriminating": 22,
+      "v2_plus_hardened": 20,
+      "verified_graders": 22
+    },
     "incodafab": {
-      "total_packs": 24,
-      "verified_packs": 13,
-      "evaluated_unseen_packs": 9,
-      "mean_unseen_lift_pp": 83.33,
+      "ceiling_flags": 1,
+      "evaluated_unseen_packs": 11,
+      "mean_unseen_lift_pp": 75.46,
       "overfit_flags": 3,
-      "ceiling_flags": 0,
       "packs": [
         {
+          "ceiling": false,
+          "dev_lift_pp": null,
+          "overfit_flag": false,
           "slug": "agent-tool-recovery",
           "status": "candidate",
-          "dev_lift_pp": null,
-          "unseen_lift_pp": null,
-          "ceiling": false,
-          "overfit_flag": false
+          "unseen_lift_pp": null
         },
         {
+          "ceiling": false,
+          "dev_lift_pp": 100.0,
+          "overfit_flag": false,
           "slug": "audit-to-next-steps-epic",
           "status": "verified",
-          "dev_lift_pp": 100.0,
-          "unseen_lift_pp": 100.0,
-          "ceiling": false,
-          "overfit_flag": false
+          "unseen_lift_pp": 100.0
         },
         {
+          "ceiling": false,
+          "dev_lift_pp": 100.0,
+          "overfit_flag": false,
           "slug": "brand-concept-philosophy",
           "status": "verified",
-          "dev_lift_pp": 100.0,
-          "unseen_lift_pp": 100.0,
-          "ceiling": false,
-          "overfit_flag": false
+          "unseen_lift_pp": 100.0
         },
         {
+          "ceiling": false,
+          "dev_lift_pp": null,
+          "overfit_flag": false,
           "slug": "c17-freestanding-diet",
           "status": "candidate",
-          "dev_lift_pp": null,
-          "unseen_lift_pp": null,
-          "ceiling": false,
-          "overfit_flag": false
+          "unseen_lift_pp": null
         },
         {
+          "ceiling": false,
+          "dev_lift_pp": 100.0,
+          "overfit_flag": false,
           "slug": "deep-ml-rl-rsi-models",
           "status": "verified",
-          "dev_lift_pp": 100.0,
-          "unseen_lift_pp": 100.0,
-          "ceiling": false,
-          "overfit_flag": false
+          "unseen_lift_pp": 100.0
         },
         {
+          "ceiling": false,
+          "dev_lift_pp": 100.0,
+          "overfit_flag": false,
+          "slug": "deep-vc-tech-diligence",
+          "status": "verified",
+          "unseen_lift_pp": 100.0
+        },
+        {
+          "ceiling": false,
+          "dev_lift_pp": null,
+          "overfit_flag": false,
           "slug": "discriminative-grader-forge",
           "status": "candidate",
-          "dev_lift_pp": null,
-          "unseen_lift_pp": null,
-          "ceiling": false,
-          "overfit_flag": false
+          "unseen_lift_pp": null
         },
         {
+          "ceiling": false,
+          "dev_lift_pp": 66.67,
+          "overfit_flag": true,
           "slug": "documentation-packs-adrs",
           "status": "verified",
-          "dev_lift_pp": 66.67,
-          "unseen_lift_pp": 33.34,
-          "ceiling": false,
-          "overfit_flag": true
+          "unseen_lift_pp": 33.34
         },
         {
+          "ceiling": true,
+          "dev_lift_pp": null,
+          "overfit_flag": false,
+          "slug": "elite-swe-systems-architect",
+          "status": "ceiling_needs_harder_bench",
+          "unseen_lift_pp": -20.0
+        },
+        {
+          "ceiling": false,
+          "dev_lift_pp": null,
+          "overfit_flag": false,
           "slug": "frontier-audit-mdl",
           "status": "candidate",
-          "dev_lift_pp": null,
-          "unseen_lift_pp": null,
-          "ceiling": false,
-          "overfit_flag": false
+          "unseen_lift_pp": null
         },
         {
+          "ceiling": false,
+          "dev_lift_pp": 100.0,
+          "overfit_flag": true,
           "slug": "frontier-innovation-magic",
           "status": "verified",
-          "dev_lift_pp": 100.0,
-          "unseen_lift_pp": 50.0,
-          "ceiling": false,
-          "overfit_flag": true
+          "unseen_lift_pp": 50.0
         },
         {
+          "ceiling": false,
+          "dev_lift_pp": null,
+          "overfit_flag": false,
           "slug": "grandos-relos-osmos-specs",
           "status": "candidate",
-          "dev_lift_pp": null,
-          "unseen_lift_pp": null,
-          "ceiling": false,
-          "overfit_flag": false
+          "unseen_lift_pp": null
         },
         {
+          "ceiling": false,
+          "dev_lift_pp": null,
+          "overfit_flag": false,
+          "slug": "incoda-router",
+          "status": "candidate",
+          "unseen_lift_pp": null
+        },
+        {
+          "ceiling": false,
+          "dev_lift_pp": 66.67,
+          "overfit_flag": false,
           "slug": "interface-ux-delight",
           "status": "verified",
-          "dev_lift_pp": 66.67,
-          "unseen_lift_pp": 100.0,
-          "ceiling": false,
-          "overfit_flag": false
+          "unseen_lift_pp": 100.0
         },
         {
+          "ceiling": false,
+          "dev_lift_pp": 100.0,
+          "overfit_flag": true,
           "slug": "kernel-unizero-staros-mindos",
           "status": "verified",
-          "dev_lift_pp": 100.0,
-          "unseen_lift_pp": 66.67,
-          "ceiling": false,
-          "overfit_flag": true
+          "unseen_lift_pp": 66.67
         },
         {
+          "ceiling": false,
+          "dev_lift_pp": null,
+          "overfit_flag": false,
           "slug": "libssloc-telemetry-audit",
           "status": "candidate",
-          "dev_lift_pp": null,
-          "unseen_lift_pp": null,
-          "ceiling": false,
-          "overfit_flag": false
+          "unseen_lift_pp": null
         },
         {
+          "ceiling": false,
+          "dev_lift_pp": 100.0,
+          "overfit_flag": false,
           "slug": "minimalist-web-landing-design",
           "status": "verified",
-          "dev_lift_pp": 100.0,
-          "unseen_lift_pp": 100.0,
-          "ceiling": false,
-          "overfit_flag": false
+          "unseen_lift_pp": 100.0
         },
         {
+          "ceiling": false,
+          "dev_lift_pp": null,
+          "overfit_flag": false,
           "slug": "mutation-killer-gauntlet",
           "status": "candidate",
-          "dev_lift_pp": null,
-          "unseen_lift_pp": null,
-          "ceiling": false,
-          "overfit_flag": false
+          "unseen_lift_pp": null
         },
         {
+          "ceiling": false,
+          "dev_lift_pp": null,
+          "overfit_flag": false,
           "slug": "om-modelling",
           "status": "verified",
-          "dev_lift_pp": null,
-          "unseen_lift_pp": null,
-          "ceiling": false,
-          "overfit_flag": false
+          "unseen_lift_pp": null
         },
         {
+          "ceiling": false,
+          "dev_lift_pp": null,
+          "overfit_flag": false,
           "slug": "polyglot-rosetta-kernels",
           "status": "candidate",
-          "dev_lift_pp": null,
-          "unseen_lift_pp": null,
-          "ceiling": false,
-          "overfit_flag": false
+          "unseen_lift_pp": null
         },
         {
+          "ceiling": false,
+          "dev_lift_pp": null,
+          "overfit_flag": false,
           "slug": "property-fuzz-fortress",
           "status": "candidate",
-          "dev_lift_pp": null,
-          "unseen_lift_pp": null,
-          "ceiling": false,
-          "overfit_flag": false
+          "unseen_lift_pp": null
         },
         {
+          "ceiling": false,
+          "dev_lift_pp": null,
+          "overfit_flag": false,
           "slug": "repo-architecture-hygiene",
           "status": "verified",
-          "dev_lift_pp": null,
-          "unseen_lift_pp": null,
-          "ceiling": false,
-          "overfit_flag": false
+          "unseen_lift_pp": null
         },
         {
+          "ceiling": false,
+          "dev_lift_pp": null,
+          "overfit_flag": false,
           "slug": "rust-compiler-hardening",
           "status": "candidate",
-          "dev_lift_pp": null,
-          "unseen_lift_pp": null,
-          "ceiling": false,
-          "overfit_flag": false
+          "unseen_lift_pp": null
         },
         {
+          "ceiling": false,
+          "dev_lift_pp": null,
+          "overfit_flag": false,
           "slug": "sql-clickhouse-telemetry",
           "status": "candidate",
-          "dev_lift_pp": null,
-          "unseen_lift_pp": null,
-          "ceiling": false,
-          "overfit_flag": false
+          "unseen_lift_pp": null
         },
         {
+          "ceiling": false,
+          "dev_lift_pp": null,
+          "overfit_flag": false,
           "slug": "star-unified-design",
           "status": "verified",
-          "dev_lift_pp": null,
-          "unseen_lift_pp": null,
-          "ceiling": false,
-          "overfit_flag": false
+          "unseen_lift_pp": null
         },
         {
+          "ceiling": false,
+          "dev_lift_pp": 100.0,
+          "overfit_flag": false,
           "slug": "strategy-pattern-deep-think",
           "status": "verified",
-          "dev_lift_pp": 100.0,
-          "unseen_lift_pp": 100.0,
-          "ceiling": false,
-          "overfit_flag": false
+          "unseen_lift_pp": 100.0
         },
         {
+          "ceiling": false,
+          "dev_lift_pp": null,
+          "overfit_flag": false,
           "slug": "unistruct-starscript",
           "status": "verified",
-          "dev_lift_pp": null,
-          "unseen_lift_pp": null,
+          "unseen_lift_pp": null
+        },
+        {
           "ceiling": false,
-          "overfit_flag": false
+          "dev_lift_pp": null,
+          "overfit_flag": false,
+          "slug": "vc-demo-critic",
+          "status": "live",
+          "unseen_lift_pp": null
         }
-      ]
-    },
-    "graderfab": {
-      "verified_graders": 151,
-      "strict_3way_discriminating": 151,
-      "v2_plus_hardened": 38
+      ],
+      "total_packs": 28,
+      "verified_packs": 14
     },
     "mogfarm": {
-      "total_mogs": 6,
+      "r08_pass_rate_pct": 100.0,
       "super_verified_mogs": 6,
-      "r08_pass_rate_pct": 100.0
-    }
-  }
+      "total_mogs": 6
+    },
+    "rsi_score_10": 8.0,
+    "schema": "mogos.rsi-eval/1"
+  },
+  "schema": "mogos.design-and-rsi-eval-suite/1",
+  "ts": "2026-12-09T12:16:56.723925+00:00"
 }

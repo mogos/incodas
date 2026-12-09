@@ -19,6 +19,11 @@ DETERMINISM CONTRACT:
   affect ordering because no step uses randomness. Default --root and
   --out-dir are derived from this script's location, never from the caller's
   working directory, and no absolute local paths are written to outputs.
+  Private-path scrubbing applies prefixes in a stable length-then-lexical
+  order, and training rows are serialized with sorted JSON keys. Malformed
+  inputs (non-object rows, non-boolean verdicts, passed receipts without a
+  matching dev task, empty layer files, packs with no corpus source) fail
+  fast with a safe repo-relative location instead of being silently skipped.
 """
 from __future__ import annotations
 
@@ -75,9 +80,16 @@ def _read_text(path: pathlib.Path) -> str:
 
 
 def _scrub_private_paths(text: str, prefixes: tuple[str, ...]) -> str:
-    """Replace known local filesystem prefixes with '.' in extracted content."""
+    """Replace known local filesystem prefixes with '.' in extracted content.
+
+    Prefixes are applied longest-first with a lexical tie-breaker, so the
+    result never depends on the caller's container iteration order.
+    """
+    for prefix in prefixes:
+        if not isinstance(prefix, str):
+            raise ValueError("private path prefixes must be strings")
     cleaned = text
-    for prefix in sorted(set(prefixes), key=len, reverse=True):
+    for prefix in sorted(set(prefixes), key=lambda p: (-len(p), p)):
         if len(prefix) < 2 or prefix == "/":
             continue
         cleaned = cleaned.replace(prefix, ".")
@@ -143,11 +155,61 @@ def _prompt_of(row: dict) -> str:
     return "" if prompt is None else prompt
 
 
+def _validate_seed(seed: object) -> int:
+    if isinstance(seed, bool) or not isinstance(seed, int):
+        raise ValueError("seed must be an integer")
+    return seed
+
+
+def _read_manifest(path: pathlib.Path) -> dict:
+    """Load a pack manifest, rejecting malformed input with a safe location."""
+    if not path.is_file():
+        raise ValueError(f"expected a file at {_safe_display(path)}")
+    text = _read_text(path)
+    try:
+        manifest = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"malformed JSON at {_safe_display(path)}: {exc.msg}") from exc
+    if not isinstance(manifest, dict):
+        raise ValueError(f"expected a JSON object at {_safe_display(path)}")
+    return manifest
+
+
+def _require_prompt(row: dict, path: pathlib.Path) -> str:
+    """Return a row prompt, rejecting non-string values with a safe location."""
+    prompt = row.get("prompt", "")
+    if prompt is None:
+        return ""
+    if not isinstance(prompt, str):
+        raise ValueError(f"expected string prompt at {_safe_display(path)}")
+    return prompt
+
+
+def _stable_dedupe(rows: list[dict], path: pathlib.Path) -> list[dict]:
+    """Validate prompts and drop exact duplicate rows, first occurrence wins.
+
+    Input order is the caller's (already deterministic) order, so the kept
+    rows and their relative order are stable across runs and independent of
+    any set iteration order.
+    """
+    seen: set[str] = set()
+    out: list[dict] = []
+    for row in rows:
+        _require_prompt(row, path)
+        key = _canonical(row)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(row)
+    return out
+
+
 def build_pack_corpus(
     pack_dir: pathlib.Path,
     *,
     seed: int = DEFAULT_SEED,
     private_prefixes: tuple[str, ...] = (),
+    manifest_slug: str | None = None,
 ) -> dict:
     """Build one pack corpus in sorted, stably deduplicated order.
 
@@ -156,14 +218,20 @@ def build_pack_corpus(
     change row order or content. Malformed inputs raise ValueError with a
     safe (non-absolute) location.
     """
-    if isinstance(seed, bool) or not isinstance(seed, int):
-        raise ValueError("seed must be an integer")
+    _validate_seed(seed)
     pack_path = pathlib.Path(pack_dir)
     if not pack_path.exists() or not pack_path.is_dir():
         raise ValueError(f"pack directory must exist at {_safe_display(pack_path)}")
     slug = pack_path.name
     if not slug or slug in {".", ".."}:
         raise ValueError(f"pack directory must have a valid slug name: {_safe_display(pack_path)}")
+    if manifest_slug is not None:
+        if not isinstance(manifest_slug, str) or not manifest_slug:
+            raise ValueError(f"manifest slug must be a non-empty string for pack at {_safe_display(pack_path)}")
+        if manifest_slug != slug:
+            raise ValueError(
+                f"manifest slug {manifest_slug!r} does not match pack directory {slug!r} at {_safe_display(pack_path)}"
+            )
     try:
         pack_resolved = pack_path.resolve()
     except OSError as exc:
@@ -181,7 +249,8 @@ def build_pack_corpus(
         pass
     scrub_prefixes = tuple(prefixes)
 
-    unseen_rows = load_jsonl(pack_path / "bench" / "unseen.jsonl")
+    unseen_path = pack_path / "bench" / "unseen.jsonl"
+    unseen_rows = _stable_dedupe(load_jsonl(unseen_path), unseen_path)
     unseen_hashes = {
         hashlib.sha256(norm_text(_prompt_of(r)).encode("utf-8")).hexdigest() for r in unseen_rows
     }
@@ -219,15 +288,21 @@ def build_pack_corpus(
     # 1. Layer-derived rule/skill/exemplar SFT pairs, in sorted file order.
     layers_dir = pack_path / "layers"
     incoda_md = pack_path / "INCODA.md"
-    if layers_dir.exists():
-        if not layers_dir.is_dir():
-            raise ValueError(f"expected a directory at {_safe_display(layers_dir)}")
-        for lf in sorted(layers_dir.glob("*.md"), key=lambda item: item.name):
+    if layers_dir.exists() and not layers_dir.is_dir():
+        raise ValueError(f"expected a directory at {_safe_display(layers_dir)}")
+    if layers_dir.is_dir():
+        layer_files = sorted(
+            (entry for entry in layers_dir.iterdir() if entry.suffix == ".md"),
+            key=lambda item: item.name,
+        )
+        for lf in layer_files:
+            if lf.is_dir():
+                raise ValueError(f"expected a file at {_safe_display(lf)}")
             if not lf.is_file():
                 continue
             body = _read_text(lf).strip()
             if not body:
-                continue
+                raise ValueError(f"layer file at {_safe_display(lf)} is empty")
             prompt = f"Apply the MOGOS {slug} specification ({lf.stem}) cleanly and state its non-negotiable engineering invariants."
             if is_leaked(prompt):
                 leaked_blocked += 1
@@ -237,20 +312,29 @@ def build_pack_corpus(
         if not incoda_md.is_file():
             raise ValueError(f"expected a file at {_safe_display(incoda_md)}")
         incoda_text = _read_text(incoda_md)
-        if incoda_text.strip():
-            prompt = f"Internalize and reproduce the complete MOGOS {slug} operating laws, fences, and exemplars."
-            if is_leaked(prompt):
-                leaked_blocked += 1
-            else:
-                append_example(make_example("INCODA.md", prompt, incoda_text))
+        if not incoda_text.strip():
+            raise ValueError(f"INCODA.md at {_safe_display(incoda_md)} is empty")
+        prompt = f"Internalize and reproduce the complete MOGOS {slug} operating laws, fences, and exemplars."
+        if is_leaked(prompt):
+            leaked_blocked += 1
+        else:
+            append_example(make_example("INCODA.md", prompt, incoda_text))
+    else:
+        raise ValueError(
+            f"pack at {_safe_display(pack_path)} has no corpus source: expected a layers/ directory or INCODA.md"
+        )
 
     # 2. Oracle-verified dev trajectories from EVAL-RECEIPT-dev.json (never unseen!)
     dev_receipt = pack_path / "EVAL-RECEIPT-dev.json"
     dev_rows = load_jsonl(pack_path / "bench" / "dev.jsonl")
     # Stable deterministic choice when ids collide: sort by id then canonical
-    # row, keep the first occurrence.
+    # row, keep the first occurrence. Exact duplicates are dropped first.
+    dev_path = pack_path / "bench" / "dev.jsonl"
     dev_tasks: dict[str, dict] = {}
-    for row in sorted(dev_rows, key=lambda r: (str(r.get("id")), _canonical(r))):
+    for row in sorted(
+        _stable_dedupe(dev_rows, dev_path),
+        key=lambda r: (str(r.get("id")), _canonical(r)),
+    ):
         key = _canonical(row.get("id"))
         if key not in dev_tasks:
             dev_tasks[key] = row
@@ -285,15 +369,32 @@ def build_pack_corpus(
 
         for r in sorted(results, key=result_sort_key):
             # Receipts use either "passed" or "pass" for the boolean verdict.
+            # A missing or non-boolean verdict is malformed input, not a silent
+            # skip: only an explicit False excludes a result from training.
             if "passed" in r:
                 passed = r.get("passed")
-            else:
+            elif "pass" in r:
                 passed = r.get("pass")
+            else:
+                raise ValueError(
+                    f"expected boolean 'passed' or 'pass' verdict at {_safe_display(dev_receipt)}"
+                )
+            if not isinstance(passed, bool):
+                raise ValueError(
+                    f"expected boolean 'passed' or 'pass' verdict at {_safe_display(dev_receipt)}"
+                )
             if not passed:
                 continue
             tid = r.get("id")
-            prompt = _prompt_of(dev_tasks.get(_canonical(tid)) or {})
+            task = dev_tasks.get(_canonical(tid))
+            if task is None:
+                raise ValueError(
+                    f"passed dev result references unknown task id at {_safe_display(dev_receipt)}"
+                )
+            prompt = _require_prompt(task, dev_path)
             response = r.get("response") or r.get("output") or ""
+            if response is None:
+                response = ""
             if not isinstance(response, str):
                 raise ValueError(
                     f"expected string response for dev task at {_safe_display(dev_receipt)}"
@@ -375,6 +476,7 @@ def main(argv: list[str] | None = None) -> int:
         out_dir = pathlib.Path(args.out_dir).expanduser().resolve()
         if not root.is_dir():
             raise ValueError("--root must be an existing directory containing pack manifests (*/manifest.json)")
+        _validate_seed(args.seed)
         pack_manifests = sorted(
             root.glob("*/manifest.json"),
             key=lambda item: (item.parent.name, item.parent.as_posix()),
@@ -383,6 +485,18 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError(
                 "--root contains no pack manifests (*/manifest.json); refusing to emit an empty corpus"
             )
+        pack_entries: list[tuple[pathlib.Path, str]] = []
+        seen_slugs: set[str] = set()
+        for item in pack_manifests:
+            manifest_slug = _read_manifest(item).get("slug")
+            if not isinstance(manifest_slug, str) or not manifest_slug:
+                raise ValueError(
+                    f"manifest at {_safe_display(item)} must define a non-empty string 'slug'"
+                )
+            if manifest_slug in seen_slugs:
+                raise ValueError(f"duplicate pack slug {manifest_slug!r} in pack manifests")
+            seen_slugs.add(manifest_slug)
+            pack_entries.append((item, manifest_slug))
         generated_at = _resolve_generated_at(args.generated_at)
         # Build every pack before writing anything, so a malformed pack
         # cannot leave a partial corpus behind.
@@ -391,8 +505,9 @@ def main(argv: list[str] | None = None) -> int:
                 pack_dir=item.parent,
                 seed=args.seed,
                 private_prefixes=(str(root), str(out_dir)),
+                manifest_slug=manifest_slug,
             )
-            for item in pack_manifests
+            for item, manifest_slug in pack_entries
         ]
 
         summary = {
@@ -431,7 +546,9 @@ def main(argv: list[str] | None = None) -> int:
                     pack_out = out_dir / f"{res['slug']}.train.jsonl"
                     with pack_out.open("w", encoding="utf-8", newline="\n") as fh:
                         for row in res["examples"]:
-                            line = json.dumps(row, ensure_ascii=False)
+                            # Sorted keys: row bytes never depend on dict
+                            # insertion or hash iteration order.
+                            line = _canonical(row)
                             fh.write(line + "\n")
                             all_fh.write(line + "\n")
             manifest_path = out_dir / "corpus_manifest.json"

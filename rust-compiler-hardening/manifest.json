@@ -4,6 +4,7 @@
   "slug": "rust-compiler-hardening",
   "title": "Rust 2024 Compiler Hardening & Zero-Panic Discipline",
   "version": "2.1.0",
+  "tier": "full",
   "domain": "systems_compilers",
   "oracle_kind": "json_schema",
   "target_models": [
@@ -27,6 +28,5 @@
     "V2-04 MogFarm",
     "V2-01 DiffCompFab"
   ],
-  "tier": "full",
   "layers_sha256": "5bd5e7e49a53f88b83a85da734817ca571d5b93a842079ad54b3f84f1e919c88"
 }

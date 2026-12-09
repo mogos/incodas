@@ -1,6 +1,14 @@
 #!/usr/bin/env python3
-"""Train SiDoRA (mogos.sidora/1) adapters for all 24 InCoDas on ink2mini and cpm5-15
+"""Train SiDoRA (mogos.sidora/1) adapters for all InCoDa packs on ink2mini and cpm5-15
 and evaluate 1:1 against Ember 1.1 + InCoDa on identical bench/unseen.jsonl oracles.
+
+Determinism contract: pack discovery is sorted, explicit slug lists are
+stably deduplicated in first-seen order, training rows are consumed in
+corpus file order every epoch (never shuffled), and generation is greedy.
+The --seed value is validated, recorded in receipts/scoreboards, and used
+to seed the stdlib and torch RNGs (adapter init and dropout) when torch is
+available, so identical inputs and seed reproduce identical ordering.
+No step relies on hash iteration order or wall-clock ordering.
 
 Run on RTX 4090 / RTX 5090 / RTX PRO 6000:
   python3 sidora/train_and_eval_1v1.py \
@@ -21,6 +29,7 @@ import argparse
 import json
 import math
 import pathlib
+import random
 import re
 import sys
 import time
@@ -34,6 +43,91 @@ except ImportError:  # --help and --scoreboard-only must work without the oracle
     incodafab = None  # type: ignore[assignment]
 
 _ABS_PATH_RE = re.compile(r"(?<![\w.:/-])/[^\s'\"():,\]]+")
+
+DEFAULT_SEED = 0
+
+
+def _seed_value_ok(value) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def apply_seed(seed: int) -> int:
+    """Seed the stdlib RNG explicitly and return the validated seed.
+
+    Torch seeding happens in train_and_eval_gpu where torch is already a
+    required dependency; this helper covers the CPU/std-lib surface (and
+    lets callers and tests verify the seed handling without torch).
+    """
+    if not _seed_value_ok(seed):
+        raise ValueError("seed must be an integer")
+    random.seed(seed)
+    return seed
+
+
+def resolve_slugs(root: pathlib.Path, slugs_arg: str) -> list[str]:
+    """Resolve the slug list deterministically.
+
+    ``all`` discovers pack manifests in sorted slug order. An explicit
+    comma list keeps first-seen order with duplicates removed stably, so
+    repeated slugs are never trained twice and ordering never depends on
+    set iteration order.
+    """
+    if not isinstance(slugs_arg, str) or not slugs_arg.strip():
+        raise ValueError("--slugs must be a non-empty string: use 'all' or a comma-separated slug list")
+    root_path = pathlib.Path(root)
+    if slugs_arg.strip() == "all":
+        return sorted(p.parent.name for p in root_path.glob("*/manifest.json"))
+    slugs: list[str] = []
+    seen: set[str] = set()
+    for raw in slugs_arg.split(","):
+        slug = raw.strip()
+        if slug and slug not in seen:
+            seen.add(slug)
+            slugs.append(slug)
+    if not slugs:
+        raise ValueError("--slugs must name at least one pack slug (or 'all')")
+    return slugs
+
+
+def validate_args(args: argparse.Namespace) -> None:
+    """Fail early with clear errors on invalid scalar args and paths.
+
+    Raises ValueError naming the offending flag (no absolute paths).
+    Scoreboard-only mode only needs a valid root; GPU mode additionally
+    needs a corpus directory, a model path, and sane training bounds.
+    """
+    if not _seed_value_ok(getattr(args, "seed", DEFAULT_SEED)):
+        raise ValueError("--seed must be an integer")
+    # Defaults mirror the parser defaults so a partial namespace (tests,
+    # embeddings) validates the same way the CLI does; present-but-invalid
+    # values always fail.
+    if int(getattr(args, "rank", 16)) < 1:
+        raise ValueError("--rank must be a positive integer")
+    if int(getattr(args, "epochs", 12)) < 1:
+        raise ValueError("--epochs must be a positive integer")
+    if int(getattr(args, "min_steps", 60)) < 0:
+        raise ValueError("--min-steps must be a non-negative integer")
+    if float(getattr(args, "lr", 3e-4)) <= 0:
+        raise ValueError("--lr must be a positive number")
+    if int(getattr(args, "max_seq_len", 4096)) < 1:
+        raise ValueError("--max-seq-len must be a positive integer")
+    if int(getattr(args, "max_new_tokens", 4096)) < 1:
+        raise ValueError("--max-new-tokens must be a positive integer")
+    if not str(getattr(args, "model_path", "openbmb/MiniCPM5-15B-A2.5B") or "").strip():
+        raise ValueError("--model-path must be a non-empty model id or local path")
+    if not str(getattr(args, "slugs", "all") or "").strip():
+        raise ValueError("--slugs must be a non-empty string: use 'all' or a comma-separated slug list")
+    raw_root = str(getattr(args, "root", "") or "")
+    root = pathlib.Path(raw_root)
+    if not raw_root.strip() or not root.is_dir():
+        raise ValueError("--root must be an existing directory containing pack manifests (*/manifest.json)")
+    if not getattr(args, "scoreboard_only", False):
+        corpus_dir = pathlib.Path(getattr(args, "corpus_dir", "") or "")
+        if str(corpus_dir).strip() and not corpus_dir.is_dir():
+            raise ValueError(
+                "--corpus-dir must be an existing directory containing "
+                "<slug>.train.jsonl files (build it first with sidora/build_sft_corpus.py)"
+            )
 
 
 def _display_token(value: str) -> str:
@@ -315,13 +409,17 @@ def train_and_eval_gpu(args: argparse.Namespace) -> int:
     for p in base_model.parameters():
         p.requires_grad = False
 
+    # Explicit seeded determinism: this controls adapter init/dropout RNG
+    # and the stdlib RNG. Training rows intentionally stay in corpus file
+    # order (no shuffle) and generation stays greedy, so the seed is the
+    # only randomness source and it is fully pinned by this call.
+    apply_seed(args.seed)
+    torch.manual_seed(args.seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(args.seed)
     root = pathlib.Path(args.root)
     corpus_dir = pathlib.Path(args.corpus_dir)
-    slugs = (
-        sorted(p.parent.name for p in root.glob("*/manifest.json"))
-        if args.slugs == "all"
-        else [s.strip() for s in args.slugs.split(",") if s.strip()]
-    )
+    slugs = resolve_slugs(root, args.slugs)
     print(f"[SiDoRA] Loaded {args.base_model} ({getattr(cfg, 'model_type', '?')}). Target slugs: {len(slugs)}", flush=True)
 
     for idx, slug in enumerate(slugs, 1):
@@ -454,6 +552,7 @@ def train_and_eval_gpu(args: argparse.Namespace) -> int:
             "gpu": gpu_name,
             "decomposition": decomp,
             "rank": args.rank,
+            "seed": args.seed,
             "epochs": args.epochs,
             "lr": args.lr,
             "train_examples": len(train_rows),
@@ -505,7 +604,22 @@ def main() -> int:
     ap.add_argument("--resume", action="store_true", default=False)
     ap.add_argument("--rescore-local", action="store_true", default=False)
     ap.add_argument("--scoreboard-only", action="store_true")
+    ap.add_argument(
+        "--seed",
+        type=int,
+        default=DEFAULT_SEED,
+        help=(
+            "Deterministic seed for adapter init/dropout and stdlib RNG "
+            "(default: 0). Ordering is sorted/corpus-order and generation "
+            "is greedy, so the seed is the only randomness source."
+        ),
+    )
     args = ap.parse_args()
+
+    try:
+        validate_args(args)
+    except (TypeError, ValueError) as exc:
+        ap.error(_sanitize_message(str(exc)))
 
     if not args.scoreboard_only:
         rc = train_and_eval_gpu(args)
@@ -521,10 +635,12 @@ def main() -> int:
     out = {
         "schema": "mogos.sidora-vs-incoda-scoreboard/1",
         "generated_at": datetime.now(timezone.utc).isoformat(),
+        "seed": args.seed,
         "total_packs": len(matrix),
         "matrix": matrix,
     }
     out_path = root / "sidora" / "SCOREBOARD-1V1.json"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(out, indent=2), encoding="utf-8")
     print(f"SIDORA_SCOREBOARD_WRITTEN packs={len(matrix)} path={out_path}", flush=True)
     return 0

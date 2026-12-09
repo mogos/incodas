@@ -4,6 +4,7 @@
   "slug": "mutation-killer-gauntlet",
   "title": "Mutation-Testing Killer Suite Engineering (>=90% Kill Floor)",
   "version": "2.1.0",
+  "tier": "full",
   "domain": "verification_gauntlet",
   "oracle_kind": "python_exec",
   "target_models": [
@@ -26,6 +27,5 @@
   "used_by": [
     "V2-08 GauntletFab"
   ],
-  "tier": "full",
   "layers_sha256": "6b8a54f3af56a377cb54586ebb8abd9eb2c29092268ae5f01b744fc8dafc9fee"
 }

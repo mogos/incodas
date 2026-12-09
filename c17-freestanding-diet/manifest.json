@@ -4,6 +4,7 @@
   "slug": "c17-freestanding-diet",
   "title": "Freestanding C17 Binary-Size Diet (<131 KB) & Zero-UB Systems",
   "version": "2.1.0",
+  "tier": "full",
   "domain": "systems_performance",
   "oracle_kind": "json_schema",
   "target_models": [
@@ -26,6 +27,5 @@
   "used_by": [
     "V2-12 PerfDiet"
   ],
-  "tier": "full",
   "layers_sha256": "46cffb43e1c88863e19db2bf636397866a589f019b6a6e53a01948206fab5215"
 }

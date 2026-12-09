@@ -7,12 +7,27 @@ Zero-mock deterministic evaluation harness:
   2. RSI Evals: measures true recursive self-improvement (unseen lift, anti-overfit gap,
      non-ceiling discrimination, 3-way GraderFab discrimination, and R-08 MogFarm acceptance)
      across IncodaFab, GraderFab, and MogFarm.
+
+Determinism and failure contract (stdlib only):
+  - Pack, grader, and surface iteration is explicitly sorted or fixed-order;
+    the CLI seeds the stdlib RNG from --seed (default 0) before evaluating.
+  - eval_html_surface fails fast with a named FileNotFoundError/ValueError
+    for a missing, unreadable, or undecodable explicit HTML input.
+  - eval_rsi_factories treats a missing incodas root as an empty (zeroed)
+    universe and missing per-pack receipts as unknown lifts (None), which
+    preserves the candidate-pack contract. Malformed manifests, malformed
+    or non-object receipts, non-numeric/non-finite lifts, and malformed
+    GraderFab/MogFarm records instead fail fast naming the offending path.
+  - The CLI fails fast (argparse exit 2) when --incodas-root is missing or
+    not a directory, or when --out names an existing directory.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import pathlib
+import random
 import re
 import subprocess
 import sys
@@ -21,10 +36,60 @@ from datetime import datetime, timezone
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UNIVERSE_ROOT = pathlib.Path("/data/.worktrees/universe-wo-mogos-01721-r3-main-full")
 DESIGN_GUARD = UNIVERSE_ROOT / "11-COLLECTIVE/collective-shell/immune/fences/star-unified-design-guard.sh"
+DEFAULT_SEED = 0
+GUARD_TIMEOUT_SECONDS = 30
+
+
+def _load_json_object(path: pathlib.Path, description: str) -> dict:
+    """Load a JSON file that must contain one object; fail naming the path."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise ValueError(f"{description}: cannot read {path}: {exc}") from exc
+    except UnicodeDecodeError as exc:
+        raise ValueError(f"{description}: {path} is not valid UTF-8: {exc}") from exc
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{description}: malformed JSON in {path}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise ValueError(
+            f"{description}: {path} must contain a JSON object, "
+            f"got {type(data).__name__}"
+        )
+    return data
+
+
+def _optional_finite_lift(value: object, path: pathlib.Path, field: str):
+    """Return a lift unchanged when absent, else require a finite number."""
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(
+            f"{path}: field {field!r} must be a finite number or null, "
+            f"got {value!r}"
+        )
+    if not math.isfinite(float(value)):
+        raise ValueError(f"{path}: field {field!r} must be finite, got {value!r}")
+    return value
 
 
 def eval_html_surface(name: str, html_path: pathlib.Path) -> dict:
-    txt = html_path.read_text(encoding="utf-8")
+    html_path = pathlib.Path(html_path)
+    if not html_path.exists():
+        raise FileNotFoundError(
+            f"eval_html_surface: missing HTML surface {name!r} at {html_path}"
+        )
+    if not html_path.is_file():
+        raise ValueError(
+            f"eval_html_surface: surface {name!r} at {html_path} is not a file"
+        )
+    try:
+        txt = html_path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise ValueError(
+            f"eval_html_surface: cannot read surface {name!r} at {html_path}: {exc}"
+        ) from exc
     low = txt.lower()
     checks: list[dict] = []
 
@@ -56,9 +121,19 @@ def eval_html_surface(name: str, html_path: pathlib.Path) -> dict:
     guard_rc = -1
     guard_out = ""
     if DESIGN_GUARD.exists():
-        p = subprocess.run(["bash", str(DESIGN_GUARD), "--file", str(html_path)], capture_output=True, text=True)
-        guard_rc = p.returncode
-        guard_out = (p.stdout + p.stderr).strip()[:200]
+        try:
+            p = subprocess.run(
+                ["bash", str(DESIGN_GUARD), "--file", str(html_path)],
+                capture_output=True, text=True, timeout=GUARD_TIMEOUT_SECONDS,
+            )
+            guard_rc = p.returncode
+            guard_out = (p.stdout + p.stderr).strip()[:200]
+        except subprocess.TimeoutExpired:
+            guard_rc = -1
+            guard_out = f"timeout after {GUARD_TIMEOUT_SECONDS}s"
+        except OSError as exc:
+            guard_rc = -1
+            guard_out = f"cannot run guard: {exc}"[:200]
     add("D11", "Canonical star-unified-design-guard.sh exit 0", guard_rc == 0, f"rc={guard_rc} {guard_out}")
 
     passed = sum(1 for c in checks if c["passed"])
@@ -75,7 +150,12 @@ def eval_html_surface(name: str, html_path: pathlib.Path) -> dict:
 
 
 def eval_rsi_factories(incodas_root: pathlib.Path) -> dict:
-    # 1. IncodaFab RSI audit
+    incodas_root = pathlib.Path(incodas_root)
+    if incodas_root.exists() and not incodas_root.is_dir():
+        raise ValueError(f"eval_rsi_factories: incodas root {incodas_root} is not a directory")
+
+    # 1. IncodaFab RSI audit. Sorted glob plus an explicit slug sort make
+    # row order independent of filesystem creation/iteration order.
     incoda_rows = []
     verified_count = 0
     overfit_flags = 0
@@ -84,13 +164,13 @@ def eval_rsi_factories(incodas_root: pathlib.Path) -> dict:
     for mpath in sorted(incodas_root.glob("*/manifest.json")):
         pdir = mpath.parent
         slug = pdir.name
-        m = json.loads(mpath.read_text(encoding="utf-8"))
+        m = _load_json_object(mpath, "pack manifest")
         dev_p = pdir / "EVAL-RECEIPT-dev.json"
         uns_p = pdir / "EVAL-RECEIPT-unseen.json"
-        dev_d = json.loads(dev_p.read_text(encoding="utf-8")) if dev_p.exists() else {}
-        uns_d = json.loads(uns_p.read_text(encoding="utf-8")) if uns_p.exists() else {}
-        dev_lift = dev_d.get("lift_pp")
-        uns_lift = uns_d.get("lift_pp")
+        dev_d = _load_json_object(dev_p, "dev eval receipt") if dev_p.exists() else {}
+        uns_d = _load_json_object(uns_p, "unseen eval receipt") if uns_p.exists() else {}
+        dev_lift = _optional_finite_lift(dev_d.get("lift_pp"), dev_p, "lift_pp")
+        uns_lift = _optional_finite_lift(uns_d.get("lift_pp"), uns_p, "lift_pp")
         ceiling = bool(uns_d.get("ceiling_non_discriminating")) or bool(dev_d.get("ceiling_non_discriminating"))
         overfit = (dev_lift is not None and uns_lift is not None and (uns_lift - dev_lift) < -15.0)
         if m.get("status") == "verified":
@@ -111,33 +191,56 @@ def eval_rsi_factories(incodas_root: pathlib.Path) -> dict:
                 "overfit_flag": overfit,
             }
         )
+    incoda_rows.sort(key=lambda row: row["slug"])
 
-    # 2. GraderFab RSI audit
+    # 2. GraderFab RSI audit. A missing host directory is an empty audit;
+    # a malformed grader file present on disk fails fast by name.
     gfab_dir = pathlib.Path("/data/tmp/emberfab/factories/v2-03-graderfab/verified")
     gfab_total = 0
     gfab_discriminating = 0
     gfab_upgraded_v2plus = 0
     if gfab_dir.exists():
         for jf in sorted(gfab_dir.glob("*.json")):
+            d = _load_json_object(jf, "graderfab record")
+            gfab_total += 1
+            if d.get("rc_ref") == 0 and d.get("rc_b1", 0) != 0 and d.get("rc_b2", 0) != 0:
+                gfab_discriminating += 1
+            version = d.get("version", 1)
+            if isinstance(version, bool):
+                raise ValueError(f"graderfab record: {jf}: field 'version' must be an integer, got {version!r}")
             try:
-                d = json.loads(jf.read_text(encoding="utf-8"))
-                gfab_total += 1
-                if d.get("rc_ref") == 0 and d.get("rc_b1", 0) != 0 and d.get("rc_b2", 0) != 0:
-                    gfab_discriminating += 1
-                if int(d.get("version", 1)) >= 2:
-                    gfab_upgraded_v2plus += 1
-            except Exception:
-                pass
+                version_int = int(version)
+            except (TypeError, ValueError) as exc:
+                raise ValueError(
+                    f"graderfab record: {jf}: field 'version' must be an integer, got {version!r}"
+                ) from exc
+            if version_int >= 2:
+                gfab_upgraded_v2plus += 1
 
-    # 3. MogFarm R-08 RSI audit
+    # 3. MogFarm R-08 RSI audit. Records are consumed in ledger order;
+    # a malformed line fails fast with its 1-based line number.
     mog_ledger = pathlib.Path("/data/tmp/emberfab/mogfarm/MOG_LEDGER.jsonl")
     mog_total = 0
     mog_super_verified = 0
     if mog_ledger.exists():
-        for line in mog_ledger.read_text(encoding="utf-8").splitlines():
+        try:
+            ledger_lines = mog_ledger.read_text(encoding="utf-8").splitlines()
+        except (OSError, UnicodeDecodeError) as exc:
+            raise ValueError(f"mogfarm ledger: cannot read {mog_ledger}: {exc}") from exc
+        for line_no, line in enumerate(ledger_lines, start=1):
             if not line.strip():
                 continue
-            d = json.loads(line)
+            try:
+                d = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(
+                    f"mogfarm ledger: malformed JSON at {mog_ledger}:{line_no}: {exc}"
+                ) from exc
+            if not isinstance(d, dict):
+                raise ValueError(
+                    f"mogfarm ledger: {mog_ledger}:{line_no} must contain a JSON object, "
+                    f"got {type(d).__name__}"
+                )
             mog_total += 1
             if d.get("verdict") == "SUPER_VERIFIED_MOG" and d.get("oracle_rc") == 0 and not d.get("super_verify_reasons"):
                 mog_super_verified += 1
@@ -182,14 +285,33 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--incodas-root", default=str(ROOT))
     ap.add_argument("--out", default=str(ROOT / "evals" / "DESIGN-AND-RSI-EVAL-RECEIPT.json"))
+    ap.add_argument(
+        "--seed", type=int, default=DEFAULT_SEED,
+        help="seed for the stdlib RNG (default: %(default)s); ordering is sorted regardless",
+    )
     args = ap.parse_args()
 
+    # The harness itself samples nothing; seeding pins any stdlib RNG
+    # consumer downstream so repeat CLI runs stay deterministic.
+    random.seed(args.seed)
+
+    incodas_root = pathlib.Path(args.incodas_root)
+    if not incodas_root.exists():
+        ap.error(f"--incodas-root does not exist: {incodas_root}")
+    if not incodas_root.is_dir():
+        ap.error(f"--incodas-root is not a directory: {incodas_root}")
+    out_path = pathlib.Path(args.out)
+    if out_path.exists() and out_path.is_dir():
+        ap.error(f"--out is an existing directory, not a file: {out_path}")
+
+    # Fixed surface order: host-optional surfaces are skipped only when
+    # absent (explicit library inputs still fail fast, see above).
     surfaces = [
         ("emberfab-command-center-18421", UNIVERSE_ROOT / "11-COLLECTIVE/collective-autonomy/emberfab/dashboard/index.html"),
         ("mogos-graders-site-18422", UNIVERSE_ROOT / "05-WEB/graders-site/web/index.html"),
     ]
     design_results = [eval_html_surface(name, p) for name, p in surfaces if p.exists()]
-    rsi_result = eval_rsi_factories(pathlib.Path(args.incodas_root))
+    rsi_result = eval_rsi_factories(incodas_root)
 
     receipt = {
         "schema": "mogos.design-and-rsi-eval-suite/1",
@@ -203,9 +325,8 @@ def main() -> int:
         "rsi_evals": rsi_result,
     }
 
-    out_path = pathlib.Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(receipt, indent=2), encoding="utf-8")
+    out_path.write_text(json.dumps(receipt, indent=2, sort_keys=True), encoding="utf-8")
     print(
         f"DESIGN_AND_RSI_EVAL_COMPLETE "
         f"design_mean={receipt['design_evals']['mean_score_10']}/10 all_design_pass={receipt['design_evals']['all_pass']} "
