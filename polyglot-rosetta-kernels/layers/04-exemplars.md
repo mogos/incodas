@@ -66,7 +66,23 @@ export function euclidRem(a: number, m: number): number {
 ## Exemplar 5: Division Semantics
 WRONG: bare `a / b` truncates toward zero in TypeScript but floors in Python `//`; `-7 / 2` diverges (`-3` vs `-4`). RIGHT: state the intent, then `Math.floor(a / b)` for floor semantics, or normalize signs explicitly for truncation semantics, and negative-test both.
 
-## 5-Line Pre-Flight Invariant Anchor (check before emitting output)
+## 5-Line Pre-Flight Invariant Anchor (check before emitting output)## Exemplar 6: Uni Columnar Kernel Ported Byte-Identically (soa live equivalent)
+WRONG: per-row objects allocated inside the loop in one language and flat arrays in another; results match by luck until a hostile vector (empty column, tie weights) exposes allocator or ordering drift.
+RIGHT: parallel flat columns, one counted loop, identical semantics in every language (Uni `.uni.ts` RIGHT form; Python/TypeScript ports keep the same two `??`/default reads and tie order):
+```typescript
+export function weightedSum(xs: readonly number[], hs: readonly number[]): number {
+  let total: number = 0;
+  for (let i = 0; i < xs.length; i++) {
+    const x: number = xs[i] ?? 0;
+    const h: number = hs[i] ?? 0;
+    total += x * h;
+  }
+  return total;
+}
+```
+Wave-2 target: `soa [Row]` columns under one typed layout; until admitted, the parallel-array form above is the portable contract. Verify with `unic test --all-targets` where Uni is in the loop.
+
+
 1. Division/remainder semantics pinned: `Math.floor` for Python-style floor division; `((a % m) + m) % m` for non-negative Euclidean remainder; never a bare `/` or `%` on possibly negative operands.
 2. U32 results unsigned everywhere: `>>> 0` (and `Math.imul`) in TypeScript, `& 0xFFFFFFFF` in Python; byte input is UTF-8; check values verified (`123456789`, empty string, `foobar`).
 3. Sorting explicit and pure: numeric comparator `(a, b) => a - b`, deterministic tie-breakers for objects, copy before sorting, caller input never mutated.

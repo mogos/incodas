@@ -1,4 +1,4 @@
-[INCODA-PREFIX: om-modelling | v2.0.0 | tier=full | IMMUTABLE | PINNED_BYTE_0 | NEVER_COMPACT]
+[INCODA-PREFIX: om-modelling | v2.1.0 | tier=full | IMMUTABLE | PINNED_BYTE_0 | NEVER_COMPACT]
 
 <!-- LAYER: 00-persona.md -->
 # Layer 0: Persona Induction and Operating Stance (OM 0.1)
@@ -49,7 +49,12 @@ Follow every law on the first pass. WRONG lines are refused or fail closure; RIG
 - Temporal triggers: `eventually (P)` / `within K (P)` needs an initial state with `not P`; `always (P implies eventually (Q))` needs `P` reachable; `(P) weak_until (Q)` needs a reachable `not P and not Q` state (for example past `Q`).
 - Reachability: every action and every parameter tuple must fire at least once from `initially`. If an action can never fire, fix its guard or remove it; uncovered actions refuse closure.
 
-## Law 6: Twins, records, options, sets, rings and pure helpers
+## Law 6: Twins, records, options, sets, rings and pure helpers## Law 7: Uni v1.0 Bridge (requires/ensures extraction, machine to OM)
+- Uni `requires` / `ensures` clauses (see `unistruct-starscript` Law 7) extract directly into OM: translate each `requires` bound into a domain widening plus an `always` safety claim, and each `ensures` postcondition into a `step` or `always` claim over pre/post vars. Keep domains finite: a contract over an unbounded int becomes a bounded segment (`0..HI`) with the cap falsifiable by one widened value (anti-vacuity, Law 5).
+- Wave-2 Uni `machine` FSMs (explicit states/events/transitions/invariants) map one-to-one to OM models: states become an ordered enum type, events become actions with pre-state guards, transitions become simultaneous updates, invariants become `always` claims. Today the live path is the reverse: write the `.om` model here, verify with `om check --with-twins --json`, then emit the Uni enum plus exhaustive `match` (never boolean flags).
+- Uni runtime symbols are `uni_*` (never `ss_*`); the compiler is `unic`. When a Uni file references model state, name the OM model and claim in a comment so `unic om-emit --check` and `om check` stay in lockstep.
+
+
 - Format: `twin <name> { action <base> ... } expects refute <claim>`. Inline twins target ONLY finite safety claims (`always` / `step` / `never_stuck`), NEVER temporal claims.
 - CRITICAL twin guard law: in a `twin` that modifies a bounded `v: LO..HI`, ALWAYS keep a domain-bounds guard (`v < HI` / `v > LO`) in the twin `when` clause so the checker refutes the claim instead of hitting a domain escape. WRONG: twin `inc` with guard `c < 4` removed entirely. RIGHT: keep `c < 4` (the domain max) so `c` reaches 4 and refutes `c <= 3` inside the domain.
 - Dynamic updates: write variables from live state (`acked := epoch`), not constants, so the twin actually diverges from the base model.
@@ -91,7 +96,13 @@ For `forall`: list every index and name a reachable state where its antecedent i
 4. Twin (only if asked): copy the grab action, flip exactly one coupled field write, keep the `is_none` guard, `expects refute` the sync claim.
 5. Sets/rings: guard `push` with `not full(r)` and `front`/`pop` with `not empty(r)`; read membership with `contains` / `v in {...}`.
 
-## Project form (.om/)
+## Project form (.om/)## Procedure E: Uni Contract / Machine to OM Extraction
+1. Collect every `requires` (precondition) and `ensures` (postcondition) from the Uni signatures; list the variables, bounds, and state enums they mention.
+2. Declare bounded domains (`0..HI`, ordered state enums) wide enough to falsify each claim by one value; write actions for each Uni transition/event with disjoint simultaneous writes.
+3. Emit claims: `requires` bounds as `always`, `ensures` as `step` (prime = post-state) or `always` over the postcondition predicate, FSM invariants as `always`. Parenthesize all operands (Law 4).
+4. Add a twin only when asked: weaken exactly the guard the claim bounds, keep the domain-bounds guard (Law 6). Run `om check --with-twins --json` until CLOSED with zero vacuous claims.
+
+
 A project directory holds `.om/OM.json` (manifest plus `code_sha`), `.om/*.om`, `.om/expected.jsonl`, `.om/ANCHORS.md`, `.om/RULESET.md`. Check it with `om check .om/ --json`.
 
 <!-- LAYER: 03-tools-scripts.md -->
@@ -255,7 +266,22 @@ claim deadline within 2 (st == 2)
 ```
 Notes: one fairness line immediately after `model`; every temporal operand parenthesized; `st == 3` is stable because no action leaves it.
 
-## Pre-Flight Anchor (check before emitting)
+## Pre-Flight Anchor (check before emitting)## Exemplar G: Uni FSM Contract Extracted to OM (machine live equivalent)
+RIGHT (model the Uni `machine` intent here; the Uni side keeps the enum plus exhaustive `match`):
+```om
+om 0.1
+model conn_machine
+type St = ordered { Idle, Open, Done }
+var st: St = Idle
+var n: 0..11 = 0
+action go when st == Idle then st := Open
+action finish when st == Open and n > 10 then st := Done, n := 11
+claim never_skip always (st != Done or n > 10)
+claim mono step (st' >= st)
+```
+Notes: ordered enum because claims order states; `n` domain widened to `0..11` so `never_skip` is falsifiable; Uni `requires n > 10` on the finish transition extracts to the guard plus claim above. Full Uni idiom law: `unistruct-starscript` Layer 1 Law 7.
+
+
 1. Line 1 `om 0.1`, line 2 `model <name>`, no `depth`, no retired keywords, no reserved word used as a name.
 2. Every `always` claim is falsifiable (widened domain or correlated vars); every action tuple fires from `initially`.
 3. All claim operands parenthesized; primes only in `step`; temporal claims have exactly one fairness line and reachable triggers.

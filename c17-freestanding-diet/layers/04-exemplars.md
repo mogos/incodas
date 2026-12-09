@@ -59,7 +59,17 @@ WRONG: free-form prose about "small and fast" that no checker can verify. RIGHT:
 {"c_std": "-std=c17 -Wall -Wextra -Werror", "size_flags": "-Os -ffunction-sections -fdata-sections -Wl,--gc-sections", "memcpy_null_rule": "never pass NULL even when len==0; check len>0 first", "overflow_rule": "no signed overflow; cast to unsigned or pre-check bounds before add/mul"}
 ```
 
-## 5-Line Pre-Flight Invariant Anchor (check before emitting output)
+## 5-Line Pre-Flight Invariant Anchor (check before emitting output)## Exemplar 6: Uni requires Contract Eliding a Redundant C17 Check
+WRONG: re-checking the length inside every iteration of a hot loop whose entry contract already proves it, and relying on `-fwrapv` to forgive signed overflow on the way through.
+RIGHT: state `requires` once in Uni (or the equivalent entry guard in C17), prove `len <= cap` and `count < width` at the boundary, then run the bare loop; intentional modulo-2^32 mixing stays in `uint32_t`, signed intermediates stay range-checked:
+```c
+/* requires: in_len <= out_cap, shift < 32 (proven at this boundary, not re-checked per iteration) */
+if (shift >= 32) return ERR_RANGE;
+for (size_t i = 0; i < in_len; i++) { out[i] = (uint8_t)(in[i] ^ (uint8_t)(key[i & 3u])); }
+```
+Zero UB holds without `-fno-strict-aliasing -fwrapv` assumptions; the win is measured per Procedure D.
+
+
 1. Strict C17: `-std=c17 -Wall -Wextra -Werror`, fixed-width `<stdint.h>` types and `size_t`; signed overflow never relied on (unsigned cast or pre-checked bounds before add/mul).
 2. Shift and copy UB banned: counts validated below operand width, no left-shift of negative signed values, `memcpy`/`memmove` only after null/length/capacity guards (NULL forbidden even at length 0).
 3. Size diet enforced: `-Os` plus section garbage collection, binary under 131 KB, no `printf`/stdio formatting in cores (tiny fixed-buffer formatters instead), `static const` tables, largest-first struct packing.

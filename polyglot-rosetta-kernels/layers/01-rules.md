@@ -18,5 +18,10 @@
 - Ban `NaN` and `Infinity` from results (they are not valid JSON). Sort object keys lexicographically when serializing. Return only JSON-native primitives: int, bool, str, list/as array, dict/as object.
 - For CRC/hash kernels over text, define the byte encoding explicitly (UTF-8 bytes) and test with the standard check values before trusting any port.
 
-## Law 5: Zero Dependencies and Purity (MANDATORY)
+## Law 5: Zero Dependencies and Purity (MANDATORY)## Law 6: Uni v1.0 Kernel Bridge (unic, uni_*, contracts, soa)
+- The Uni kernel surface is checked with `unic` (canonical name) and graded by `unic test --all-targets` byte-identical output across `ts`/`c` (plus `rust`/`wasm` where available). Runtime symbols are `uni_*`; never emit `ss_*` symbols. Primary source is `.uni`; `.uni.ts` is the lossless strict-TS twin (`unic convert --to uni|uni.ts --verify`, then re-check: converted native loops/record literals can be refused in kernel, so ship the verified form).
+- Contracts travel across the port: Uni `requires` bounds (entry guards in `.uni.ts` kernel code) pin loop bounds and index ranges identically in Python, TypeScript, and Uni, so the vector set (empty, zero, negatives, boundaries, ties) exercises the same preconditions everywhere. State machines port as explicit state enums plus exhaustive matching (Uni `machine` is Wave-2; live kernel form is a `_tag`/scalar-tag enum, verified in OM when proof is required), never as boolean flags that diverge per language.
+- Columnar layout (Wave-2 `soa [T]`): until admitted, port hot tables as parallel flat columns (one `xs`, one `ys`, one `hs` array) with a single counted loop and zero per-row allocation in every language; semantics (division, remainder, u32 masking, sort order) stay pinned per Laws 1 to 4 so columns cannot drift.
+
+
 - Python stdlib only; TypeScript zero imports beyond the kernel itself. `solve(inp)` style entry points are pure: no input mutation, no globals written, no I/O. Zero U+2014 em dashes anywhere.

@@ -2,7 +2,7 @@
   "schema": "mogos.incoda/2.1",
   "id": "incoda_01a257d49c6f76cc815f7a7fed0946fc",
   "slug": "unistruct-starscript",
-  "title": "Unistruct & Starscript (.uni / .uni.ts / .ss.ts)",
+  "title": "Uni v1.0 Unistruct (.uni / .uni.ts, unic)",
   "version": "2.0.0",
   "domain": "compilers_languages",
   "oracle_kind": "unic_parity",
@@ -10,8 +10,8 @@
     "meta-muse/muse-ember-1.1"
   ],
   "token_budget": 15000,
-  "actual_tokens_est": 4468,
-  "byte0_sha256": "da152c7909d96a9f9e58c7d18123a7d09c837557e9d9c3f73818e6833553273d",
+  "actual_tokens_est": 8572,
+  "byte0_sha256": "243e06a3afba8f4e452f308f287afeed270601b320d2cf6a870c322b0e8da10f",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
   "status": "verified",
@@ -28,5 +28,5 @@
     "V2-07 BenchGen"
   ],
   "tier": "full",
-  "layers_sha256": "da152c7909d96a9f9e58c7d18123a7d09c837557e9d9c3f73818e6833553273d"
+  "layers_sha256": "243e06a3afba8f4e452f308f287afeed270601b320d2cf6a870c322b0e8da10f"
 }

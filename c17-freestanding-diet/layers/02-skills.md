@@ -14,7 +14,13 @@
 - Addition: `if (b > UINT32_MAX - a)` style pre-checks, or widen to `uint64_t` and range-check. Multiplication: divide-check (`if (a != 0 && b > MAX / a)`) or widen with a range check.
 - Shifts: assert `count < width` at the API boundary; widen operands to at least the shift target width before shifting; never shift signed negatives left. Hostile-input tests: maximum lengths, counts at width-1/width/width+1, zero lengths, null-with-zero-length calls.
 
-## Procedure D: Size and Performance Measurement
+## Procedure D: Size and Performance Measurement## Procedure E: Uni Contract to C17 (generated kernels)
+1. Read the Uni `requires`/`ensures` clauses as the C contract: precondition bounds, postcondition ranges. Port them verbatim into the C header comment and the entry guards.
+2. Generate or write C17 with the same shape: caller buffers, validated lengths, unsigned wrap only where intended. Confirm no signed-overflow, shift-width, or strict-aliasing UB under `-fsanitize=address,undefined` test builds.
+3. Verify `uni_*` symbol naming at the boundary (`nm` or header grep) and run the four-target parity discipline from `unistruct-starscript` (`unic test --all-targets --require-exit-zero`) when the kernel originates in Uni.
+4. Measure size and latency (Procedure D). A contract that elides a check must show the size or latency win; otherwise keep the check.
+
+
 1. Record baseline: binary size (`size`/`stat`) and median latency over repeated runs (at least 10, `hyperfine` or equivalent), tests green.
 2. Apply one optimization (flag change, table removal, layout repack, formatter swap).
 3. Re-measure: keep the change only with at least 5 percent median latency drop (`p < 0.01`) or a size reduction, and all tests passing. Revert otherwise; a slower or larger "optimization" is a regression.

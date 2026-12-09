@@ -1,6 +1,6 @@
 # Layer 4: Many-Shot Contrastive Exemplars and Pre-Flight Anchor (unic)
 
-Every RIGHT block below passes `unic check`. Copy the shape, change only the constants the prompt fixes, and keep the bound and read discipline intact.
+Every RIGHT block below passes `unic check` in kernel (`.uni.ts` exemplars) or in the stated native `.uni` form, as marked. Copy the shape, change only the constants the prompt fixes, and keep the bound and read discipline intact.
 
 ## Exemplar A: sum of odds up to n (literal bound with break)
 WRONG (refused SSC7007):
@@ -154,9 +154,83 @@ export function main(n: number): number {
 }
 ```
 
+## Exemplar G: native .uni kernel-admitted idioms (guard, defer, units, tail return, match, requires)
+RIGHT (native `.uni`, kernel profile; mixes only Law 7 kernel-admitted forms, no loops):
+```uni
+pub fn classify(n: number) -> number requires n >= 0 ensures true {
+  guard n >= 0 else { return 0; }
+  defer log(n);
+  let d = 50ms;
+  let cap = 4MiB;
+  let k = 100K;
+  match n { 0 => 0, _ => 1 }
+}
+pub fn log(x: number) -> number { return x; }
+pub fn main(n: number) -> number {
+  classify(n)
+}
+```
+Note: the counted loop stays in `.uni.ts` (Exemplars A to F); the native loop header is app-only today. Do not paste this file into kernel with spread, dot-variants, `soa`, `where`, or `machine` spellings (all Wave-2, Law 7).
+
+## Exemplar H: explicit state enum instead of boolean flags (Wave-2 `machine` live equivalent)
+WRONG (ad-hoc booleans; kernel `.uni.ts` has no state proof):
+```ts
+export function main(n: number): number {
+  let started: boolean = false;
+  let finished: boolean = false;
+  if (n > 0) { started = true; }
+  if (started) { finished = true; }
+  if (finished) { return 2; }
+  return 0;
+}
+```
+RIGHT (kernel `.uni.ts`, explicit state tag as a scalar string (kernel `let` may hold only scalars, SSC7006; a tagged-union value in a mutable local is refused, and a unit-variant union trips a C emitter defect); add a sibling `.om` model when proof is required):
+```ts
+export function phaseOf(n: number): string {
+  let tag: string = "Idle";
+  if (n > 0) { tag = "Run"; }
+  if (n > 10) { tag = "Done"; }
+  return tag;
+}
+export function main(n: number): number {
+  const tag: string = phaseOf(n);
+  if (tag === "Done") { return 2; }
+  if (tag === "Run") { return 1; }
+  return 0;
+}
+```
+Native `.uni` may declare the sum properly (`pub enum Phase { Idle, Run, Done }` is kernel-admitted as a declaration); construction and `is` narrowing stay app-only/Wave-2 today, so kernel builds keep the scalar tag.
+Wave-2 target shape (teach the intent, never emit into a live build): `machine Conn { states Idle Open Done; events go finish; transitions Idle->Open on go, Open->Done on finish; invariant ... }` lowered to the enum plus exhaustive transitions above and verified with `unic audit machines` / `om check`.
+
+## Exemplar I: columnar hot loop (Wave-2 `soa [T]` live equivalent)
+RIGHT (kernel `.uni.ts`; parallel flat columns, one counted loop, zero per-row allocation):
+```ts
+export function main(n: number): number {
+  const xs: number[] = [2, 5, 8, 11, 14, 17];
+  const hs: number[] = [1, 1, 2, 2, 3, 3];
+  let total: number = 0;
+  for (let i = 0; i < xs.length; i++) {
+    const x: number = xs[i] ?? 0;
+    const h: number = hs[i] ?? 0;
+    if (x >= n) { total += x * h; }
+  }
+  return total;
+}
+```
+Wave-2 target shape: `let rows: soa [Row] = ...` with `Row { x, h }` columns; until admitted, keep the columns as parallel flat arrays and name the intended `soa` layout in a comment.
+
+## Exemplar J: pipeline and contracts (native .uni admitted, .uni.ts downgrade)
+RIGHT (native `.uni`, kernel-admitted pipeline):
+```uni
+pub fn dbl(x: number) -> number { return x * 2; }
+pub fn main(n: number) -> number { return n |> dbl(_); }
+```
+WRONG (`.uni.ts` kernel refuses `|>` with SSC2124): write the downgrade `return dbl(n);` in `.uni.ts`. Contracts travel the same way: `requires`/`ensures` in native `.uni`, an entry guard plus break in `.uni.ts` (Exemplar G).
+
 ## Pre-Flight Anchor (check before emitting)
-1. Bound is `.length` of a local literal or a literal `<= 1024` with an immediate break guard; no runtime bound, no named cap, no `10000`.
+1. Bound is `.length` of a local literal or a literal `<= 1024` with an immediate break guard; no runtime bound, no named cap, no `10000`. Native `.uni` loops only under `app/v1/0.1`.
 2. Every scalar read under a `.length` loop uses `const v: number = xs[i] ?? 0;`; no `!== undefined` test on any scalar or record.
 3. No `===` on aggregates, no long string `||` chains, no `any`/`var`/`eval`, explicit types everywhere.
 4. Result is computed from the input `n` on every run; mentally test low, middle, and miss inputs.
-5. Exactly one fenced typescript block when the prompt asks for one; zero em dashes, zero timestamps, zero host paths.
+5. Profile check: every Uni v1.0 idiom used is kernel-admitted or labelled app-only/Wave-2 with a live downgrade emitted (Law 7). One `unic check` run done.
+6. Exactly one fenced typescript block when the prompt asks for one; zero em dashes, zero timestamps, zero host paths.

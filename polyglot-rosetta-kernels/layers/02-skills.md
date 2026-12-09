@@ -15,5 +15,10 @@
 - Numeric ascending sort without mutation: copy the input, sort the copy with comparator `(a, b) => a - b`, return the copy. Python equivalent: `sorted(xs)` (never `xs.sort()` on caller data).
 - Euclidean remainder for positive modulus `m`: `((a % m) + m) % m` in TypeScript; `a % m` in Python already yields a non-negative result for positive `m`. Test negative dividends and exact multiples (remainder `0`).
 
-## Procedure D: Divergence Hunt
+## Procedure D: Divergence Hunt## Procedure E: Porting a Uni Kernel (four-target parity)
+1. Pin the Uni contract first: `requires` bounds, loop shapes (`.length` with `?? 0` reads, or literal bound with break), state enum, column layout. Write the semantics table (Procedure A) against the Uni source.
+2. Port to Python and TypeScript with the same pinned semantics; keep Uni as the parity oracle (`unic test --all-targets --targets ts,c --require-exit-zero`).
+3. Run the canonical vectors in every language including boundary and tie cases; outputs must be byte-identical. Profile honesty: app-only Uni shapes (record spread, mutable arrays, generics, dot-variants) downgrade to kernel forms before porting (see `unistruct-starscript` Law 7).
+
+
 - If outputs differ, bisect by value class: sign (negatives, `-0`), magnitude (32-bit overflow, large ints), ordering (ties, string-vs-numeric sort), formatting (float repr, key order). Fix the semantic, not the test vector. Re-run the full vector set in all languages after every fix.

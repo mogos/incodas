@@ -28,5 +28,11 @@ For `forall`: list every index and name a reachable state where its antecedent i
 4. Twin (only if asked): copy the grab action, flip exactly one coupled field write, keep the `is_none` guard, `expects refute` the sync claim.
 5. Sets/rings: guard `push` with `not full(r)` and `front`/`pop` with `not empty(r)`; read membership with `contains` / `v in {...}`.
 
-## Project form (.om/)
+## Project form (.om/)## Procedure E: Uni Contract / Machine to OM Extraction
+1. Collect every `requires` (precondition) and `ensures` (postcondition) from the Uni signatures; list the variables, bounds, and state enums they mention.
+2. Declare bounded domains (`0..HI`, ordered state enums) wide enough to falsify each claim by one value; write actions for each Uni transition/event with disjoint simultaneous writes.
+3. Emit claims: `requires` bounds as `always`, `ensures` as `step` (prime = post-state) or `always` over the postcondition predicate, FSM invariants as `always`. Parenthesize all operands (Law 4).
+4. Add a twin only when asked: weaken exactly the guard the claim bounds, keep the domain-bounds guard (Law 6). Run `om check --with-twins --json` until CLOSED with zero vacuous claims.
+
+
 A project directory holds `.om/OM.json` (manifest plus `code_sha`), `.om/*.om`, `.om/expected.jsonl`, `.om/ANCHORS.md`, `.om/RULESET.md`. Check it with `om check .om/ --json`.

@@ -118,7 +118,22 @@ claim deadline within 2 (st == 2)
 ```
 Notes: one fairness line immediately after `model`; every temporal operand parenthesized; `st == 3` is stable because no action leaves it.
 
-## Pre-Flight Anchor (check before emitting)
+## Pre-Flight Anchor (check before emitting)## Exemplar G: Uni FSM Contract Extracted to OM (machine live equivalent)
+RIGHT (model the Uni `machine` intent here; the Uni side keeps the enum plus exhaustive `match`):
+```om
+om 0.1
+model conn_machine
+type St = ordered { Idle, Open, Done }
+var st: St = Idle
+var n: 0..11 = 0
+action go when st == Idle then st := Open
+action finish when st == Open and n > 10 then st := Done, n := 11
+claim never_skip always (st != Done or n > 10)
+claim mono step (st' >= st)
+```
+Notes: ordered enum because claims order states; `n` domain widened to `0..11` so `never_skip` is falsifiable; Uni `requires n > 10` on the finish transition extracts to the guard plus claim above. Full Uni idiom law: `unistruct-starscript` Layer 1 Law 7.
+
+
 1. Line 1 `om 0.1`, line 2 `model <name>`, no `depth`, no retired keywords, no reserved word used as a name.
 2. Every `always` claim is falsifiable (widened domain or correlated vars); every action tuple fires from `initially`.
 3. All claim operands parenthesized; primes only in `step`; temporal claims have exactly one fairness line and reachable triggers.

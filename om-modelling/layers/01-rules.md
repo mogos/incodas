@@ -32,7 +32,12 @@ Follow every law on the first pass. WRONG lines are refused or fail closure; RIG
 - Temporal triggers: `eventually (P)` / `within K (P)` needs an initial state with `not P`; `always (P implies eventually (Q))` needs `P` reachable; `(P) weak_until (Q)` needs a reachable `not P and not Q` state (for example past `Q`).
 - Reachability: every action and every parameter tuple must fire at least once from `initially`. If an action can never fire, fix its guard or remove it; uncovered actions refuse closure.
 
-## Law 6: Twins, records, options, sets, rings and pure helpers
+## Law 6: Twins, records, options, sets, rings and pure helpers## Law 7: Uni v1.0 Bridge (requires/ensures extraction, machine to OM)
+- Uni `requires` / `ensures` clauses (see `unistruct-starscript` Law 7) extract directly into OM: translate each `requires` bound into a domain widening plus an `always` safety claim, and each `ensures` postcondition into a `step` or `always` claim over pre/post vars. Keep domains finite: a contract over an unbounded int becomes a bounded segment (`0..HI`) with the cap falsifiable by one widened value (anti-vacuity, Law 5).
+- Wave-2 Uni `machine` FSMs (explicit states/events/transitions/invariants) map one-to-one to OM models: states become an ordered enum type, events become actions with pre-state guards, transitions become simultaneous updates, invariants become `always` claims. Today the live path is the reverse: write the `.om` model here, verify with `om check --with-twins --json`, then emit the Uni enum plus exhaustive `match` (never boolean flags).
+- Uni runtime symbols are `uni_*` (never `ss_*`); the compiler is `unic`. When a Uni file references model state, name the OM model and claim in a comment so `unic om-emit --check` and `om check` stay in lockstep.
+
+
 - Format: `twin <name> { action <base> ... } expects refute <claim>`. Inline twins target ONLY finite safety claims (`always` / `step` / `never_stuck`), NEVER temporal claims.
 - CRITICAL twin guard law: in a `twin` that modifies a bounded `v: LO..HI`, ALWAYS keep a domain-bounds guard (`v < HI` / `v > LO`) in the twin `when` clause so the checker refutes the claim instead of hitting a domain escape. WRONG: twin `inc` with guard `c < 4` removed entirely. RIGHT: keep `c < 4` (the domain max) so `c` reaches 4 and refutes `c <= 3` inside the domain.
 - Dynamic updates: write variables from live state (`acked := epoch`), not constants, so the twin actually diverges from the base model.
