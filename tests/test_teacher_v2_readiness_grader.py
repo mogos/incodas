@@ -14,6 +14,7 @@ import importlib.util
 import json
 import os
 import pathlib
+import random
 import subprocess
 import sys
 import tempfile
@@ -359,6 +360,296 @@ class CliTests(unittest.TestCase):
             receipt = json.loads(proc.stdout)
             self.assertEqual(receipt["verdict"], "reject")
             self.assertIn("corpus_hash_mismatch", receipt["reason_codes"])
+
+
+ORACLE_SCRIPT = ROOT / "evals" / "teacher_oracle_grader.py"
+ORACLE = _load_module("teacher_oracle_grader_for_readiness", ORACLE_SCRIPT)
+
+
+def _gate_at_rate(rows, rate, threshold):
+    """Clean gate whose recorded pass rate sits at ``rate`` (6dp rounding)."""
+    rounded = round(float(rate), 6)
+    gate = make_gate(rows, ok=True, exit_code=0, pass_rate=rounded)
+    gate["gates"]["oracle_pass_rate"]["passed"] = rounded >= threshold
+    gate["gates"]["oracle_pass_rate"]["pass_rate"] = rounded
+    return gate
+
+
+def _seeded_rows(n, label="seed"):
+    rows = []
+    for i in range(n):
+        rows.append(make_row(
+            "s-%s-%03d" % (label, i),
+            "alpha-pack" if i % 2 == 0 else "zeta-pack",
+            "dev" if i % 2 == 0 else "train",
+            "Seeded %s prompt %d about a distinct topic." % (label, i),
+        ))
+    return rows
+
+
+def _verdict_rank(verdict):
+    return {"reject": 0, "revise": 1, "ready": 2}[verdict]
+
+
+class BoundaryAndMonotonicityTests(unittest.TestCase):
+    def test_pass_rate_exact_threshold_and_one_micro_below(self):
+        rows = clean_rows()
+        card = make_card(rows)
+        e2e = make_e2e(rows, card)
+        cases = [(0.9, 0.9, 0.899999), (0.95, 0.95, 0.949999),
+                 (0.5, 0.5, 0.499999), (1.0, 1.0, 0.999999), (0.0, 0.0, None)]
+        for threshold, at, below in cases:
+            with self.subTest(threshold=threshold):
+                ready = GRADER.grade_readiness(
+                    _gate_at_rate(rows, at, threshold), card, e2e,
+                    corpus_rows=rows, min_pass_rate=threshold)
+                self.assertEqual(ready["verdict"], "ready", ready["reason_codes"])
+                self.assertEqual(ready["exit_code"], 0)
+                self.assertEqual(ready["gate"]["oracle_pass_rate"], round(at, 6))
+                if below is not None:
+                    low = GRADER.grade_readiness(
+                        _gate_at_rate(rows, below, threshold), card, e2e,
+                        corpus_rows=rows, min_pass_rate=threshold)
+                    self.assertEqual(low["verdict"], "revise", low["reason_codes"])
+                    self.assertEqual(low["exit_code"], 1)
+                    self.assertIn("low_pass_rate", low["reason_codes"])
+                    self.assertNotIn("empty_corpus", low["reason_codes"])
+
+    def test_pass_rate_clearly_above_and_clearly_below_default(self):
+        rows = clean_rows()
+        card = make_card(rows)
+        e2e = make_e2e(rows, card)
+        above = GRADER.grade_readiness(_gate_at_rate(rows, 1.0, 0.9), card, e2e, corpus_rows=rows)
+        self.assertEqual((above["verdict"], above["exit_code"]), ("ready", 0))
+        floor = GRADER.grade_readiness(_gate_at_rate(rows, 0.0, 0.9), card, e2e, corpus_rows=rows)
+        self.assertEqual((floor["verdict"], floor["exit_code"]), ("revise", 1))
+        self.assertIn("low_pass_rate", floor["reason_codes"])
+
+    def test_monotonicity_pass_rate_improvement_never_worsens_verdict(self):
+        rows = clean_rows()
+        card = make_card(rows)
+        e2e = make_e2e(rows, card)
+        ranks = []
+        for rate in (0.0, 0.25, 0.499999, 0.5, 0.75, 0.899999, 0.9, 0.99, 1.0):
+            gate = _gate_at_rate(rows, rate, 0.9)
+            frozen = copy.deepcopy((gate, card, e2e, rows))
+            result = GRADER.grade_readiness(gate, card, e2e, corpus_rows=rows)
+            self.assertEqual((gate, card, e2e, rows), frozen)
+            ranks.append(_verdict_rank(result["verdict"]))
+        self.assertEqual(ranks, sorted(ranks))
+        self.assertEqual(ranks[0], 1)  # revise at floor, never reject for rate alone
+        self.assertEqual(ranks[-1], 2)
+
+    def test_min_records_boundary_exact_below_and_above(self):
+        for n in (1, 2, 3, 4, 5):
+            rows = _seeded_rows(n, label="n%d" % n)
+            card = make_card(rows)
+            result = GRADER.grade_readiness(
+                make_gate(rows), card, make_e2e(rows, card),
+                corpus_rows=rows, min_records=3)
+            with self.subTest(n=n):
+                if n < 3:
+                    self.assertEqual(result["verdict"], "revise")
+                    self.assertIn("small_corpus", result["reason_codes"])
+                else:
+                    self.assertEqual(result["verdict"], "ready", result["reason_codes"])
+        rows = _seeded_rows(1, label="tiny")
+        card = make_card(rows)
+        zero_min = GRADER.grade_readiness(
+            make_gate(rows), card, make_e2e(rows, card), corpus_rows=rows, min_records=0)
+        self.assertEqual(zero_min["verdict"], "ready")
+
+    def test_empty_inputs_fail_closed_never_ready(self):
+        missing = GRADER.grade_readiness(None, None, None)
+        self.assertEqual(missing["verdict"], "reject")
+        for code in ("missing_gate_report", "missing_dataset_card"):
+            self.assertIn(code, missing["reason_codes"])
+        self.assertIn("missing_e2e_receipt", missing["reasons"])
+        hollow = GRADER.grade_readiness({}, {}, {})
+        self.assertEqual(hollow["verdict"], "reject")
+        for code in ("malformed_gate_report", "malformed_dataset_card", "malformed_e2e_receipt"):
+            self.assertIn(code, hollow["reason_codes"])
+        empty_rows = []
+        empty_card = make_card(empty_rows)
+        empty = GRADER.grade_readiness(
+            make_gate(empty_rows, pass_rate=1.0), empty_card, make_e2e(empty_rows, empty_card),
+            corpus_rows=empty_rows, min_records=0)
+        self.assertEqual(empty["verdict"], "reject")
+        self.assertIn("empty_corpus", empty["reason_codes"])
+        rows = clean_rows()
+        card = make_card(rows)
+        no_rows = GRADER.grade_readiness(make_gate(rows), card, make_e2e(rows, card), corpus_rows=[])
+        self.assertEqual(no_rows["verdict"], "reject")
+        self.assertIn("empty_corpus", no_rows["reason_codes"])
+
+    def test_malformed_inputs_fail_closed_with_sorted_reasons(self):
+        rows = clean_rows()
+        card = make_card(rows)
+        e2e = make_e2e(rows, card)
+        for bad in ("nope", 123, 4.5, [1, 2], True):
+            with self.subTest(bad=repr(bad)):
+                result = GRADER.grade_readiness(bad, bad, bad, corpus_rows=bad)
+                self.assertEqual(result["verdict"], "reject")
+                self.assertEqual(result["reasons"], sorted(set(result["reasons"])))
+                self.assertTrue(GRADER.verify_receipt(result))
+        for bad_corpus in ("nope", 123, [1, 2], [{"id": "x-1"}]):
+            with self.subTest(corpus=repr(bad_corpus)):
+                result = GRADER.grade_readiness(make_gate(rows), card, e2e, corpus_rows=bad_corpus)
+                self.assertEqual(result["verdict"], "reject")
+                self.assertIn("malformed_corpus", result["reason_codes"])
+
+    def test_invalid_threshold_parameters_raise_valueerror(self):
+        rows = clean_rows()
+        card = make_card(rows)
+        e2e = make_e2e(rows, card)
+        for kwargs in ({"min_pass_rate": -1e-9}, {"min_pass_rate": 1.000001},
+                       {"min_pass_rate": True}, {"min_pass_rate": "0.9"},
+                       {"min_pass_rate": None}):
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaisesRegex(ValueError, "min_pass_rate"):
+                    GRADER.grade_readiness(make_gate(rows), card, e2e, **kwargs)
+        for kwargs in ({"min_records": -1}, {"min_records": 1.5},
+                       {"min_records": True}, {"min_records": "3"}):
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaisesRegex(ValueError, "min_records"):
+                    GRADER.grade_readiness(make_gate(rows), card, e2e, **kwargs)
+        ok = GRADER.grade_readiness(make_gate(rows), card, e2e, corpus_rows=rows,
+                                    min_pass_rate=1.0, min_records=0)
+        self.assertEqual(ok["verdict"], "ready")
+
+    def test_absolute_host_paths_stripped_and_no_emdash_in_receipts(self):
+        rows = clean_rows()
+        gate = make_gate(rows)
+        gate["inputs"] = ["/abs/host/secret/teacher_corpus_v2.jsonl", r"C:\host\secret\other.jsonl"]
+        card = make_card(rows, corpus_file="/home/alice/private/teacher_corpus_v2.jsonl")
+        e2e = make_e2e(rows, card)
+        e2e["corpus_file"] = "/srv/secret/teacher_corpus_v2.jsonl"
+        e2e.pop("receipt_hash")
+        e2e["receipt_hash"] = _sha_text(_canonical(e2e))
+        result = GRADER.grade_readiness(gate, card, e2e, corpus_rows=rows)
+        self.assertEqual(result["verdict"], "ready", result["reason_codes"])
+        rendered = GRADER.render_receipt(result)
+        self.assertNotIn("\u2014", rendered)
+        self.assertNotIn("/abs/host", rendered)
+        self.assertNotIn(r"C:\host", rendered)
+        self.assertNotIn("alice", rendered)
+        self.assertNotIn(str(ROOT), rendered)
+        self.assertEqual(result["card"]["corpus_file"], "teacher_corpus_v2.jsonl")
+        self.assertIn("teacher_corpus_v2.jsonl", result["gate"]["inputs"])
+        for path_value in result["gate"]["inputs"]:
+            self.assertNotIn("/", path_value)
+            self.assertNotIn("\\", path_value)
+        # Revise and reject receipts obey the same hygiene.
+        for args in ((make_gate(rows), make_card(rows), None), (None, None, None)):
+            text = GRADER.render_receipt(GRADER.grade_readiness(*args, corpus_rows=rows))
+            self.assertNotIn("\u2014", text)
+            self.assertNotIn(str(ROOT), text)
+
+    def test_deterministic_tie_ordering_insertion_order_invariance(self):
+        rows = clean_rows()
+        card = make_card(rows)
+        e2e = make_e2e(rows, card)
+        gate_a = make_gate(rows, ok=False, exit_code=1, dup_ids=["t-003", "t-001", "t-003"])
+        gate_b = make_gate(rows, ok=False, exit_code=1, dup_ids=["t-001", "t-003"])
+        ra = GRADER.grade_readiness(gate_a, card, e2e, corpus_rows=rows)
+        rb = GRADER.grade_readiness(gate_b, card, e2e, corpus_rows=rows)
+        self.assertEqual(ra["duplicates"]["ids"], ["t-001", "t-003"])
+        self.assertEqual(GRADER.render_receipt(ra), GRADER.render_receipt(rb))
+        card_rev = copy.deepcopy(card)
+        card_rev["per_pack"] = dict(reversed(list(card["per_pack"].items())))
+        card_rev["per_split"] = dict(reversed(list(card["per_split"].items())))
+        rc = GRADER.grade_readiness(make_gate(rows), card_rev, e2e, corpus_rows=rows)
+        rd = GRADER.grade_readiness(make_gate(rows), card, e2e, corpus_rows=list(reversed(rows)))
+        ready = GRADER.grade_readiness(make_gate(rows), card, e2e, corpus_rows=rows)
+        self.assertEqual(GRADER.render_receipt(rc), GRADER.render_receipt(ready))
+        self.assertEqual(GRADER.render_receipt(rd), GRADER.render_receipt(ready))
+
+    def test_stable_repeated_grading_and_tamper_detection(self):
+        rows = clean_rows()
+        card = make_card(rows)
+        args = (make_gate(rows), card, make_e2e(rows, card))
+        renders = {GRADER.render_receipt(GRADER.grade_readiness(
+            *copy.deepcopy(args), corpus_rows=copy.deepcopy(rows))) for _ in range(5)}
+        self.assertEqual(len(renders), 1)
+        result = json.loads(renders.pop())
+        self.assertTrue(GRADER.verify_receipt(result))
+        for field, value in (("verdict", "reject"), ("min_pass_rate", 0.0)):
+            tampered = copy.deepcopy(result)
+            tampered[field] = value
+            self.assertFalse(GRADER.verify_receipt(tampered), field)
+
+    def test_seeded_fuzz_matches_independent_oracle_and_is_stable(self):
+        rng = random.Random(20240229)
+        rate_choices = [0.0, 0.25, 0.499999, 0.5, 0.75, 0.899999, 0.9, 0.95, 1.0]
+        for case in range(120):
+            n = rng.randint(1, 6)
+            threshold = rng.choice([0.0, 0.5, 0.9, 1.0])
+            min_records = rng.choice([0, 1, 3])
+            rate = rng.choice(rate_choices)
+            rows = _seeded_rows(n, label="f%d" % case)
+            card = make_card(rows)
+            gate = _gate_at_rate(rows, rate, threshold)
+            e2e = make_e2e(rows, card)
+            # Independent spec oracle: ready iff rate meets threshold,
+            # corpus non-empty and at least min_records; else revise.
+            expected = "ready" if (round(rate, 6) >= threshold and n >= min_records) else "revise"
+            first = GRADER.grade_readiness(gate, card, e2e, corpus_rows=rows,
+                                           min_pass_rate=threshold, min_records=min_records)
+            second = GRADER.grade_readiness(copy.deepcopy(gate), copy.deepcopy(card),
+                                            copy.deepcopy(e2e), corpus_rows=copy.deepcopy(rows),
+                                            min_pass_rate=threshold, min_records=min_records)
+            self.assertEqual(first["verdict"], expected,
+                             (case, n, rate, threshold, min_records, first["reason_codes"]))
+            self.assertEqual(GRADER.render_receipt(first), GRADER.render_receipt(second))
+            self.assertNotIn("\u2014", GRADER.render_receipt(first))
+
+
+class OracleBoundaryTests(unittest.TestCase):
+    def test_oracle_rc_boundary_values(self):
+        cases = [(0, "pass"), (1, "fail"), (-1, "fail"), (True, "corrupt")]
+        for rc, expected in cases:
+            base = make_row("o-rc", "alpha-pack", "dev", "Boundary prompt for rc.", True)
+            base["oracle_rc"] = rc
+            base["trajectory_hash"] = _traj_hash(base)
+            with self.subTest(rc=rc):
+                self.assertEqual(ORACLE.classify_record(base)["verdict"], expected)
+
+    def test_oracle_hash_length_boundary(self):
+        row = make_row("o-hash", "alpha-pack", "dev", "Boundary prompt for hash.")
+        for length, fragments in ((63, ("invalid_hash_format:trajectory_hash",)),
+                                  (65, ("invalid_hash_format:trajectory_hash",)),
+                                  (64, ("hash_mismatch",))):
+            tampered = dict(row, trajectory_hash="a" * length)
+            verdict = ORACLE.classify_record(tampered)
+            with self.subTest(length=length):
+                self.assertEqual(verdict["verdict"], "corrupt")
+                for fragment in fragments:
+                    self.assertIn(fragment, verdict["reasons"])
+        self.assertEqual(ORACLE.classify_record(row)["verdict"], "pass")
+
+    def test_oracle_empty_and_malformed_inputs(self):
+        for bad in (None, "text", 7, [1, 2], {}):
+            with self.subTest(bad=repr(bad)):
+                self.assertEqual(ORACLE.classify_record(bad)["verdict"], "corrupt")
+        empty = ORACLE.evaluate_rows([])
+        self.assertEqual(empty["counts"], {"pass": 0, "fail": 0, "corrupt": 0, "total": 0})
+        self.assertTrue(empty["ok"])
+        text = ORACLE.render_report(empty)
+        self.assertNotIn("\u2014", text)
+        self.assertNotIn(str(ROOT), text)
+
+    def test_oracle_deterministic_ordering_and_monotonic_improvement(self):
+        rows = clean_rows()
+        items = [("rows.jsonl", i + 1, r) for i, r in enumerate(rows)]
+        forward = ORACLE.render_report(ORACLE.evaluate_rows(items))
+        backward = ORACLE.render_report(ORACLE.evaluate_rows(list(reversed(items))))
+        self.assertEqual(forward, backward)
+        fail_row = make_row("o-mono", "alpha-pack", "dev", "Monotonic oracle prompt.", False)
+        pass_row = make_row("o-mono", "alpha-pack", "dev", "Monotonic oracle prompt.", True)
+        self.assertEqual(ORACLE.classify_record(fail_row)["verdict"], "fail")
+        self.assertEqual(ORACLE.classify_record(pass_row)["verdict"], "pass")
+        tampered = dict(pass_row, trajectory_hash="0" * 64)
+        self.assertEqual(ORACLE.classify_record(tampered)["verdict"], "corrupt")
 
 
 if __name__ == "__main__":
