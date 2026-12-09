@@ -1,18 +1,18 @@
 {
   "schema": "mogos.design-and-rsi-eval-suite/1",
-  "ts": "2026-12-09T01:09:11.478929+00:00",
+  "ts": "2026-12-09T01:16:17.729535+00:00",
   "design_evals": {
     "surfaces_evaluated": 2,
-    "all_pass": false,
-    "mean_score_10": 9.54,
+    "all_pass": true,
+    "mean_score_10": 10.0,
     "surfaces": [
       {
         "surface": "emberfab-command-center-18421",
         "path": "/data/.worktrees/universe-wo-mogos-01721-r3-main-full/11-COLLECTIVE/collective-autonomy/emberfab/dashboard/index.html",
-        "passed_checks": 10,
+        "passed_checks": 11,
         "total_checks": 11,
-        "score_10": 9.09,
-        "verdict": "NEEDS_FIX",
+        "score_10": 10.0,
+        "verdict": "PASS",
         "checks": [
           {
             "code": "D01",
@@ -59,7 +59,7 @@
           {
             "code": "D08",
             "label": "Accessibility & keyboard paths (skip-link, tablist, focus-visible, 44px touch)",
-            "passed": false,
+            "passed": true,
             "detail": ""
           },
           {
