@@ -1,0 +1,31 @@
+{
+  "schema": "mogos.incoda/2.1",
+  "id": "incoda_01a25810000070008000000000000023",
+  "slug": "systems-performance-profiling",
+  "title": "Systems Performance Profiling (#35): Measure First, Percentile Budgets and Proven Wins",
+  "version": "2.1.0",
+  "tier": "standard",
+  "domain": "systems_performance_profiling",
+  "oracle_kind": "json_schema",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "token_budget": 8000,
+  "actual_tokens_est": 5438,
+  "byte0_sha256": "e77fcbcb13285923813c767c54f77bd7ce4b81d41fb94970f1ef2cfc123c95e1",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "candidate",
+  "metrics": {
+    "baseline_dev_pass": null,
+    "adapted_dev_pass": null,
+    "baseline_unseen_pass": null,
+    "adapted_unseen_pass": null,
+    "lift_pp": null,
+    "last_eval_ts": null
+  },
+  "used_by": [
+    "Systems Performance Profiling (#35)"
+  ],
+  "layers_sha256": "e77fcbcb13285923813c767c54f77bd7ce4b81d41fb94970f1ef2cfc123c95e1"
+}

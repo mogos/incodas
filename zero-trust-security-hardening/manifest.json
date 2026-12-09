@@ -1,0 +1,30 @@
+{
+  "schema": "mogos.incoda/2.1",
+  "slug": "zero-trust-security-hardening",
+  "title": "Zero Trust Security Hardening (#34): Deny by Default, Verify Explicitly, Least Privilege",
+  "version": "2.1.0",
+  "tier": "standard",
+  "domain": "zero_trust_security",
+  "oracle_kind": "json_schema",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "token_budget": 8000,
+  "actual_tokens_est": 6096,
+  "byte0_sha256": "05cb82bb2246b7bae2827ca01ae57932988add0850fd3e6b8a247a7a5b364083",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "candidate",
+  "metrics": {
+    "baseline_dev_pass": null,
+    "adapted_dev_pass": null,
+    "baseline_unseen_pass": null,
+    "adapted_unseen_pass": null,
+    "lift_pp": null,
+    "last_eval_ts": null
+  },
+  "used_by": [
+    "Zero Trust Security Hardening (#34)"
+  ],
+  "layers_sha256": "05cb82bb2246b7bae2827ca01ae57932988add0850fd3e6b8a247a7a5b364083"
+}

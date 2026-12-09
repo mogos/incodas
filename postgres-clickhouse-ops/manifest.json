@@ -1,0 +1,31 @@
+{
+  "schema": "mogos.incoda/2.1",
+  "id": "incoda_01a25804000070008000000000000021",
+  "slug": "postgres-clickhouse-ops",
+  "title": "Postgres ClickHouse Ops (#33): Plans, Pooling, Partitions and Proven Recovery",
+  "version": "2.1.0",
+  "tier": "standard",
+  "domain": "postgres_clickhouse_ops",
+  "oracle_kind": "json_schema",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "token_budget": 8000,
+  "actual_tokens_est": 7136,
+  "byte0_sha256": "b1df58fd4537fbf2da8c0a2b3d73c64ca70daacf392e54983a96850fe289a969",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "candidate",
+  "metrics": {
+    "baseline_dev_pass": null,
+    "adapted_dev_pass": null,
+    "baseline_unseen_pass": null,
+    "adapted_unseen_pass": null,
+    "lift_pp": null,
+    "last_eval_ts": null
+  },
+  "used_by": [
+    "Postgres ClickHouse Ops (#33)"
+  ],
+  "layers_sha256": "b1df58fd4537fbf2da8c0a2b3d73c64ca70daacf392e54983a96850fe289a969"
+}

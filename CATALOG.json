@@ -1,6 +1,6 @@
 {
   "schema": "mogos.incoda-catalog/2",
-  "pack_count": 31,
+  "pack_count": 35,
   "packs": [
     {
       "slug": "agent-tool-recovery",
@@ -602,6 +602,32 @@
       ]
     },
     {
+      "slug": "postgres-clickhouse-ops",
+      "title": "Postgres ClickHouse Ops (#33): Plans, Pooling, Partitions and Proven Recovery",
+      "version": "2.1.0",
+      "schema": "mogos.incoda/2.1",
+      "tier": "standard",
+      "has_layers": true,
+      "domain": "postgres_clickhouse_ops",
+      "oracle_kind": "json_schema",
+      "tokens_est": 7136,
+      "byte0_sha256": "b1df58fd4537fbf2da8c0a2b3d73c64ca70daacf392e54983a96850fe289a969",
+      "dev_tasks": 8,
+      "unseen_tasks": 8,
+      "status": "candidate",
+      "metrics": {
+        "baseline_dev_pass": null,
+        "adapted_dev_pass": null,
+        "baseline_unseen_pass": null,
+        "adapted_unseen_pass": null,
+        "lift_pp": null,
+        "last_eval_ts": null
+      },
+      "used_by": [
+        "Postgres ClickHouse Ops (#33)"
+      ]
+    },
+    {
       "slug": "property-fuzz-fortress",
       "title": "Deterministic Property-Based Parser and Codec Robustness Testing (5-Layer CachePack)",
       "version": "2.1.0",
@@ -711,6 +737,32 @@
       ]
     },
     {
+      "slug": "star-gateway-resilience",
+      "title": "Star Gateway Resilience (#32): Bounded Deadlines, Retries, Breakers and Shedding",
+      "version": "2.1.0",
+      "schema": "mogos.incoda/2.1",
+      "tier": "standard",
+      "has_layers": true,
+      "domain": "gateway_resilience",
+      "oracle_kind": "json_schema",
+      "tokens_est": 5643,
+      "byte0_sha256": "81de96c4d2ff491426f3aa136a04cc76de410a0a56529a5fbf9302af1383bbbc",
+      "dev_tasks": 6,
+      "unseen_tasks": 6,
+      "status": "candidate",
+      "metrics": {
+        "baseline_dev_pass": null,
+        "adapted_dev_pass": null,
+        "baseline_unseen_pass": null,
+        "adapted_unseen_pass": null,
+        "lift_pp": null,
+        "last_eval_ts": null
+      },
+      "used_by": [
+        "Star Gateway Resilience (#32)"
+      ]
+    },
+    {
       "slug": "star-unified-design",
       "title": "Mainstar & Star* Unified Design System (star-unified)",
       "version": "1.0.0",
@@ -764,6 +816,32 @@
         "unseen_ceiling": false
       },
       "used_by": []
+    },
+    {
+      "slug": "systems-performance-profiling",
+      "title": "Systems Performance Profiling (#35): Measure First, Percentile Budgets and Proven Wins",
+      "version": "2.1.0",
+      "schema": "mogos.incoda/2.1",
+      "tier": "standard",
+      "has_layers": true,
+      "domain": "systems_performance_profiling",
+      "oracle_kind": "json_schema",
+      "tokens_est": 5438,
+      "byte0_sha256": "e77fcbcb13285923813c767c54f77bd7ce4b81d41fb94970f1ef2cfc123c95e1",
+      "dev_tasks": 6,
+      "unseen_tasks": 6,
+      "status": "candidate",
+      "metrics": {
+        "baseline_dev_pass": null,
+        "adapted_dev_pass": null,
+        "baseline_unseen_pass": null,
+        "adapted_unseen_pass": null,
+        "lift_pp": null,
+        "last_eval_ts": null
+      },
+      "used_by": [
+        "Systems Performance Profiling (#35)"
+      ]
     },
     {
       "slug": "unistruct-starscript",
@@ -836,6 +914,32 @@
         "unseen_ceiling": false
       },
       "used_by": []
+    },
+    {
+      "slug": "zero-trust-security-hardening",
+      "title": "Zero Trust Security Hardening (#34): Deny by Default, Verify Explicitly, Least Privilege",
+      "version": "2.1.0",
+      "schema": "mogos.incoda/2.1",
+      "tier": "standard",
+      "has_layers": true,
+      "domain": "zero_trust_security",
+      "oracle_kind": "json_schema",
+      "tokens_est": 6096,
+      "byte0_sha256": "05cb82bb2246b7bae2827ca01ae57932988add0850fd3e6b8a247a7a5b364083",
+      "dev_tasks": 6,
+      "unseen_tasks": 6,
+      "status": "candidate",
+      "metrics": {
+        "baseline_dev_pass": null,
+        "adapted_dev_pass": null,
+        "baseline_unseen_pass": null,
+        "adapted_unseen_pass": null,
+        "lift_pp": null,
+        "last_eval_ts": null
+      },
+      "used_by": [
+        "Zero Trust Security Hardening (#34)"
+      ]
     }
   ]
 }

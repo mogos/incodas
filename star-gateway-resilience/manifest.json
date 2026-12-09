@@ -1,0 +1,31 @@
+{
+  "schema": "mogos.incoda/2.1",
+  "id": "incoda_01a257d49c707467bab197f26f275392",
+  "slug": "star-gateway-resilience",
+  "title": "Star Gateway Resilience (#32): Bounded Deadlines, Retries, Breakers and Shedding",
+  "version": "2.1.0",
+  "tier": "standard",
+  "domain": "gateway_resilience",
+  "oracle_kind": "json_schema",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "token_budget": 8000,
+  "actual_tokens_est": 5643,
+  "byte0_sha256": "81de96c4d2ff491426f3aa136a04cc76de410a0a56529a5fbf9302af1383bbbc",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "candidate",
+  "metrics": {
+    "baseline_dev_pass": null,
+    "adapted_dev_pass": null,
+    "baseline_unseen_pass": null,
+    "adapted_unseen_pass": null,
+    "lift_pp": null,
+    "last_eval_ts": null
+  },
+  "used_by": [
+    "Star Gateway Resilience (#32)"
+  ],
+  "layers_sha256": "81de96c4d2ff491426f3aa136a04cc76de410a0a56529a5fbf9302af1383bbbc"
+}
