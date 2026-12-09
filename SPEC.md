@@ -40,7 +40,7 @@ Every compiled `INCODA.md` MUST obey ALL six byte-level invariants:
 2. **LF (`\n`) line endings only** (zero `\r\n`), ending with exactly one trailing `\n`.
 3. **Byte-0 header:** Line 1 starts with `[INCODA-PREFIX: <slug> | v<ver> | ... | IMMUTABLE | PINNED_BYTE_0]`.
 4. **Footer:** Final non-empty line is `[INCODA-END]`.
-5. **Zero dynamic cache-busters:** No ISO timestamps/dates, no UUIDs, no `/data/.worktrees/`, `/data/tmp/`, `/home/`, or hostnames (`omo-nl-*`).
+5. **Zero dynamic cache-busters:** No ISO timestamps/dates, no UUIDs, no local worktree absolute paths, no local scratch absolute paths, no home-directory absolute paths, or hostnames (`omo-nl-*`).
 6. **Zero U+2014 em dashes** across `INCODA.md`, `layers/*.md`, `manifest.json`, and `bench/*.jsonl`.
 7. **Deterministic Hashes:** `manifest.json` pins `byte0_sha256` (`SHA-256` of `INCODA.md` bytes) and, when `layers/` is present, `layers_sha256` (`SHA-256` of canonical recompile). `validate` refuses any drift between `layers/` and `INCODA.md`.
 

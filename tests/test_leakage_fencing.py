@@ -88,12 +88,12 @@ def find_leaks(text):
     """
     findings = []
     for candidate in _workspace_candidates():
-        if candidate in text:
+        if candidate + "/" in text:
             findings.append("workspace absolute path: " + candidate)
     if "/root/" in text:
         findings.append("/root/ path")
     for candidate in _home_candidates():
-        if candidate in text:
+        if candidate + "/" in text:
             findings.append("home directory path: " + candidate)
     match = HOME_USER_RE.search(text)
     if match:

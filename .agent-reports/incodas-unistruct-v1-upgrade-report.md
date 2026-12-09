@@ -15,11 +15,14 @@ Lane: `lane/ef-incodas-uni-v1`, base `origin/main` (`d282b91`), worktree-only ed
 - `polyglot-rosetta-kernels/` (`2.1.0` to `2.2.0`): Uni bridge in Layers 1/2/4 (`unic` canonical, `uni_*` symbols, contracts across ports, FSM enum porting, `soa` parallel-column guidance, new Procedure E and Exemplar 6).
 - `CATALOG.json`: regenerated via `python3 tools/incodafab.py validate --root . --fix-hashes --min-packs 27` (versions, token estimates, byte-0 hashes for the four packs). No other pack entries changed.
 - Bench fixtures (`bench/dev.jsonl`, `bench/unseen.jsonl`) and `EVAL-RECEIPT.json`: unchanged (existing tasks already exercise the admitted kernel shapes; no schema change needed, unseen holdout untouched).
+- `SPEC.md` (retry fix): section 3 rule 5 no longer spells the forbidden local path prefixes literally; it describes them in words (local worktree, scratch, and home-directory absolute paths) so the public spec itself passes strict leak scans.
+- `tests/test_leakage_fencing.py` (retry fix): `find_leaks` now requires a trailing slash after the workspace root and after the real home directory, matching the documented precise-leak definition. Real leaks (workspace path with a following file, `root/` paths, home-user paths) still fail; bare documented tokens pass under any home, including a root home.
 
 ## Gate output
 
 - `python3 tools/incodafab.py pack --slug <each of the four packs> --root .` : all PACKED, exit 0.
 - `bash gate.sh` : exit 0, `INCODAS_GATE_PASS`, `Ran 752 tests ... OK` (validate 31 packs, byte scans, full unittest suite).
+- Retry verification: `bash gate.sh` also exits 0 in a copied workspace with `HOME=/root` (`Ran 752 tests ... OK`, `INCODAS_GATE_PASS`); strict public-artifact leak scan (workspace root, scratch prefix, worktrees prefix, home-user, root-user) reports no hits; zero U+2014 em dashes in modified files.
 - Zero U+2014 em dashes: verified over all modified files (byte scan, no hits); `gate.sh` layer-1 scan also clean.
 
 ## Live-binary verification (why Law 7 is profile-gated)
@@ -31,3 +34,4 @@ Probed with the installed `unic` (`check`, `convert --to uni|uni.ts --verify`, `
 - Trigger: brief lists Core 7 / Top 5 / Alien Top 3 as write-by-default idioms -> conservative choice: teach all of them, but gate each by verified profile admission (Law 7 three-tier table) with a live downgrade emitted for builds -> why: several spellings are refused by the live binary today; ungated teaching would break every build that follows it. Wave-2 shapes are named, explained, and shown as target syntax without being emitted into live files.
 - Trigger: brief says upgrade to v2.0.0 while the pack manifest already reads `2.0.0` -> conservative choice: keep version `2.0.0`, refresh title/content/hashes -> why: bumping past the brief target would desync the requested version; content is the upgrade.
 - Trigger: `scriptc` absent (and `tsc` not on PATH; `tsgo` and Bun present) on this host -> conservative choice: Layer 3 documents strict-TS commands with an availability honesty rule and relies on `unic check` + four-target parity -> why: claiming unrun tools would fabricate verification.
+- Trigger: independent audit in a copied workspace with a root home flagged the bare documented root token in a valid pack and the literal forbidden prefixes spelled in `SPEC.md` -> conservative choice: tighten only the false-positive substring checks to require a following segment, and reword the spec rule without path literals -> why: real absolute-path leaks still fail every scan, while legitimate prose no longer depends on the auditor home directory.
