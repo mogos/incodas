@@ -1,6 +1,6 @@
 {
   "schema": "mogos.incoda-catalog/2",
-  "pack_count": 35,
+  "pack_count": 37,
   "packs": [
     {
       "slug": "agent-tool-recovery",
@@ -53,6 +53,34 @@
         "baseline_unseen_pass": 0.0,
         "adapted_unseen_pass": 100.0,
         "unseen_lift_pp": 100.0,
+        "unseen_ceiling": false
+      },
+      "used_by": []
+    },
+    {
+      "slug": "alien-magic-image-video-ml-rl",
+      "title": "alien-magic-image-video-ml-rl",
+      "version": "1.0.0",
+      "schema": "mogos.incoda/2.1",
+      "tier": "full",
+      "has_layers": true,
+      "domain": "generative-media-ml-rl-kernels",
+      "oracle_kind": "",
+      "tokens_est": 4780,
+      "byte0_sha256": "d2bd16f4eb7a175482a6d52b94003910a3707614745e821bdd7c4aef07703ebc",
+      "dev_tasks": 3,
+      "unseen_tasks": 3,
+      "status": "candidate",
+      "metrics": {
+        "baseline_dev_pass": 0.0,
+        "adapted_dev_pass": 0.0,
+        "dev_lift_pp": 0.0,
+        "dev_ceiling": false,
+        "last_eval_ts": "",
+        "reasoning_effort": "max",
+        "baseline_unseen_pass": 0.0,
+        "adapted_unseen_pass": 0.0,
+        "unseen_lift_pp": 0.0,
         "unseen_ceiling": false
       },
       "used_by": []
@@ -402,6 +430,34 @@
       "unseen_tasks": 2,
       "status": "candidate",
       "metrics": {},
+      "used_by": []
+    },
+    {
+      "slug": "inference-kernel-elite-hacker",
+      "title": "inference-kernel-elite-hacker",
+      "version": "1.0.0",
+      "schema": "mogos.incoda/2.1",
+      "tier": "full",
+      "has_layers": true,
+      "domain": "gpu-inference-kernels",
+      "oracle_kind": "",
+      "tokens_est": 4082,
+      "byte0_sha256": "187dba0f001d24a6610aeec25126b75a9aad2bc0028037a6e29b1f01784e841d",
+      "dev_tasks": 3,
+      "unseen_tasks": 3,
+      "status": "candidate",
+      "metrics": {
+        "baseline_dev_pass": 0.0,
+        "adapted_dev_pass": 0.0,
+        "dev_lift_pp": 0.0,
+        "dev_ceiling": false,
+        "last_eval_ts": "",
+        "reasoning_effort": "max",
+        "baseline_unseen_pass": 0.0,
+        "adapted_unseen_pass": 0.0,
+        "unseen_lift_pp": 0.0,
+        "unseen_ceiling": false
+      },
       "used_by": []
     },
     {

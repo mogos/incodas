@@ -1,0 +1,41 @@
+{
+  "schema": "mogos.incoda/2.1",
+  "slug": "alien-magic-image-video-ml-rl",
+  "name": "Alien-Magic Image & Video Generative ML, RLVR/Flow-GRPO & Silicon Kernel Frontiers",
+  "version": "1.0.0",
+  "tier": "full",
+  "domain": "generative-media-ml-rl-kernels",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "candidate",
+  "layers": [
+    "layers/00-persona.md",
+    "layers/01-rules.md",
+    "layers/02-skills.md",
+    "layers/03-tools-scripts.md",
+    "layers/04-exemplars.md"
+  ],
+  "target_models": [
+    "meta-muse/muse-ember-1.1",
+    "ink2mini",
+    "cpm5-15"
+  ],
+  "primary_oracle": "structured_spec_oracle",
+  "est_tokens": 0,
+  "incoda_sha256": "",
+  "byte0_sha256": "d2bd16f4eb7a175482a6d52b94003910a3707614745e821bdd7c4aef07703ebc",
+  "layers_sha256": "d2bd16f4eb7a175482a6d52b94003910a3707614745e821bdd7c4aef07703ebc",
+  "actual_tokens_est": 4780,
+  "metrics": {
+    "baseline_dev_pass": 0.0,
+    "adapted_dev_pass": 0.0,
+    "dev_lift_pp": 0.0,
+    "dev_ceiling": false,
+    "last_eval_ts": "",
+    "reasoning_effort": "max",
+    "baseline_unseen_pass": 0.0,
+    "adapted_unseen_pass": 0.0,
+    "unseen_lift_pp": 0.0,
+    "unseen_ceiling": false
+  }
+}
