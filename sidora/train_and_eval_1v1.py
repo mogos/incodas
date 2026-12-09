@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""Train SiDoRA (mogos.sidora/1) adapters for all 18 InCoDas on ink2mini and cpm5-15
+"""Train SiDoRA (mogos.sidora/1) adapters for all 24 InCoDas on ink2mini and cpm5-15
 and evaluate 1:1 against Ember 1.1 + InCoDa on identical bench/unseen.jsonl oracles.
 
-Run on shared RTX 4090 (24 GB) or RTX 5090 (32 GB):
-  python3 sidora/train_and_eval_1v1.py \
-    --base-model ink2mini --model-path /cache/inkling-2-mini-dense-only \
-    --slugs all --epochs 3 --rank 16 --use-dora
-
+Run on RTX 4090 / RTX 5090 / RTX PRO 6000:
   python3 sidora/train_and_eval_1v1.py \
     --base-model cpm5-15 --model-path openbmb/MiniCPM5-15B-A2.5B \
-    --slugs all --epochs 3 --rank 16 --use-dora
+    --slugs all --epochs 5 --rank 16 --use-dora --resume
+
+  python3 sidora/train_and_eval_1v1.py \
+    --base-model ink2mini --model-path thinkingmachines/Inkling-2-Mini \
+    --slugs all --epochs 5 --rank 16 --use-dora --resume
 
 Use --scoreboard-only on CPU (nl-5) to aggregate existing Ember InCoDa unseen baselines
-and any completed SiDoRA 1:1 receipts into one canonical comparison matrix.
+and any completed SiDoRA 1:1 receipts into one canonical comparison matrix, optionally
+re-scoring saved raw responses with local binaries (--rescore-local).
 """
 from __future__ import annotations
 
@@ -37,6 +38,52 @@ def wilson_ci(k: int, n: int, z: float = 1.96) -> list[float]:
     center = (p + z * z / (2 * n)) / denom
     half = (z * math.sqrt((p * (1 - p) + z * z / (4 * n)) / n)) / denom
     return [round(max(0.0, center - half) * 100.0, 2), round(min(1.0, center + half) * 100.0, 2)]
+
+
+def rescore_saved_receipts(root: pathlib.Path) -> int:
+    """Re-run mechanical oracles on saved raw responses (e.g. for unic/dune packs on nl-5)."""
+    updated = 0
+    for rec_path in sorted(root.glob("sidora/adapters/*/*/EVAL-1V1-unseen.json")):
+        rec = json.loads(rec_path.read_text(encoding="utf-8"))
+        slug = rec.get("slug") or rec_path.parent.parent.name
+        unseen_path = root / slug / "bench" / "unseen.jsonl"
+        if not unseen_path.exists():
+            continue
+        tasks_by_id = {
+            t["id"]: t for t in (json.loads(l) for l in unseen_path.read_text().splitlines() if l.strip())
+        }
+        changed = False
+        for arm_key, count_key, ci_key in (
+            ("base_details", "base_pass", "base_wilson_95"),
+            ("sidora_details", "sidora_pass", "sidora_wilson_95"),
+        ):
+            details = rec.get(arm_key) or []
+            if not details or not any("response" in d for d in details):
+                continue
+            passed = 0
+            for d in details:
+                task = tasks_by_id.get(d.get("id"))
+                if task is not None and isinstance(d.get("response"), str):
+                    ok, info = incodafab.run_oracle(task, d["response"])
+                    if bool(d.get("passed")) != bool(ok) or d.get("detail") != info:
+                        d["passed"] = bool(ok)
+                        d["detail"] = info
+                        changed = True
+                passed += int(bool(d.get("passed")))
+            n = len(details)
+            rec[count_key] = f"{passed}/{n}"
+            rec[ci_key] = wilson_ci(passed, n)
+
+        if changed:
+            bp = int(str(rec["base_pass"]).split("/")[0])
+            sp = int(str(rec["sidora_pass"]).split("/")[0])
+            n = max(1, int(str(rec["sidora_pass"]).split("/")[1]))
+            rec["lift_pp"] = round(((sp - bp) / n) * 100.0, 2)
+            rec["verdict"] = "VERIFIED" if sp > bp else "CANDIDATE"
+            rec["rescored_local_at"] = datetime.now(timezone.utc).isoformat()
+            rec_path.write_text(json.dumps(rec, indent=2), encoding="utf-8")
+            updated += 1
+    return updated
 
 
 def load_ember_baseline_matrix(root: pathlib.Path) -> list[dict]:
@@ -64,6 +111,8 @@ def load_ember_baseline_matrix(root: pathlib.Path) -> list[dict]:
                     "base_pass": sd.get("base_pass"),
                     "sidora_pass": sd.get("sidora_pass"),
                     "lift_pp": sd.get("lift_pp"),
+                    "decomposition": sd.get("decomposition"),
+                    "train_s": sd.get("train_s"),
                     "verdict": sd.get("verdict"),
                 }
 
@@ -83,33 +132,88 @@ def load_ember_baseline_matrix(root: pathlib.Path) -> list[dict]:
     return rows
 
 
-def train_and_eval_gpu(args: argparse.Namespace) -> int:
+def load_base_model(model_path: str, use_4bit: bool):
     import torch
-    from peft import LoraConfig, get_peft_model
-    from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
-
-    if not torch.cuda.is_available():
-        raise RuntimeError("CUDA GPU required for SiDoRA training; run on shared RTX 4090/5090 or use --scoreboard-only.")
-
-    gpu_name = torch.cuda.get_device_name(0)
-    print(f"[SiDoRA] GPU={gpu_name} base={args.base_model} model={args.model_path} rank={args.rank} dora={args.use_dora}")
-
-    bnb_cfg = BitsAndBytesConfig(
-        load_in_4bit=True,
-        bnb_4bit_quant_type="nf4",
-        bnb_4bit_use_double_quant=True,
-        bnb_4bit_compute_dtype=torch.bfloat16,
+    from transformers import (
+        AutoConfig,
+        AutoModelForCausalLM,
+        AutoModelForImageTextToText,
+        AutoTokenizer,
+        BitsAndBytesConfig,
     )
-    tok = AutoTokenizer.from_pretrained(args.model_path, trust_remote_code=True)
+
+    cfg = AutoConfig.from_pretrained(model_path, trust_remote_code=True)
+    tok = AutoTokenizer.from_pretrained(model_path, trust_remote_code=True)
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
 
-    base_model = AutoModelForCausalLM.from_pretrained(
-        args.model_path,
-        quantization_config=bnb_cfg,
-        device_map="auto",
-        trust_remote_code=True,
+    has_prequant = getattr(cfg, "quantization_config", None) is not None
+    kwargs: dict = {
+        "device_map": "auto",
+        "trust_remote_code": True,
+    }
+    if use_4bit and not has_prequant:
+        kwargs["quantization_config"] = BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_use_double_quant=True,
+            bnb_4bit_compute_dtype=torch.bfloat16,
+        )
+    else:
+        kwargs["dtype"] = torch.bfloat16
+
+    model_type = getattr(cfg, "model_type", "")
+    archs = getattr(cfg, "architectures", None) or []
+    is_vlm_or_cond = any("ConditionalGeneration" in a for a in archs) or model_type == "inkling2_loop"
+
+    if is_vlm_or_cond:
+        model = AutoModelForImageTextToText.from_pretrained(model_path, **kwargs)
+    else:
+        model = AutoModelForCausalLM.from_pretrained(model_path, **kwargs)
+    return model, tok, cfg
+
+
+def build_supervised_tokens(tok, messages: list[dict], max_seq_len: int):
+    """Mask prompt tokens to -100 so SiDoRA trains purely on assistant completion tokens."""
+    import torch
+
+    full_txt = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=False)
+    prompt_msgs = [m for m in messages[:-1]]
+    prompt_txt = tok.apply_chat_template(prompt_msgs, tokenize=False, add_generation_prompt=True)
+
+    full_ids = tok(full_txt, return_tensors="pt", truncation=True, max_length=max_seq_len)["input_ids"]
+    prompt_ids = tok(prompt_txt, return_tensors="pt", truncation=True, max_length=max_seq_len)["input_ids"]
+
+    labels = full_ids.clone()
+    p_len = min(prompt_ids.shape[1], max(0, full_ids.shape[1] - 8))
+    labels[:, :p_len] = -100
+    return full_ids, labels
+
+
+def train_and_eval_gpu(args: argparse.Namespace) -> int:
+    import torch
+    from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA GPU required for SiDoRA training; use --scoreboard-only on CPU.")
+
+    gpu_name = torch.cuda.get_device_name(0)
+    free_gb, tot_gb = [round(x / 1e9, 2) for x in torch.cuda.mem_get_info()]
+    print(
+        f"[SiDoRA] GPU={gpu_name} free={free_gb}/{tot_gb}GB base={args.base_model} "
+        f"model={args.model_path} rank={args.rank} epochs={args.epochs} dora={args.use_dora}",
+        flush=True,
     )
+
+    base_model, tok, cfg = load_base_model(args.model_path, use_4bit=not args.no_4bit)
+    if getattr(base_model, "is_loaded_in_4bit", False) or getattr(base_model, "is_loaded_in_8bit", False):
+        base_model = prepare_model_for_kbit_training(base_model, use_gradient_checkpointing=True)
+    elif hasattr(base_model, "gradient_checkpointing_enable"):
+        base_model.gradient_checkpointing_enable()
+
+    # Freeze base parameters explicitly
+    for p in base_model.parameters():
+        p.requires_grad = False
 
     root = pathlib.Path(args.root)
     corpus_dir = pathlib.Path(args.corpus_dir)
@@ -118,12 +222,19 @@ def train_and_eval_gpu(args: argparse.Namespace) -> int:
         if args.slugs == "all"
         else [s.strip() for s in args.slugs.split(",") if s.strip()]
     )
+    print(f"[SiDoRA] Loaded {args.base_model} ({getattr(cfg, 'model_type', '?')}). Target slugs: {len(slugs)}", flush=True)
 
-    for slug in slugs:
+    for idx, slug in enumerate(slugs, 1):
+        out_dir = root / "sidora" / "adapters" / slug / args.base_model
+        rec_path = out_dir / "EVAL-1V1-unseen.json"
+        if args.resume and rec_path.exists():
+            print(f"[SiDoRA] [{idx}/{len(slugs)}] resume-skip {slug} (receipt exists)", flush=True)
+            continue
+
         train_path = corpus_dir / f"{slug}.train.jsonl"
         unseen_path = root / slug / "bench" / "unseen.jsonl"
         if not train_path.exists() or not unseen_path.exists():
-            print(f"[SiDoRA] skip {slug}: missing train or unseen.jsonl")
+            print(f"[SiDoRA] [{idx}/{len(slugs)}] skip {slug}: missing train or unseen.jsonl", flush=True)
             continue
 
         unseen_tasks = [json.loads(l) for l in unseen_path.read_text().splitlines() if l.strip()]
@@ -147,52 +258,81 @@ def train_and_eval_gpu(args: argparse.Namespace) -> int:
             return tok.decode(gen, skip_special_tokens=True)
 
         # Arm 1: Base model (adapter OFF)
+        t_eval0 = time.time()
+        base_model.eval()
         base_pass = 0
         base_details = []
         for task in unseen_tasks:
             resp = generate_one(base_model, task["prompt"])
             ok, detail = incodafab.run_oracle(task, resp)
             base_pass += int(ok)
-            base_details.append({"id": task["id"], "passed": ok, "detail": detail})
+            base_details.append({"id": task["id"], "passed": bool(ok), "detail": detail, "response": resp})
+        base_eval_s = round(time.time() - t_eval0, 2)
 
-        # Train SiDoRA adapter on dev-only corpus
-        lcfg = LoraConfig(
-            r=args.rank,
-            lora_alpha=args.rank * 2,
-            target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
-            lora_dropout=0.05,
-            bias="none",
-            task_type="CAUSAL_LM",
-            use_dora=args.use_dora,
-        )
-        peft_model = get_peft_model(base_model, lcfg)
-        opt = torch.optim.AdamW(peft_model.parameters(), lr=args.lr)
+        # Arm 2: Train SiDoRA adapter on dev-only corpus
+        decomp = "dora" if args.use_dora else "lora"
+        try:
+            lcfg = LoraConfig(
+                r=args.rank,
+                lora_alpha=args.rank * 2,
+                target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
+                lora_dropout=0.05,
+                bias="none",
+                task_type="CAUSAL_LM",
+                use_dora=args.use_dora,
+            )
+            peft_model = get_peft_model(base_model, lcfg)
+        except Exception as dora_err:
+            print(f"[SiDoRA] DoRA unavailable on {args.base_model} ({dora_err}); falling back to LoRA", flush=True)
+            decomp = "lora"
+            lcfg = LoraConfig(
+                r=args.rank,
+                lora_alpha=args.rank * 2,
+                target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
+                lora_dropout=0.05,
+                bias="none",
+                task_type="CAUSAL_LM",
+                use_dora=False,
+            )
+            peft_model = get_peft_model(base_model, lcfg)
+
+        trainable_params = [p for p in peft_model.parameters() if p.requires_grad]
+        opt = torch.optim.AdamW(trainable_params, lr=args.lr, weight_decay=0.01)
         peft_model.train()
+        if hasattr(peft_model.config, "use_cache"):
+            peft_model.config.use_cache = False
         t0 = time.time()
+        last_loss = 0.0
         for _ep in range(args.epochs):
             for row in train_rows:
-                txt = tok.apply_chat_template(row["messages"], tokenize=False)
-                enc = tok(txt, return_tensors="pt", truncation=True, max_length=args.max_seq_len).to(peft_model.device)
-                enc["labels"] = enc["input_ids"].clone()
-                loss = peft_model(**enc).loss
+                input_ids, labels = build_supervised_tokens(tok, row["messages"], args.max_seq_len)
+                input_ids = input_ids.to(peft_model.device)
+                labels = labels.to(peft_model.device)
+                out = peft_model(input_ids=input_ids, labels=labels)
+                loss = out.loss
                 loss.backward()
+                torch.nn.utils.clip_grad_norm_(trainable_params, 1.0)
                 opt.step()
                 opt.zero_grad()
+                last_loss = float(loss.detach().cpu().item())
         train_s = round(time.time() - t0, 2)
         peft_model.eval()
+        if hasattr(peft_model.config, "use_cache"):
+            peft_model.config.use_cache = True
 
-        # Arm 2: SiDoRA adapter ON (zero InCoDa prompt tokens!)
+        # Arm 2 Eval: SiDoRA adapter ON (zero InCoDa prompt tokens!)
+        t_eval1 = time.time()
         sidora_pass = 0
         sidora_details = []
         for task in unseen_tasks:
             resp = generate_one(peft_model, task["prompt"])
             ok, detail = incodafab.run_oracle(task, resp)
             sidora_pass += int(ok)
-            sidora_details.append({"id": task["id"], "passed": ok, "detail": detail})
+            sidora_details.append({"id": task["id"], "passed": bool(ok), "detail": detail, "response": resp})
+        sidora_eval_s = round(time.time() - t_eval1, 2)
 
         n = max(1, len(unseen_tasks))
         lift_pp = round(((sidora_pass - base_pass) / n) * 100.0, 2)
-        out_dir = root / "sidora" / "adapters" / slug / args.base_model
         out_dir.mkdir(parents=True, exist_ok=True)
         peft_model.save_pretrained(str(out_dir))
 
@@ -203,11 +343,15 @@ def train_and_eval_gpu(args: argparse.Namespace) -> int:
             "base_model": args.base_model,
             "model_path": args.model_path,
             "gpu": gpu_name,
-            "decomposition": "dora" if args.use_dora else "lora",
+            "decomposition": decomp,
             "rank": args.rank,
             "epochs": args.epochs,
+            "lr": args.lr,
             "train_examples": len(train_rows),
+            "final_loss": round(last_loss, 4),
             "train_s": train_s,
+            "base_eval_s": base_eval_s,
+            "sidora_eval_s": sidora_eval_s,
             "unseen_tasks": len(unseen_tasks),
             "base_pass": f"{base_pass}/{len(unseen_tasks)}",
             "sidora_pass": f"{sidora_pass}/{len(unseen_tasks)}",
@@ -218,11 +362,16 @@ def train_and_eval_gpu(args: argparse.Namespace) -> int:
             "base_details": base_details,
             "sidora_details": sidora_details,
         }
-        (out_dir / "EVAL-1V1-unseen.json").write_text(json.dumps(receipt, indent=2), encoding="utf-8")
-        print(f"[SiDoRA] {slug} ({args.base_model}): {base_pass}/{n} -> {sidora_pass}/{n} ({lift_pp:+.2f}pp) in {train_s}s")
+        rec_path.write_text(json.dumps(receipt, indent=2), encoding="utf-8")
+        print(
+            f"[SiDoRA] [{idx}/{len(slugs)}] {slug} ({args.base_model}/{decomp}): "
+            f"{base_pass}/{n} -> {sidora_pass}/{n} ({lift_pp:+.2f}pp) loss={last_loss:.3f} train={train_s}s",
+            flush=True,
+        )
 
         # Unload adapter cleanly before next slug
         base_model = peft_model.unload()
+        del peft_model, opt
         torch.cuda.empty_cache()
 
     return 0
@@ -232,15 +381,19 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="/data/.worktrees/incodas-main")
     ap.add_argument("--corpus-dir", default="/data/tmp/emberfab/sidora-corpus")
-    ap.add_argument("--base-model", choices=["ink2mini", "cpm5-15"], default="ink2mini")
-    ap.add_argument("--model-path", default="/cache/inkling-2-mini-dense-only")
+    ap.add_argument("--base-model", choices=["ink2mini", "cpm5-15"], default="cpm5-15")
+    ap.add_argument("--model-path", default="openbmb/MiniCPM5-15B-A2.5B")
     ap.add_argument("--slugs", default="all")
     ap.add_argument("--rank", type=int, default=16)
-    ap.add_argument("--epochs", type=int, default=3)
-    ap.add_argument("--lr", type=float, default=2e-4)
+    ap.add_argument("--epochs", type=int, default=5)
+    ap.add_argument("--lr", type=float, default=3e-4)
     ap.add_argument("--max-seq-len", type=int, default=4096)
-    ap.add_argument("--max-new-tokens", type=int, default=2048)
+    ap.add_argument("--max-new-tokens", type=int, default=1536)
     ap.add_argument("--use-dora", action="store_true", default=True)
+    ap.add_argument("--no-dora", dest="use_dora", action="store_false")
+    ap.add_argument("--no-4bit", action="store_true", default=False)
+    ap.add_argument("--resume", action="store_true", default=False)
+    ap.add_argument("--rescore-local", action="store_true", default=False)
     ap.add_argument("--scoreboard-only", action="store_true")
     args = ap.parse_args()
 
@@ -250,6 +403,10 @@ def main() -> int:
             return rc
 
     root = pathlib.Path(args.root)
+    if args.rescore_local:
+        upd = rescore_saved_receipts(root)
+        print(f"SIDORA_RESCORED_LOCAL updated={upd}", flush=True)
+
     matrix = load_ember_baseline_matrix(root)
     out = {
         "schema": "mogos.sidora-vs-incoda-scoreboard/1",
@@ -259,7 +416,7 @@ def main() -> int:
     }
     out_path = root / "sidora" / "SCOREBOARD-1V1.json"
     out_path.write_text(json.dumps(out, indent=2), encoding="utf-8")
-    print(f"SIDORA_SCOREBOARD_WRITTEN packs={len(matrix)} path={out_path}")
+    print(f"SIDORA_SCOREBOARD_WRITTEN packs={len(matrix)} path={out_path}", flush=True)
     return 0
 
 
