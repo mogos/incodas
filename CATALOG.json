@@ -1,6 +1,6 @@
 {
   "schema": "mogos.incoda-catalog/2",
-  "pack_count": 27,
+  "pack_count": 28,
   "packs": [
     {
       "slug": "agent-tool-recovery",
@@ -330,6 +330,23 @@
       "used_by": [
         "V2-10 SpecTwinFab"
       ]
+    },
+    {
+      "slug": "incoda-router",
+      "title": "incoda-router",
+      "version": "1.0.0",
+      "schema": "mogos.incoda/2",
+      "tier": "standard",
+      "has_layers": true,
+      "domain": "fleet-captain-incoda-routing-and-disjoint-planning",
+      "oracle_kind": "python_exec",
+      "tokens_est": 2227,
+      "byte0_sha256": "3876de58d6f98e0aadd329b885987cc7f6cf163bc68590898ae434d6d212aeee",
+      "dev_tasks": 2,
+      "unseen_tasks": 2,
+      "status": "candidate",
+      "metrics": {},
+      "used_by": []
     },
     {
       "slug": "interface-ux-delight",

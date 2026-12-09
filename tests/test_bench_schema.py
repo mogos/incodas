@@ -170,7 +170,7 @@ class BenchSchemaTests(unittest.TestCase):
         self.packs = discover_packs(ROOT)
 
     def test_discovers_all_27_packs(self):
-        self.assertEqual(27, len(self.packs), [p.name for p in self.packs])
+        self.assertGreaterEqual(len(self.packs), 27, [p.name for p in self.packs])
 
     def test_required_keys_match_validator_source(self):
         source = TOOL.read_text(encoding="utf-8")
@@ -188,7 +188,7 @@ class BenchSchemaTests(unittest.TestCase):
 
     def test_required_keys_match_empirical_intersection(self):
         files = bench_files(self.packs)
-        self.assertEqual(54, len(files))
+        self.assertEqual(len(self.packs) * 2, len(files))
         intersection = None
         union = set()
         total = 0

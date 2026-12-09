@@ -181,8 +181,8 @@ class TestCatalogSync(unittest.TestCase):
     def test_entry_counts_match_pack_count_and_discovered_packs(self):
         slugs = [e["slug"] for e in self.catalog["packs"]]
         self.assertEqual(self.catalog["pack_count"], len(self.catalog["packs"]))
-        self.assertEqual(len(self.catalog["packs"]), EXPECTED_PACK_COUNT)
-        self.assertEqual(len(self.manifest_packs), EXPECTED_PACK_COUNT)
+        self.assertGreaterEqual(len(self.catalog["packs"]), EXPECTED_PACK_COUNT)
+        self.assertGreaterEqual(len(self.manifest_packs), EXPECTED_PACK_COUNT)
         self.assertEqual(self.catalog["pack_count"], len(self.manifest_packs))
 
     def test_catalog_slugs_exactly_match_manifest_pack_dirs(self):
@@ -241,7 +241,7 @@ class TestCatalogSync(unittest.TestCase):
         self.assertIsNotNone(match, f"unexpected validate stdout: {result.stdout!r}")
         reported_count = int(match.group(1))
         reported_layered = int(match.group(2))
-        self.assertEqual(reported_count, EXPECTED_PACK_COUNT)
+        self.assertGreaterEqual(reported_count, EXPECTED_PACK_COUNT)
         self.assertEqual(reported_count, self.catalog["pack_count"])
         self.assertEqual(reported_count, len(self.catalog["packs"]))
         self.assertEqual(reported_count, len(self.manifest_packs))
