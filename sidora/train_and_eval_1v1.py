@@ -149,7 +149,7 @@ def load_base_model(model_path: str, use_4bit: bool):
 
     has_prequant = getattr(cfg, "quantization_config", None) is not None
     kwargs: dict = {
-        "device_map": "auto",
+        "device_map": {"": 0},
         "trust_remote_code": True,
     }
     if use_4bit and not has_prequant:
@@ -173,13 +173,29 @@ def load_base_model(model_path: str, use_4bit: bool):
     return model, tok, cfg
 
 
+def apply_template_safe(tok, messages: list[dict], add_generation_prompt: bool) -> str:
+    try:
+        return tok.apply_chat_template(
+            messages, tokenize=False, add_generation_prompt=add_generation_prompt, enable_thinking=False
+        )
+    except TypeError:
+        return tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=add_generation_prompt)
+
+
+def clean_decoded_response(tok, gen_ids) -> str:
+    raw = tok.decode(gen_ids, skip_special_tokens=False)
+    if "</think>" in raw:
+        raw = raw.split("</think>")[-1]
+    for stop_tok in ("<|im_end|>", "<|endoftext|>", "</s>", "<|eot_id|>", "<end_of_turn>"):
+        raw = raw.replace(stop_tok, "")
+    return raw.strip()
+
+
 def build_supervised_tokens(tok, messages: list[dict], max_seq_len: int):
     """Mask prompt tokens to -100 so SiDoRA trains purely on assistant completion tokens."""
-    import torch
-
-    full_txt = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=False)
+    full_txt = apply_template_safe(tok, messages, add_generation_prompt=False)
     prompt_msgs = [m for m in messages[:-1]]
-    prompt_txt = tok.apply_chat_template(prompt_msgs, tokenize=False, add_generation_prompt=True)
+    prompt_txt = apply_template_safe(tok, prompt_msgs, add_generation_prompt=True)
 
     full_ids = tok(full_txt, return_tensors="pt", truncation=True, max_length=max_seq_len)["input_ids"]
     prompt_ids = tok(prompt_txt, return_tensors="pt", truncation=True, max_length=max_seq_len)["input_ids"]
@@ -245,7 +261,7 @@ def train_and_eval_gpu(args: argparse.Namespace) -> int:
                 {"role": "system", "content": f"You are a specialist for MOGOS domain: {slug}."},
                 {"role": "user", "content": prompt},
             ]
-            text = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+            text = apply_template_safe(tok, msgs, add_generation_prompt=True)
             inputs = tok(text, return_tensors="pt").to(model.device)
             with torch.no_grad():
                 out = model.generate(
@@ -255,7 +271,7 @@ def train_and_eval_gpu(args: argparse.Namespace) -> int:
                     pad_token_id=tok.eos_token_id,
                 )
             gen = out[0][inputs["input_ids"].shape[1] :]
-            return tok.decode(gen, skip_special_tokens=True)
+            return clean_decoded_response(tok, gen)
 
         # Arm 1: Base model (adapter OFF)
         t_eval0 = time.time()
@@ -303,7 +319,10 @@ def train_and_eval_gpu(args: argparse.Namespace) -> int:
             peft_model.config.use_cache = False
         t0 = time.time()
         last_loss = 0.0
-        for _ep in range(args.epochs):
+        eff_epochs = max(args.epochs, math.ceil(args.min_steps / max(1, len(train_rows))))
+        steps_done = 0
+        for _ep in range(eff_epochs):
+            ep_loss = 0.0
             for row in train_rows:
                 input_ids, labels = build_supervised_tokens(tok, row["messages"], args.max_seq_len)
                 input_ids = input_ids.to(peft_model.device)
@@ -314,7 +333,13 @@ def train_and_eval_gpu(args: argparse.Namespace) -> int:
                 torch.nn.utils.clip_grad_norm_(trainable_params, 1.0)
                 opt.step()
                 opt.zero_grad()
-                last_loss = float(loss.detach().cpu().item())
+                lv = float(loss.detach().cpu().item())
+                ep_loss += lv
+                last_loss = lv
+                steps_done += 1
+            mean_ep_loss = ep_loss / max(1, len(train_rows))
+            if steps_done >= 20 and mean_ep_loss < 0.08:
+                break
         train_s = round(time.time() - t0, 2)
         peft_model.eval()
         if hasattr(peft_model.config, "use_cache"):
@@ -385,10 +410,11 @@ def main() -> int:
     ap.add_argument("--model-path", default="openbmb/MiniCPM5-15B-A2.5B")
     ap.add_argument("--slugs", default="all")
     ap.add_argument("--rank", type=int, default=16)
-    ap.add_argument("--epochs", type=int, default=5)
+    ap.add_argument("--epochs", type=int, default=12)
+    ap.add_argument("--min-steps", type=int, default=60)
     ap.add_argument("--lr", type=float, default=3e-4)
     ap.add_argument("--max-seq-len", type=int, default=4096)
-    ap.add_argument("--max-new-tokens", type=int, default=1536)
+    ap.add_argument("--max-new-tokens", type=int, default=4096)
     ap.add_argument("--use-dora", action="store_true", default=True)
     ap.add_argument("--no-dora", dest="use_dora", action="store_false")
     ap.add_argument("--no-4bit", action="store_true", default=False)
