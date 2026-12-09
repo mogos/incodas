@@ -2,8 +2,17 @@
   "schema": "mogos.incoda/2.1",
   "slug": "vc-demo-critic",
   "name": "Tier-1 VC Partner Live Demo, Telemetry Dashboard & Pitch Critic",
+  "title": "Tier-1 VC Partner Live Demo, Telemetry Dashboard & Pitch Critic",
   "version": "1.0.0",
-  "tier": "compact",
+  "tier": "standard",
+  "token_budget": 8000,
+  "layers": [
+    "layers/00-persona.md",
+    "layers/01-rules.md",
+    "layers/02-skills.md",
+    "layers/03-tools-scripts.md",
+    "layers/04-exemplars.md"
+  ],
   "domain": "vc-demo-critic",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
@@ -11,7 +20,11 @@
   "target_models": [
     "meta-muse/muse-ember-1.1"
   ],
-  "primary_oracle": "venture_grader",
+  "primary_oracle": "structured_spec_oracle",
+  "oracle_kind": "structured_spec_oracle",
   "grader_path": "05-WEB/graders-site/venture_grader.py",
-  "mcp_tool": "venturegrader_run"
+  "mcp_tool": "venturegrader_run",
+  "byte0_sha256": "8480be637bd129d81a36ffb9732b0f254bbd16356f2c57b03c3a2c94c8f3268b",
+  "layers_sha256": "8480be637bd129d81a36ffb9732b0f254bbd16356f2c57b03c3a2c94c8f3268b",
+  "actual_tokens_est": 2813
 }

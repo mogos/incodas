@@ -4,14 +4,15 @@
   "slug": "libssloc-telemetry-audit",
   "title": "libssloc Code Census, Complexity & Migration Telemetry",
   "version": "1.0.0",
+  "tier": "micro",
   "domain": "code_intelligence",
   "oracle_kind": "python_exec",
   "target_models": [
     "meta-muse/muse-ember-1.1"
   ],
   "token_budget": 2500,
-  "actual_tokens_est": 382,
-  "byte0_sha256": "6350d4377dd69b842febf948ef928f1823fd20736697c2e513966f35f43ce722",
+  "actual_tokens_est": 2456,
+  "byte0_sha256": "d28dabd9cd882ba112634a65990f021e94b89b22dd3ff71da0c76cf127c8693f",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
   "status": "candidate",
@@ -26,5 +27,6 @@
   "used_by": [
     "Emberfab Command Dashboard",
     "V2-04 MogFarm"
-  ]
+  ],
+  "layers_sha256": "d28dabd9cd882ba112634a65990f021e94b89b22dd3ff71da0c76cf127c8693f"
 }

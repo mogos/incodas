@@ -83,6 +83,79 @@ FORBIDDEN_DYNAMIC_RE = re.compile(
     re.I,
 )
 
+HOME_USER_LEAK_RE = re.compile(r"/(?:home|Users)/[A-Za-z0-9._-]+/")
+EM_DASH_UTF8 = b"\xe2\x80\x94"
+GENERIC_LEAK_RE = re.compile(
+    r"/data/\.worktrees/[^\s\"'<>`)\]]*"
+    r"|/data/tmp/[^\s\"'<>`)\]]*"
+    r"|/(?:home|Users)/[A-Za-z0-9._-]+(?:/[^\s\"'<>`)\]]*)?"
+    r"|/root/[^\s\"'<>`)\]]*"
+)
+
+
+def _find_host_specific_leaks(text: str, workspace_roots=()) -> list[str]:
+    """Return host-specific leaked path tokens found in text.
+
+    Flags the actual workspace root (and the tool default root), a
+    ``/root/`` path, the real home directory, and ``/home/<user>/``
+    (or ``/Users/<user>/``) paths. Bare documented tokens such as a
+    backticked ``/root`` or ``/home`` with no trailing user segment,
+    and documented ``/data/tmp`` scratch examples, are deliberately
+    not flagged: those forms appear as legitimate prose in valid packs.
+    """
+    leaks: list[str] = []
+
+    def _add(token: str) -> None:
+        if token and token not in leaks:
+            leaks.append(token)
+
+    candidates: list[str] = []
+    for cand in workspace_roots:
+        try:
+            candidates.append(str(pathlib.Path(cand).resolve()))
+        except Exception:
+            candidates.append(str(cand))
+    try:
+        candidates.append(str(pathlib.Path(DEFAULT_ROOT).resolve()))
+    except Exception:
+        pass
+    for cand in dict.fromkeys(candidates):
+        if not cand or cand == "/":
+            continue
+        if f"{cand}/" in text:
+            _add(f"{cand}/")
+        elif len(cand) >= 8 and re.search(
+            r"(?<![A-Za-z0-9._/-])" + re.escape(cand) + r"(?![A-Za-z0-9._/-])", text
+        ):
+            _add(cand)
+
+    homes: list[str] = []
+    env_home = os.environ.get("HOME") or ""
+    if env_home:
+        homes.append(env_home)
+    try:
+        homes.append(str(pathlib.Path.home()))
+    except Exception:
+        pass
+    for home in dict.fromkeys(homes):
+        if not home or home == "/":
+            continue
+        if f"{home}/" in text:
+            _add(f"{home}/")
+        elif len(home) >= 8 and re.search(
+            r"(?<![A-Za-z0-9._/-])" + re.escape(home) + r"(?![A-Za-z0-9._/-])", text
+        ):
+            _add(home)
+
+    if "/root/" in text:
+        _add("/root/")
+    m_home = HOME_USER_LEAK_RE.search(text)
+    if m_home:
+        _add(m_home.group(0))
+    for m_gen in GENERIC_LEAK_RE.finditer(text):
+        _add(m_gen.group(0))
+    return leaks
+
 
 class InfraError(RuntimeError):
     """Raised on gateway/network/HTTP failure so outages never score as 0% model failures."""
@@ -133,7 +206,10 @@ def discover_packs(root: pathlib.Path) -> list[pathlib.Path]:
 
 def compile_layers_bytes(pack_dir: pathlib.Path, man: dict) -> tuple[bytes, list[str]]:
     layers_dir = pack_dir / "layers"
-    layer_files = sorted(p for p in layers_dir.glob("*.md") if p.is_file())
+    layer_files = sorted(
+        (p for p in layers_dir.glob("*.md") if p.is_file()),
+        key=lambda p: (p.name, str(p)),
+    )
     names = [p.name for p in layer_files]
     slug = pack_dir.name
     ver = str(man.get("version") or "2.0.0")
@@ -164,6 +240,14 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
         return errs, {}
 
     raw_bytes = incoda_p.read_bytes()
+    _incoda_utf8_ok = True
+    try:
+        raw_bytes.decode("utf-8", errors="strict")
+    except UnicodeDecodeError:
+        _incoda_utf8_ok = False
+        errs.append(f"{slug}: INCODA.md is not valid UTF-8")
+    if EM_DASH_UTF8 in raw_bytes:
+        errs.append(f"{slug}: U+2014 em dash inside INCODA.md (raw bytes)")
     if raw_bytes.startswith(b"\xef\xbb\xbf"):
         errs.append(f"{slug}: UTF-8 BOM forbidden in INCODA.md")
     if b"\r" in raw_bytes:
@@ -175,6 +259,8 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
         else:
             errs.append(f"{slug}: INCODA.md must end with exactly one trailing LF")
 
+    if not _incoda_utf8_ok:
+        return errs, {}
     text = raw_bytes.decode("utf-8", errors="strict")
     if unicodedata.normalize("NFC", text) != text:
         errs.append(f"{slug}: INCODA.md is not NFC normalized")
@@ -184,6 +270,17 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
 
     if "\u2014" in text:
         errs.append(f"{slug}: U+2014 em dash inside INCODA.md")
+    # Host-specific leaked paths: actual workspace root, /root/, home paths.
+    # The FORBIDDEN_DYNAMIC_RE below additionally bans /data/tmp/ in INCODA.md;
+    # documented /data/tmp prose is only tolerated in layers/bench/manifest
+    # surfaces checked here, never as a workspace-root or /root/ leak.
+    _ws_roots = [pack_dir.resolve().parent]
+    try:
+        _ws_roots.append(pathlib.Path(DEFAULT_ROOT).resolve())
+    except Exception:
+        pass
+    for _leak in _find_host_specific_leaks(text, _ws_roots):
+        errs.append(f"{slug}: host-specific leaked path in INCODA.md ({_leak})")
     if not lines or not lines[0].startswith("[INCODA-PREFIX:"):
         errs.append(f"{slug}: INCODA.md line 1 must start with [INCODA-PREFIX:")
     if not lines or lines[-1].strip() != "[INCODA-END]":
@@ -194,13 +291,25 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
     if m_dyn:
         errs.append(f"{slug}: dynamic cache-busting token in INCODA.md ({m_dyn.group(0)})")
 
-    man_raw = man_p.read_text(encoding="utf-8")
+    man_bytes = man_p.read_bytes()
+    if EM_DASH_UTF8 in man_bytes:
+        errs.append(f"{slug}: U+2014 em dash inside manifest.json (raw bytes)")
+    try:
+        man_raw = man_bytes.decode("utf-8", errors="strict")
+    except UnicodeDecodeError as e:
+        errs.append(f"{slug}: manifest.json is not valid UTF-8 ({e})")
+        return errs, {}
     if "\u2014" in man_raw:
         errs.append(f"{slug}: U+2014 em dash inside manifest.json")
+    for _leak in _find_host_specific_leaks(man_raw, _ws_roots):
+        errs.append(f"{slug}: host-specific leaked path in manifest.json ({_leak})")
     try:
         man = json.loads(man_raw)
     except Exception as e:
         errs.append(f"{slug}: invalid manifest.json ({e})")
+        return errs, {}
+    if not isinstance(man, dict):
+        errs.append(f"{slug}: manifest.json must be a JSON object")
         return errs, {}
 
     if man.get("schema") not in ("mogos.incoda/1", "mogos.incoda/2", "mogos.incoda/2.1"):
@@ -228,6 +337,8 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
             ltxt = lf.read_text(encoding="utf-8")
             if "\u2014" in ltxt:
                 errs.append(f"{slug}: U+2014 em dash in layers/{lf.name}")
+            for _leak in _find_host_specific_leaks(ltxt, _ws_roots):
+                errs.append(f"{slug}: host-specific leaked path in layers/{lf.name} ({_leak})")
         compiled_bytes, layer_names = compile_layers_bytes(pack_dir, man)
         missing_req = [n for n in REQUIRED_5_LAYERS if n not in layer_names]
         if missing_req:
@@ -268,6 +379,9 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
                 continue
             if "\u2014" in ln:
                 errs.append(f"{slug}: U+2014 em dash in bench/{lbl}.jsonl:{idx}")
+            _bleaks = _find_host_specific_leaks(ln, _ws_roots)
+            if _bleaks:
+                errs.append(f"{slug}: host-specific leaked path in bench/{lbl}.jsonl:{idx} ({_bleaks[0]})")
             try:
                 t = json.loads(ln)
             except Exception as e:
@@ -1081,6 +1195,8 @@ def validate_star_prefix(root: pathlib.Path) -> tuple[list[str], bytes]:
     txt = raw.decode("utf-8")
     if "\u2014" in txt:
         errs.append("_star/STAR-INCODA-PREFIX.md: U+2014 em dash forbidden")
+    for _leak in _find_host_specific_leaks(txt, [root]):
+        errs.append(f"_star/STAR-INCODA-PREFIX.md: host-specific leaked path ({_leak})")
     m_dyn = FORBIDDEN_DYNAMIC_RE.search(txt)
     if m_dyn:
         errs.append(f"_star/STAR-INCODA-PREFIX.md: dynamic cache-busting token ({m_dyn.group(0)})")

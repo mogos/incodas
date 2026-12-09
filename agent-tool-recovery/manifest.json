@@ -4,14 +4,15 @@
   "slug": "agent-tool-recovery",
   "title": "Bounded Multi-Step Agentic Tool Recovery (FAIL -> DIAGNOSE -> PATCH -> PASS)",
   "version": "1.0.0",
+  "tier": "micro",
   "domain": "agent_trajectories",
   "oracle_kind": "json_schema",
   "target_models": [
     "meta-muse/muse-ember-1.1"
   ],
   "token_budget": 2500,
-  "actual_tokens_est": 357,
-  "byte0_sha256": "1bfea6640d75cb1defbcf4b70431a64375a382f30f2d9cf7d9f9756488cbc559",
+  "actual_tokens_est": 1901,
+  "byte0_sha256": "aa1d30200b4c478cb20a0cc61ded4afacf82dc515f76dfacef527625b0096593",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
   "status": "candidate",
@@ -26,5 +27,6 @@
   "used_by": [
     "V2-09 ToolTrajFab",
     "All star-portable Ember Lanes"
-  ]
+  ],
+  "layers_sha256": "aa1d30200b4c478cb20a0cc61ded4afacf82dc515f76dfacef527625b0096593"
 }

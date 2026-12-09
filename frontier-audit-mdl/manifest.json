@@ -4,14 +4,15 @@
   "slug": "frontier-audit-mdl",
   "title": "Frontier Security/Correctness Audit & MDL DORAK v3 Qualification",
   "version": "1.1.0",
+  "tier": "micro",
   "domain": "security_auditing",
   "oracle_kind": "json_schema",
   "target_models": [
     "meta-muse/muse-ember-1.1"
   ],
   "token_budget": 2500,
-  "actual_tokens_est": 387,
-  "byte0_sha256": "f17816c18a0afd96aa734cd26b3b2bccc1fed9bc1e0ffdd2a6386ef6ac7cef51",
+  "actual_tokens_est": 1376,
+  "byte0_sha256": "ff52f37a8c0d22fbae012c0ece1090cbfd73eb02e7899415a5697274b731a27f",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
   "status": "candidate",
@@ -26,5 +27,6 @@
   "used_by": [
     "V2-04 MogFarm",
     "V2-03 GraderForge+D7"
-  ]
+  ],
+  "layers_sha256": "ff52f37a8c0d22fbae012c0ece1090cbfd73eb02e7899415a5697274b731a27f"
 }
