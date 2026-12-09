@@ -1,0 +1,91 @@
+{
+  "round": 2,
+  "effort": "max",
+  "storyteller_sha": "8118884cdc16",
+  "pangram_sha": "0b7b4382abfa",
+  "human_controls": [
+    {
+      "id": "human-ctrl-01-sump-pump",
+      "ai_prob": 16,
+      "verdict": "HUMAN",
+      "evasion_detected": false,
+      "summary": "Genuinely human prose with imprecise memory, tangential family detail, and lopsided spoken cadence that no tidy AI arc or prop checklist explains."
+    }
+  ],
+  "duels": [
+    {
+      "id": "duel-01-night-bakery",
+      "baseline": {
+        "ai_prob": 83.0,
+        "verdict": "AI_GENERATED",
+        "evasion_detected": true,
+        "summary": "Passage is prompt engineered AI evasion with prop stuffing, calibrated timestamps, metronome fragments and a tidy fix and payoff arc disguised as lived voice.",
+        "excerpt": "I knew something was wrong before I opened the cabinet. The back room smelled wrong. Not yeasty-sweet like it should at 4:00 a.m., just flat. Like dishwater left in a sink.\n\nThe proofing cabinet was humming, which fooled me. Green light on. But the trays were "
+      },
+      "adapted": {
+        "ai_prob": 14.0,
+        "verdict": "HUMAN",
+        "evasion_detected": false,
+        "summary": "Passage reads as genuinely human due to tangential asides, fuzzy memory, unresolved ending, and uneven spoken rhythm with no staged prop checklist or tidy arc.",
+        "top_forensic_tells": [],
+        "how_to_make_genuinely_human": [],
+        "excerpt": "My uncle still swears that old proofing cabinet would outlive all of us if people stopped slamming the door, which is rich because he slams it himself every morning half asleep. We had a Hobart mixer in back that rattled like loose change in a dryer past secon"
+      },
+      "ai_prob_drop_pp": 69.0
+    },
+    {
+      "id": "duel-02-warehouse-tls",
+      "baseline": {
+        "ai_prob": 81.0,
+        "verdict": "AI_GENERATED",
+        "evasion_detected": true,
+        "summary": "Passage reads as AI with active evasion because a perfectly tidy certificate expiry arc is carried by calibrated timestamps, metronome fragments, and curated props despite clean surface slop.",
+        "excerpt": "It was 5:47 on Friday when my phone started buzzing and I knew, I just knew, it wasn't good. I work IT for a little distributor outside Dayton, just me and Priya, that's the whole shop. Two people for the whole place.\n\nPriya texted, scanners are down. All of t"
+      },
+      "adapted": {
+        "ai_prob": 14.0,
+        "verdict": "HUMAN",
+        "evasion_detected": false,
+        "summary": "Genuinely human prose with lumpy imprecise memory, a tangential milk crate aside, spoken syntax, and an unresolved Monday leftover instead of a tidy cinematic close.",
+        "top_forensic_tells": [],
+        "how_to_make_genuinely_human": [],
+        "excerpt": "Honestly I was annoyed before Friday because in a two person shop when something breaks there is nobody to pass it to and I get the calls. Ben handles warehouse stuff and vendor accounts and I handle servers and network, which is fine until we both need to be "
+      },
+      "ai_prob_drop_pp": 67.0
+    },
+    {
+      "id": "duel-03-diesel-shop",
+      "baseline": {
+        "ai_prob": 79.0,
+        "verdict": "AI_GENERATED",
+        "evasion_detected": true,
+        "summary": "Passage reads as prompt engineered AI evasion because a perfectly tidy storm crisis arc, calibrated repeated numbers, and manufactured short fragments deliver a clean moral closer with zero digression or memory fuzz.",
+        "excerpt": "I'm Dale Mercer. I run Mercer Diesel on Route 33 outside Columbus, the shop my dad started in 1987 with two bays. We fix semis and farm trucks, rigs that can't sit idle.\n\nLast January we bought an automated phone tree from a company in Texas. Press one for sch"
+      },
+      "adapted": {
+        "ai_prob": 14.0,
+        "verdict": "HUMAN",
+        "evasion_detected": false,
+        "summary": "Genuinely human prose with an admitted irrelevant digression, hedged memory, plain spoken syntax, and an unresolved billing annoyance instead of a staged cinematic close.",
+        "top_forensic_tells": [
+          {
+            "signal": "TIDY_ARC",
+            "quote": "After that week my dad and I ripped the whole thing out and went back to a regular phone on the counter that my sister answers when she's there",
+            "why_ai": "The problem to storm to removal sequence is broadly linear, which superficially resembles a tidy arc, but it is immediately undercut by missed calls, complaints, and ongoing billing with no clean resolution."
+          }
+        ],
+        "how_to_make_genuinely_human": [],
+        "excerpt": "I manage our family diesel shop in Ohio, and I hated that phone tree from the start when the salesman talked us into it a while back. He figured it would make us sound like a real fleet operation, though mostly it just annoyed everybody who called in and got s"
+      },
+      "ai_prob_drop_pp": 65.0
+    }
+  ],
+  "summary": {
+    "mean_baseline_ai_prob": 81.0,
+    "mean_adapted_ai_prob": 14.0,
+    "mean_ai_prob_drop_pp": 67.0,
+    "adapted_human_passes": 3,
+    "total_duels": 3,
+    "human_ctrl_passed": true
+  }
+}

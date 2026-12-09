@@ -3,7 +3,7 @@
   "slug": "elite-storyteller",
   "name": "Elite Human Storyteller (Passes AI Content Checks)",
   "title": "Elite Human Storyteller (Passes AI Content Checks)",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "tier": "full",
   "token_budget": 15000,
   "layers": [
@@ -24,9 +24,9 @@
   "oracle_kind": "prose_ai_check_oracle",
   "grader_path": "09-OTHER/scripts/prose-slop-check.py",
   "mcp_tool": "storyteller_ai_check",
-  "byte0_sha256": "cbd44e337bc28cb26b7da8de32c4766537f0719d004f7e5c920e957d8eff2410",
-  "layers_sha256": "cbd44e337bc28cb26b7da8de32c4766537f0719d004f7e5c920e957d8eff2410",
-  "actual_tokens_est": 4289,
+  "byte0_sha256": "8118884cdc160fd7bc9194402e4bf2f58b9b17409014cd4c43154b056c45ecd6",
+  "layers_sha256": "8118884cdc160fd7bc9194402e4bf2f58b9b17409014cd4c43154b056c45ecd6",
+  "actual_tokens_est": 3624,
   "metrics": {
     "baseline_dev_pass": 0.0,
     "adapted_dev_pass": 100.0,

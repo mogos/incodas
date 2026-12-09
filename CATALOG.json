@@ -1,6 +1,6 @@
 {
   "schema": "mogos.incoda-catalog/2",
-  "pack_count": 30,
+  "pack_count": 31,
   "packs": [
     {
       "slug": "agent-tool-recovery",
@@ -28,6 +28,34 @@
         "V2-09 ToolTrajFab",
         "All star-portable Ember Lanes"
       ]
+    },
+    {
+      "slug": "ai-detector-pangram",
+      "title": "Pangram-Grade Forensic AI Content Detector",
+      "version": "1.0.0",
+      "schema": "mogos.incoda/2.1",
+      "tier": "full",
+      "has_layers": true,
+      "domain": "ai-content-detection",
+      "oracle_kind": "structured_spec_oracle",
+      "tokens_est": 3798,
+      "byte0_sha256": "0b7b4382abfab822d869ab1c52b4153f0398cd48fc911a1f7941b8f0c58c79e9",
+      "dev_tasks": 3,
+      "unseen_tasks": 3,
+      "status": "verified",
+      "metrics": {
+        "baseline_dev_pass": 0.0,
+        "adapted_dev_pass": 100.0,
+        "dev_lift_pp": 100.0,
+        "dev_ceiling": false,
+        "last_eval_ts": "2026-12-09T15:32:11Z",
+        "reasoning_effort": "max",
+        "baseline_unseen_pass": 0.0,
+        "adapted_unseen_pass": 100.0,
+        "unseen_lift_pp": 100.0,
+        "unseen_ceiling": false
+      },
+      "used_by": []
     },
     {
       "slug": "audit-to-next-steps-epic",
@@ -229,14 +257,14 @@
     {
       "slug": "elite-storyteller",
       "title": "Elite Human Storyteller (Passes AI Content Checks)",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "schema": "mogos.incoda/2.1",
       "tier": "full",
       "has_layers": true,
       "domain": "storytelling-anti-ai-slop",
       "oracle_kind": "prose_ai_check_oracle",
-      "tokens_est": 4289,
-      "byte0_sha256": "cbd44e337bc28cb26b7da8de32c4766537f0719d004f7e5c920e957d8eff2410",
+      "tokens_est": 3624,
+      "byte0_sha256": "8118884cdc160fd7bc9194402e4bf2f58b9b17409014cd4c43154b056c45ecd6",
       "dev_tasks": 3,
       "unseen_tasks": 3,
       "status": "verified",

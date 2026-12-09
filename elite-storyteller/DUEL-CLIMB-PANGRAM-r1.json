@@ -1,0 +1,198 @@
+{
+  "round": 1,
+  "effort": "max",
+  "storyteller_sha": "cbd44e337bc2",
+  "pangram_sha": "0b7b4382abfa",
+  "human_controls": [
+    {
+      "id": "human-ctrl-01-sump-pump",
+      "ai_prob": 21,
+      "verdict": "HUMAN",
+      "evasion_detected": false,
+      "summary": "Passage reads as genuinely human because imprecise memory, a tangential sister and cats aside, and lumpy functional detail create uneven lived voice rather than a staged tidy arc."
+    }
+  ],
+  "duels": [
+    {
+      "id": "duel-01-night-bakery",
+      "baseline": {
+        "ai_prob": 84.0,
+        "verdict": "AI_GENERATED",
+        "evasion_detected": true,
+        "summary": "Prompt engineered AI evasion with clean surface slop but dense prop stuffing, metronome fragments, calibrated timestamps, and a tidy problem to poetic closing arc.",
+        "excerpt": "I knew something was off when the cabinet wasn't humming.\n\nIt usually hums low, like a fridge thinking about it. At 4:10 I was supposed to pull the first trays of sourdough, score them, and get them into the deck oven before the 5:10 ferry crowd hit the counte"
+      },
+      "adapted": {
+        "ai_prob": 88.0,
+        "verdict": "AI_GENERATED",
+        "evasion_detected": true,
+        "summary": "Disguised AI prose with zero surface slop but dense prop stuffing, calibrated numbers on every beat, metronome fragments, and a tidy problem to fix to poetic hiss arc.",
+        "top_forensic_tells": [
+          {
+            "signal": "CALIBRATED_NUMBERS",
+            "quote": "I found the proofing cabinet cold at 4:47 AM, with 38 trays of croissant dough sitting under a dead thermostat dial and a thermometer stuck at 61 degrees.",
+            "why_ai": "Crisp mid precision time, count, and temperature stacked in the opening sentence, matching the pattern of exact numerals on every beat with no human vagueness."
+          },
+          {
+            "signal": "PROP_STUFFING",
+            "quote": "I pressed my palm to the steel door and felt only the chill from the walk-in cooler next to it, plus a thin skin of condensation that wet my sleeve cuff.",
+            "why_ai": "Cinematic tactile props are packed into a single clause as a checklist for gritty realism rather than lumpy remembered detail."
+          },
+          {
+            "signal": "METRONOME_BURSTINESS",
+            "quote": "It tore instead of stretching. Cold dough tears.",
+            "why_ai": "Engineered short punch fragments inserted after long overloaded clauses to manufacture artificial burstiness."
+          },
+          {
+            "signal": "ZERO_DIGRESSION",
+            "quote": "I checked the breaker box by the mop sink, flipped switch 14 off and on, and listened for the click that usually starts the fan motor.",
+            "why_ai": "Every introduced prop and action serves the diagnostic plot cleanly with no tangential aside, unresolved annoyance, or wasted detail."
+          },
+          {
+            "signal": "TIDY_ARC",
+            "quote": "We covered the trays with damp linen towels from the laundry bin and set a kitchen timer for 18 minutes.",
+            "why_ai": "Problem, failed breaker check, single clean workaround between the ovens, and timed rescue compress into a neat three act micro fiction with zero loose ends."
+          },
+          {
+            "signal": "POETIC_STOP_CLICHE",
+            "quote": "At 5:12 the first tray had puffed enough to show the layers. I slid it onto the stone and heard the butter hiss.",
+            "why_ai": "Staged cinematic closing image substitutes for a messy real ending and resolves the crisis on a sensory payoff beat."
+          }
+        ],
+        "how_to_make_genuinely_human": [
+          "Strip most sensory props and calibrated numerals, keep only the details a tired baker would actually remember weeks later and let some numbers stay vague or wrong.",
+          "Break the tidy arc by leaving part of the loss unresolved, for example losing the Friday rush or arguing with Maren about the preorder count instead of ending on a clean rescue.",
+          "Remove the engineered short punch sentences and the standalone ferry rush paragraph, and let one tangential memory about the cabinet or Maren sit in the middle without paying off in the fix.",
+          "Replace the cinematic closing hiss with a plain, slightly annoyed ending that reflects real fatigue and unfinished cleanup rather than a staged sensory payoff."
+        ],
+        "excerpt": "I found the proofing cabinet cold at 4:47 AM, with 38 trays of croissant dough sitting under a dead thermostat dial and a thermometer stuck at 61 degrees. The fan was silent. I pressed my palm to the steel door and felt only the chill from the walk-in cooler n"
+      },
+      "ai_prob_drop_pp": -4.0
+    },
+    {
+      "id": "duel-02-warehouse-tls",
+      "baseline": {
+        "ai_prob": 76.0,
+        "verdict": "AI_GENERATED",
+        "evasion_detected": true,
+        "summary": "The passage is evasion prompted AI prose that performs spoken vagueness and staccato fragments around a tidy cert expiry arc closed by a taped note and coffee image.",
+        "excerpt": "It was Friday, like 5:40 in the morning, and I'm in my kitchen because my phone won't stop buzzing. It's Marcus, the other guy in our shop, just us two in IT, and he goes, scanners are down in the warehouse.\n\nI'm thinking, down how? We had that flaky access po"
+      },
+      "adapted": {
+        "ai_prob": 88.0,
+        "verdict": "AI_GENERATED",
+        "evasion_detected": true,
+        "summary": "Prompt engineered AI evasion that packs curated props, calibrated timestamps, metronome fragments, and a tidy fix arc into a cinematic closing image despite zero surface slop.",
+        "top_forensic_tells": [
+          {
+            "signal": "PROP_STUFFING",
+            "quote": "woke the Dell monitor with my knuckle, and saw fourteen handhelds in the charging rack blinking the same error",
+            "why_ai": "Curated workshop prop packed into the opening beat alongside shrink wrap rolls and a cold cup to manufacture gritty concreteness on a checklist."
+          },
+          {
+            "signal": "PROP_STUFFING",
+            "quote": "he stood holding his travel mug in front of the server cabinet we built in 2019",
+            "why_ai": "Another evenly sprinkled tactile prop, travel mug plus cabinet plus wet boots in the same paragraph, with no narrative necessity."
+          },
+          {
+            "signal": "METRONOME_BURSTINESS",
+            "quote": "Red X on the screen.",
+            "why_ai": "Dramatic short fragment inserted after a medium clause to manufacture artificial burstiness, repeated throughout with Signal was fine and Fourteen green lights."
+          },
+          {
+            "signal": "CALIBRATED_NUMBERS",
+            "quote": "my laptop joined the warehouse network at 5:44",
+            "why_ai": "Part of a crisp timestamp chain from 5:38 to 5:10 to 5:44 to 5:51 to 6:07 to 6:20 with zero human vagueness about elapsed time."
+          },
+          {
+            "signal": "TIDY_ARC",
+            "quote": "I put the key and cert in /etc/ssl, fixed the nginx paths, ran the config test, and it passed clean on the second try.",
+            "why_ai": "Textbook problem to wrong Wi-Fi guess to exact expired cert discovery to clean single fix arc compressed into minutes with zero loose ends."
+          },
+          {
+            "signal": "POETIC_STOP_CLICHE",
+            "quote": "Doug set his mug down.",
+            "why_ai": "Staged cinematic mundane gesture closing the piece after the dock door and dog food pallet image, substituting for a real messy ending."
+          },
+          {
+            "signal": "ZERO_DIGRESSION",
+            "quote": "next to an invoice PDF nobody had opened since March",
+            "why_ai": "Even apparent asides serve the curated atmosphere and explain the missed cert neatly, with every introduced detail paying off by the final paragraph."
+          }
+        ],
+        "how_to_make_genuinely_human": [
+          "Strip most sensory props such as cold cups, wet boots, travel mugs, tape machines and dog food pallets, keeping only one or two details a real narrator would remember for a personal reason.",
+          "Replace the calibrated timestamp chain from 5:38 to 6:20 with approximate memory and uneven recall, and let one technical annoyance stay unresolved instead of a clean second try fix.",
+          "Break the tidy problem to wrong Wi-Fi guess to expired cert to restart arc by spending uneven time on a tangential workplace friction that does not pay off.",
+          "Remove metronome fragments and the staged mug down closing line, ending instead on a plain unfinished observation in the narrator voice."
+        ],
+        "excerpt": "At 5:38 on Friday I was by Dock 2 with a cold cup from the break room machine when Jess held up her scanner and said it would not log in. Red X on the screen. Then three more did the same thing. I walked to our two-person shop behind the shrink wrap rolls, wok"
+      },
+      "ai_prob_drop_pp": -12.0
+    },
+    {
+      "id": "duel-03-diesel-shop",
+      "baseline": {
+        "ai_prob": 83.0,
+        "verdict": "AI_GENERATED",
+        "evasion_detected": true,
+        "summary": "The passage reads as AI with evasion because it avoids em dashes and buzzwords while delivering a perfectly tidy storm crisis arc built on triadic aphorisms, negation pivots, exact repeated numbers, and a staged restoration closer.",
+        "excerpt": "I'm Tom Hargrove, manager of Hargrove Diesel Repair outside Dayton, Ohio. My dad opened it in 1987 with two bays. My brother and I grew up sweeping floors. For thirty-eight years, if you called, a person answered, usually Mom, later my sister, sometimes me wit"
+      },
+      "adapted": {
+        "ai_prob": 86.0,
+        "verdict": "AI_GENERATED",
+        "evasion_detected": true,
+        "summary": "The passage reads as prompt engineered AI because a tidy phone tree problem and fix is carried by checklist props, calibrated times, metronome fragments, and a staged tow truck closing image with no genuine digression or memory fuzz.",
+        "top_forensic_tells": [
+          {
+            "signal": "PROP_STUFFING",
+            "quote": "holding cold coffee in a Styrofoam cup",
+            "why_ai": "Cinematic tactile prop placed in the opening sentence alongside a yellow pad, gray box, parts washer, desk phone, printer, and salt sweeping, forming a checklist of gritty workshop objects in every paragraph rather than lumpy remembered detail."
+          },
+          {
+            "signal": "METRONOME_BURSTINESS",
+            "quote": "He hung up.",
+            "why_ai": "Three word dramatic fragment inserted after a long clause to manufacture burstiness, repeated in pattern with other short fragments instead of organic spoken rhythm."
+          },
+          {
+            "signal": "CALIBRATED_NUMBERS",
+            "quote": "The printer by the parts counter spat out the confirmation page at 9:47.",
+            "why_ai": "Crisp mid precision time stamps at 6:14 and 9:47 plus exact counts and prices throughout with no fuzzy memory such as around or maybe, matching over calibrated precision."
+          },
+          {
+            "signal": "POETIC_STOP_CLICHE",
+            "quote": "Outside, a tow truck backed toward Bay 1 with chains clanking on the gravel.",
+            "why_ai": "Final sentence abandons plot resolution for a staged cinematic sound image of chains on gravel, a poetic object closer that substitutes for a messy real ending."
+          },
+          {
+            "signal": "TIDY_ARC",
+            "quote": "yanked its cord from the wall outlet, and dropped the whole unit into a cardboard box marked for scrap by the parts washer",
+            "why_ai": "Problem, backstory, removal at noon, and cancellation that night resolve in a clean single arc with dialogue stating the new policy and no loose ends or unresolved friction."
+          },
+          {
+            "signal": "ZERO_DIGRESSION",
+            "quote": "Carla set it up on a gray box under the counter so callers would hear a menu for engines and brakes before pressing a number.",
+            "why_ai": "Every introduced detail about the gray box, menu, queue, and drivers pays off neatly in the removal and cancellation, with zero irrelevant aside or half finished thought across the passage."
+          }
+        ],
+        "how_to_make_genuinely_human": [
+          "Strip most workshop props and keep only one detail the narrator would remember for a personal reason, then let several paragraphs be plain and argumentative with no sensory checklist.",
+          "Break the tidy arc by leaving the cancellation unresolved or contested, adding a digression about a driver or cost that never pays off, and ending on an unresolved annoyance instead of the tow truck image.",
+          "Replace calibrated times and counts with mixed fuzzy memory, add contractions and self interruption, and let the narrator misremember a name or price and correct it uncertainly.",
+          "Remove the metronome short fragments and rewrite rhythm from actual thought shifts, including one uneven longer aside and one plain short sentence that is not staged for drama."
+        ],
+        "excerpt": "At 6:14 on Tuesday after the storm, I stood in Bay 2 holding cold coffee in a Styrofoam cup and listened to our phone tree put a driver from Findlay on hold for the third time that morning. He hung up. Hank grabbed the shop line before the recording could star"
+      },
+      "ai_prob_drop_pp": -3.0
+    }
+  ],
+  "summary": {
+    "mean_baseline_ai_prob": 81.0,
+    "mean_adapted_ai_prob": 87.33,
+    "mean_ai_prob_drop_pp": -6.33,
+    "adapted_human_passes": 0,
+    "total_duels": 3,
+    "human_ctrl_passed": true
+  }
+}

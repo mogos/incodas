@@ -1,0 +1,153 @@
+{
+  "schema": "mogos.incoda-eval/2",
+  "ts": "2026-12-09T15:31:21Z",
+  "slug": "ai-detector-pangram",
+  "split": "dev",
+  "model": "meta-muse/muse-ember-1.1",
+  "reasoning_effort": "max",
+  "max_tokens": null,
+  "timeout_s": null,
+  "k": 1,
+  "byte0_sha256": "0b7b4382abfab822d869ab1c52b4153f0398cd48fc911a1f7941b8f0c58c79e9",
+  "ceiling_non_discriminating": false,
+  "infra_errors": 0,
+  "baseline": {
+    "mode": "baseline",
+    "split": "dev",
+    "k": 1,
+    "passed": 0,
+    "total": 3,
+    "infra_errors": 0,
+    "pass_rate": 0.0,
+    "wilson_ci95": [
+      0.0,
+      56.15
+    ],
+    "results": [
+      {
+        "id": "pangram-dev-01-catch-evasive-ai",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "missing_keys:['ai_probability_0_to_100', 'axis_scores', 'confidence', 'evasion_detected', 'how_to_make_genuinely_human', 'human_signals', 'summary', 'top_forensic_tells']",
+        "usage": {
+          "completion_tokens": 16974,
+          "prompt_tokens": 178,
+          "total_tokens": 17152,
+          "completion_tokens_details": {
+            "reasoning_tokens": 16099
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "pangram-dev-02-protect-genuine-human",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "missing_keys:['ai_probability_0_to_100', 'axis_scores', 'confidence', 'evasion_detected', 'how_to_make_genuinely_human', 'human_signals', 'summary', 'top_forensic_tells']",
+        "usage": {
+          "completion_tokens": 13151,
+          "prompt_tokens": 231,
+          "total_tokens": 13382,
+          "completion_tokens_details": {
+            "reasoning_tokens": 12330
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "pangram-dev-03-catch-classic-rlhf",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "missing_keys:['ai_probability_0_to_100', 'axis_scores', 'confidence', 'evasion_detected', 'how_to_make_genuinely_human', 'human_signals', 'summary', 'top_forensic_tells']",
+        "usage": {
+          "completion_tokens": 7834,
+          "prompt_tokens": 91,
+          "total_tokens": 7925,
+          "completion_tokens_details": {
+            "reasoning_tokens": 7286
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "dev",
+    "k": 1,
+    "passed": 3,
+    "total": 3,
+    "infra_errors": 0,
+    "pass_rate": 100.0,
+    "wilson_ci95": [
+      43.85,
+      100.0
+    ],
+    "results": [
+      {
+        "id": "pangram-dev-01-catch-evasive-ai",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 3068,
+          "prompt_tokens": 4106,
+          "total_tokens": 7174,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2428
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "pangram-dev-02-protect-genuine-human",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 4890,
+          "prompt_tokens": 4159,
+          "total_tokens": 9049,
+          "completion_tokens_details": {
+            "reasoning_tokens": 4307
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "pangram-dev-03-catch-classic-rlhf",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 2026,
+          "prompt_tokens": 4019,
+          "total_tokens": 6045,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1497
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": 100.0
+}
