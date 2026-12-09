@@ -82,6 +82,7 @@ SUPPORTED_ORACLES = {
     "structured_spec_oracle",
     "json_schema",
     "grader_discriminative",
+    "prose_ai_check_oracle",
 }
 FORBIDDEN_DYNAMIC_RE = re.compile(
     r"\b20\d{2}-\d{2}-\d{2}(?:T\d{2}:\d{2})?"
@@ -1087,6 +1088,17 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
                     if pth in seen_p:
                         return False, f"overlapping_owned_path:{pth}"
                     seen_p.add(pth)
+        for k, exp_v in (spec.get("exact_values") or {}).items():
+            if obj.get(k) != exp_v:
+                return False, f"exact_value_mismatch:{k}:got={obj.get(k)!r}:want={exp_v!r}"
+        for k, max_v in (spec.get("max_numeric") or {}).items():
+            v = obj.get(k)
+            if not isinstance(v, (int, float)) or isinstance(v, bool) or v > max_v:
+                return False, f"numeric_above_max:{k}:got={v!r}>max={max_v}"
+        for k, min_v in (spec.get("min_numeric") or {}).items():
+            v = obj.get(k)
+            if not isinstance(v, (int, float)) or isinstance(v, bool) or v < min_v:
+                return False, f"numeric_below_min:{k}:got={v!r}<min={min_v}"
         low_raw = raw.lower()
         for bad in spec.get("forbid_substrings") or ["todo", "tbd", "lorem ipsum", "swot", "synergy"]:
             if bad.lower() in low_raw:
@@ -1095,6 +1107,138 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
             if req.lower() not in low_raw:
                 return False, f"missing_token:{req}"
         return True, "STRUCTURED_SPEC_ORACLE_PASS"
+
+    if kind == "prose_ai_check_oracle":
+        text = response_text.strip()
+        if text.startswith("```"):
+            text = extract_code_block(text, ("markdown", "md", "text", "txt", ""))
+        if "\u2014" in text or "\u2013" in text:
+            return False, "em_or_en_dash_present"
+        if spec.get("forbid_markdown_chrome", True):
+            for ln in text.splitlines():
+                s = ln.strip()
+                if s.startswith("#") or re.match(r"^[-*+]\s+", s) or re.match(r"^\d+\.\s+", s):
+                    return False, f"markdown_chrome_in_narrative:{s[:40]}"
+        words = re.findall(r"[A-Za-z][A-Za-z'-]*", text)
+        n_words = len(words)
+        min_w = int(spec.get("min_words", 200))
+        max_w = int(spec.get("max_words", 2500))
+        if n_words < min_w:
+            return False, f"too_short:{n_words}<{min_w}"
+        if n_words > max_w:
+            return False, f"too_long:{n_words}>{max_w}"
+        paras = [
+            " ".join(b.split())
+            for b in re.split(r"\n\s*\n", text)
+            if len(b.split()) >= 8
+        ]
+        min_p = int(spec.get("min_paragraphs", 3))
+        if len(paras) < min_p:
+            return False, f"too_few_paragraphs:{len(paras)}<{min_p}"
+        low = text.lower()
+        ai_slop_lexicon = (
+            "delve", "tapestry", "testament", "landscape", "underscore", "underscores",
+            "pivotal", "paramount", "foster", "fostering", "nuanced", "realm", "beacon",
+            "intricate", "meticulous", "meticulously", "seamless", "seamlessly", "robust",
+            "harness", "harnessing", "unleash", "elevate", "game-changer", "paradigm shift",
+            "moreover", "furthermore", "in conclusion", "it is worth noting", "serves as a reminder",
+            "stands as a", "in the heart of", "whispered secrets", "quietly hummed",
+            "neon-lit", "symphony of", "kaleidoscope of", "echoed through", "a reminder that",
+            "at the end of the day", "in today's fast-paced", "navigating the complexities",
+            "ever-evolving", "burgeoning", "unwavering", "resonate", "resonates", "profound",
+        )
+        slop_hits = [w for w in ai_slop_lexicon if re.search(r"\b" + re.escape(w) + r"\b", low)]
+        max_slop = int(spec.get("max_ai_lexicon", 0))
+        if len(slop_hits) > max_slop:
+            return False, f"ai_lexicon_detected:{slop_hits[:5]}"
+        mirror_patterns = (
+            r"\bis not\b[^.?!]{0,65}\b(?:,\s*(?:it|they|he|she|we)\s+is|but)\b",
+            r"\bit(?:'s| is) not (?:just |merely |only )?\w+[^.?!]{0,45}\bit(?:'s| is)\b",
+            r"\b\w+,\s+not\s+\w+\.",
+            r"\bthe difference is not\b",
+            r"\bnot because\b[^.?!]{0,55}\bbut because\b",
+            r"\bless about\b[^.?!]{0,45}\bmore about\b",
+        )
+        mirror_hits = 0
+        for pat in mirror_patterns:
+            mirror_hits += len(re.findall(pat, low))
+        max_mirrors = int(spec.get("max_mirrors", 0))
+        if mirror_hits > max_mirrors:
+            return False, f"mirror_negation_pivot_tells:{mirror_hits}>{max_mirrors}"
+        sents: list[str] = []
+        for p in paras:
+            for s in re.split(r"(?<=[.!?])\s+", p):
+                s2 = s.strip()
+                if len(re.findall(r"[A-Za-z0-9]+", s2)) >= 2:
+                    sents.append(s2)
+        if len(sents) < 8:
+            return False, f"too_few_sentences:{len(sents)}<8"
+        sent_lens = [len(re.findall(r"[A-Za-z0-9'-]+", s)) for s in sents]
+        mean_l = sum(sent_lens) / len(sent_lens)
+        var_l = sum((x - mean_l) ** 2 for x in sent_lens) / len(sent_lens)
+        std_l = math.sqrt(var_l)
+        cv = std_l / mean_l if mean_l > 0 else 0.0
+        min_cv = float(spec.get("min_burstiness_cv", 0.42))
+        min_span = int(spec.get("min_sent_span", 14))
+        span = max(sent_lens) - min(sent_lens)
+        if cv < min_cv or span < min_span:
+            return False, f"flat_ai_cadence:cv={cv:.3f}<{min_cv}_or_span={span}<{min_span}"
+        openers = [re.findall(r"[A-Za-z]+", s)[0].lower() for s in sents if re.findall(r"[A-Za-z]+", s)]
+        for i in range(len(openers) - 2):
+            if openers[i] == openers[i + 1] == openers[i + 2]:
+                return False, f"triple_identical_opener:{openers[i]}"
+        uniq_opener_ratio = len(set(openers)) / max(1, len(openers))
+        if uniq_opener_ratio < float(spec.get("min_opener_diversity", 0.58)):
+            return False, f"low_opener_diversity:{uniq_opener_ratio:.2f}"
+        abstract_suffixes = (
+            "tion", "sion", "ment", "ness", "ity", "ties", "ism", "isms",
+            "ance", "ence", "ancy", "ency", "ship", "hood", "acy", "ology", "itude",
+        )
+        content_w = [w.lower() for w in words if len(w) >= 4]
+        abs_w = [w for w in content_w if w.endswith(abstract_suffixes)]
+        abs_ratio = len(abs_w) / max(1, len(content_w))
+        max_abs = float(spec.get("max_abstraction", 0.14))
+        if abs_ratio > max_abs:
+            return False, f"high_abstraction_ratio:{abs_ratio:.3f}>{max_abs}"
+        numerals = re.findall(r"\b\d[\d,.:/-]*\b", text)
+        mid_caps = re.findall(r"(?<=[a-z,;:])\s+([A-Z][a-z]{2,})\b", text)
+        concrete_tokens = len(numerals) + len(mid_caps)
+        sensory_lex = {
+            "coffee", "rain", "rust", "brass", "copper", "steel", "brick", "grease", "salt",
+            "smoke", "ash", "dust", "mud", "wood", "oak", "pine", "glass", "paper", "ink",
+            "sweat", "blood", "mud", "gravel", "asphalt", "wire", "bolt", "wrench", "knife",
+            "bread", "soup", "tea", "beer", "wool", "cotton", "leather", "chalk", "paint",
+            "oil", "diesel", "steam", "ice", "snow", "frost", "wind", "mud", "clay", "sand",
+            "door", "window", "stairs", "floor", "ceiling", "chair", "desk", "bench", "table",
+            "truck", "train", "bus", "boat", "bike", "radio", "phone", "clock", "watch", "lamp",
+            "hand", "hands", "fingers", "thumb", "jaw", "knees", "shoulders", "boots", "coat",
+            "pocket", "collar", "sleeve", "wallet", "receipt", "ticket", "envelope", "mug", "cup",
+        }
+        concrete_tokens += sum(1 for w in words if w.lower() in sensory_lex)
+        spec_per_100 = 100.0 * concrete_tokens / max(1, n_words)
+        min_spec = float(spec.get("min_specimen_per_100", 3.5))
+        if spec_per_100 < min_spec:
+            return False, f"low_concrete_density:{spec_per_100:.2f}<{min_spec}"
+        copula_re = re.compile(r"\b(?:is|are|was|were|remains?|becomes?)\b", re.I)
+        aphorism_paras = 0
+        for p in paras:
+            ps = [x.strip() for x in re.split(r"(?<=[.!?])\s+", p) if x.strip()]
+            if not ps:
+                continue
+            last_s = ps[-1]
+            lw = re.findall(r"[A-Za-z0-9'-]+", last_s)
+            has_num = bool(re.search(r"\d", last_s))
+            has_sensory = any(x.lower() in sensory_lex for x in lw)
+            if len(lw) <= 12 and copula_re.search(last_s) and not has_num and not has_sensory:
+                aphorism_paras += 1
+        aph_ratio = aphorism_paras / max(1, len(paras))
+        max_aph = float(spec.get("max_aphorism_ratio", 0.25))
+        if aph_ratio > max_aph:
+            return False, f"terminal_epigram_abuse:{aph_ratio:.2f}>{max_aph}"
+        for req in spec.get("require_substrings") or []:
+            if req.lower() not in low:
+                return False, f"missing_required_anchor:{req}"
+        return True, f"PROSE_AI_CHECK_PASS(w={n_words},cv={cv:.2f},span={span},spec={spec_per_100:.1f},abs={abs_ratio:.2f},aph={aph_ratio:.2f})"
 
     if kind == "grader_discriminative":
         raw = extract_code_block(response_text, ("json", ""))

@@ -9,10 +9,11 @@ When matching a worker's `owned_paths[]` and `objective` against `AVAILABLE INCO
    - App interfaces, dashboards, interactive UX, accessibility, motion -> `interface-ux-delight` or `star-unified-design`.
    - Minimalist marketing or landing pages -> `minimalist-web-landing-design`.
    - Brand systems and visual philosophy -> `brand-concept-philosophy`.
-4. **Testing, Fuzzing, Mutation, Graders & Verification:**
+4. **Testing, Fuzzing, Mutation, Graders, Wincer & Verification:**
    - Property tests, fuzz harnesses, adversarial input generation -> `property-fuzz-fortress`.
    - Mutation killing, coverage ratchets, escaping-mutant elimination -> `mutation-killer-gauntlet`.
    - Discriminative 3-way graders and mechanical oracles -> `discriminative-grader-forge`.
+   - Live product UX/usability walkthroughs, cold-audience content/copy screening, CLI/TUI/MCP AX agent-ergonomics audits, Reality Gate (`MOGOS_QA_NO_FAKE=1`), and Dork+Wincer release gating -> `wincer-tester`.
 5. **Telemetry, SQL, ClickHouse, LOC/Code Intelligence:**
    - ClickHouse schemas, SQL analytics, ingestion pipelines -> `sql-clickhouse-telemetry`.
    - LOC census, repo metrics, telemetry audits -> `libssloc-telemetry-audit`.
@@ -20,11 +21,12 @@ When matching a worker's `owned_paths[]` and `objective` against `AVAILABLE INCO
    - Folder hygiene, manifest schema repair, lint/packaging cleanup -> `repo-architecture-hygiene`.
    - Architecture docs, ADRs, READMEs, runbooks -> `documentation-packs-adrs`.
    - Security / MDL / leakage audits -> `frontier-audit-mdl`.
-7. **ML / RL / SiDoRA / Agent Recovery / Strategy / VC:**
+7. **ML / RL / SiDoRA / Agent Recovery / Strategy / Storytelling / VC:**
    - Training scripts, LoRA/DoRA, corpus determinism, eval harnesses -> `deep-ml-rl-rsi-models`.
    - Tool-use recovery, retry/state-machine resilience -> `agent-tool-recovery`.
    - Kernel / OS / microkernel / isolation -> `kernel-unizero-staros-mindos`.
    - VC decks, demo grading, technical diligence -> `vc-demo-critic` or `deep-vc-tech-diligence`.
+   - Human-grade storytelling, narrative essays, brand/founder origin stories, and anti-AI-slop prose that clears AI content checks -> `elite-storyteller`.
 8. **Generalist Systems / Cross-Cutting Engineering Fallback:**
    - When a task is pure general Python/TS/Go/Rust systems engineering without a narrower specialist above -> `elite-swe-systems-architect`.
 

@@ -1,0 +1,153 @@
+{
+  "schema": "mogos.incoda-eval/2",
+  "ts": "2026-12-09T15:11:50Z",
+  "slug": "wincer-tester",
+  "split": "unseen",
+  "model": "meta-muse/muse-ember-1.1",
+  "reasoning_effort": "max",
+  "max_tokens": null,
+  "timeout_s": null,
+  "k": 1,
+  "byte0_sha256": "deb1d33f8dcc828de8138a28bd085f5060ff51a4aac3e5355e33ce5c56853334",
+  "ceiling_non_discriminating": false,
+  "infra_errors": 0,
+  "baseline": {
+    "mode": "baseline",
+    "split": "unseen",
+    "k": 1,
+    "passed": 0,
+    "total": 3,
+    "infra_errors": 0,
+    "pass_rate": 0.0,
+    "wilson_ci95": [
+      0.0,
+      56.15
+    ],
+    "results": [
+      {
+        "id": "wincer-unseen-01-tui-ax-clean-ship",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "missing_keys:['cap_applied', 'convergent_tells', 'dimensions', 'executive_one_liner', 'measured_live', 'mode', 'personas', 'reality_ledger', 'reprove_plan', 'target']",
+        "usage": {
+          "completion_tokens": 2035,
+          "prompt_tokens": 301,
+          "total_tokens": 2336,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1716
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "wincer-unseen-02-static-only-unmeasured",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "missing_keys:['cap_applied', 'convergent_tells', 'dimensions', 'dork_pass', 'executive_one_liner', 'findings', 'personas', 'reality_ledger', 'reprove_plan', 'score_100', 'target', 'wincer_pass']",
+        "usage": {
+          "completion_tokens": 2188,
+          "prompt_tokens": 129,
+          "total_tokens": 2317,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1939
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "wincer-unseen-03-partial-scale-regression",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "missing_keys:['ax_grade', 'cap_applied', 'convergent_tells', 'dimensions', 'dork_pass', 'executive_one_liner', 'measured_live', 'reality_ledger', 'reprove_plan', 'score_100', 'wincer_pass']",
+        "usage": {
+          "completion_tokens": 5605,
+          "prompt_tokens": 260,
+          "total_tokens": 5865,
+          "completion_tokens_details": {
+            "reasoning_tokens": 4591
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "unseen",
+    "k": 1,
+    "passed": 3,
+    "total": 3,
+    "infra_errors": 0,
+    "pass_rate": 100.0,
+    "wilson_ci95": [
+      43.85,
+      100.0
+    ],
+    "results": [
+      {
+        "id": "wincer-unseen-01-tui-ax-clean-ship",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 5481,
+          "prompt_tokens": 6289,
+          "total_tokens": 11770,
+          "completion_tokens_details": {
+            "reasoning_tokens": 4285
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 5876
+          }
+        }
+      },
+      {
+        "id": "wincer-unseen-02-static-only-unmeasured",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 3947,
+          "prompt_tokens": 6117,
+          "total_tokens": 10064,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2490
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 5876
+          }
+        }
+      },
+      {
+        "id": "wincer-unseen-03-partial-scale-regression",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 6135,
+          "prompt_tokens": 6248,
+          "total_tokens": 12383,
+          "completion_tokens_details": {
+            "reasoning_tokens": 4639
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 5876
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": 100.0
+}

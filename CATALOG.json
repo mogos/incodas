@@ -1,6 +1,6 @@
 {
   "schema": "mogos.incoda-catalog/2",
-  "pack_count": 28,
+  "pack_count": 30,
   "packs": [
     {
       "slug": "agent-tool-recovery",
@@ -227,6 +227,23 @@
       "used_by": []
     },
     {
+      "slug": "elite-storyteller",
+      "title": "Elite Human Storyteller (Passes AI Content Checks)",
+      "version": "1.0.0",
+      "schema": "mogos.incoda/2.1",
+      "tier": "full",
+      "has_layers": true,
+      "domain": "storytelling-anti-ai-slop",
+      "oracle_kind": "prose_ai_check_oracle",
+      "tokens_est": 4289,
+      "byte0_sha256": "cbd44e337bc28cb26b7da8de32c4766537f0719d004f7e5c920e957d8eff2410",
+      "dev_tasks": 3,
+      "unseen_tasks": 3,
+      "status": "live",
+      "metrics": {},
+      "used_by": []
+    },
+    {
       "slug": "elite-swe-systems-architect",
       "title": "elite-swe-systems-architect",
       "version": "1.0.0",
@@ -340,8 +357,8 @@
       "has_layers": true,
       "domain": "fleet-captain-incoda-routing-and-disjoint-planning",
       "oracle_kind": "python_exec",
-      "tokens_est": 2227,
-      "byte0_sha256": "3876de58d6f98e0aadd329b885987cc7f6cf163bc68590898ae434d6d212aeee",
+      "tokens_est": 2325,
+      "byte0_sha256": "bbd5e4a25be308efe07383ef1d969c09f6bbbcd645fc86f105b779548bd9d99d",
       "dev_tasks": 2,
       "unseen_tasks": 2,
       "status": "candidate",
@@ -751,6 +768,34 @@
       "unseen_tasks": 2,
       "status": "live",
       "metrics": {},
+      "used_by": []
+    },
+    {
+      "slug": "wincer-tester",
+      "title": "Wincer Product, Content, and AX Adversarial Tester",
+      "version": "1.0.0",
+      "schema": "mogos.incoda/2.1",
+      "tier": "full",
+      "has_layers": true,
+      "domain": "wincer-testing",
+      "oracle_kind": "structured_spec_oracle",
+      "tokens_est": 5626,
+      "byte0_sha256": "deb1d33f8dcc828de8138a28bd085f5060ff51a4aac3e5355e33ce5c56853334",
+      "dev_tasks": 3,
+      "unseen_tasks": 3,
+      "status": "verified",
+      "metrics": {
+        "baseline_dev_pass": 0.0,
+        "adapted_dev_pass": 100.0,
+        "dev_lift_pp": 100.0,
+        "dev_ceiling": false,
+        "last_eval_ts": "2026-12-09T15:11:50Z",
+        "reasoning_effort": "max",
+        "baseline_unseen_pass": 0.0,
+        "adapted_unseen_pass": 100.0,
+        "unseen_lift_pp": 100.0,
+        "unseen_ceiling": false
+      },
       "used_by": []
     }
   ]

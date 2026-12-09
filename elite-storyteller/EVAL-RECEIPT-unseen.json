@@ -1,0 +1,153 @@
+{
+  "schema": "mogos.incoda-eval/2",
+  "ts": "2026-12-09T15:16:25Z",
+  "slug": "elite-storyteller",
+  "split": "unseen",
+  "model": "meta-muse/muse-ember-1.1",
+  "reasoning_effort": "max",
+  "max_tokens": null,
+  "timeout_s": null,
+  "k": 1,
+  "byte0_sha256": "cbd44e337bc28cb26b7da8de32c4766537f0719d004f7e5c920e957d8eff2410",
+  "ceiling_non_discriminating": false,
+  "infra_errors": 0,
+  "baseline": {
+    "mode": "baseline",
+    "split": "unseen",
+    "k": 1,
+    "passed": 0,
+    "total": 3,
+    "infra_errors": 0,
+    "pass_rate": 0.0,
+    "wilson_ci95": [
+      0.0,
+      56.15
+    ],
+    "results": [
+      {
+        "id": "story-unseen-01-lighthouse-radio",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "low_opener_diversity:0.52",
+        "usage": {
+          "completion_tokens": 8548,
+          "prompt_tokens": 109,
+          "total_tokens": 8657,
+          "completion_tokens_details": {
+            "reasoning_tokens": 8002
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "story-unseen-02-cold-chain-audit",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "triple_identical_opener:he",
+        "usage": {
+          "completion_tokens": 13646,
+          "prompt_tokens": 110,
+          "total_tokens": 13756,
+          "completion_tokens_details": {
+            "reasoning_tokens": 13051
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "story-unseen-03-violin-luthier",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "missing_required_anchor:Cremona",
+        "usage": {
+          "completion_tokens": 13594,
+          "prompt_tokens": 112,
+          "total_tokens": 13706,
+          "completion_tokens_details": {
+            "reasoning_tokens": 13098
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "unseen",
+    "k": 1,
+    "passed": 2,
+    "total": 3,
+    "infra_errors": 0,
+    "pass_rate": 66.67,
+    "wilson_ci95": [
+      20.77,
+      93.85
+    ],
+    "results": [
+      {
+        "id": "story-unseen-01-lighthouse-radio",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "PROSE_AI_CHECK_PASS(w=411,cv=0.75,span=34,spec=18.7,abs=0.02,aph=0.00)",
+        "usage": {
+          "completion_tokens": 16407,
+          "prompt_tokens": 4380,
+          "total_tokens": 20787,
+          "completion_tokens_details": {
+            "reasoning_tokens": 15821
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 4212
+          }
+        }
+      },
+      {
+        "id": "story-unseen-02-cold-chain-audit",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "low_opener_diversity:0.54",
+        "usage": {
+          "completion_tokens": 8708,
+          "prompt_tokens": 4381,
+          "total_tokens": 13089,
+          "completion_tokens_details": {
+            "reasoning_tokens": 8231
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 4212
+          }
+        }
+      },
+      {
+        "id": "story-unseen-03-violin-luthier",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "PROSE_AI_CHECK_PASS(w=345,cv=0.65,span=31,spec=8.1,abs=0.00,aph=0.00)",
+        "usage": {
+          "completion_tokens": 6311,
+          "prompt_tokens": 4383,
+          "total_tokens": 10694,
+          "completion_tokens_details": {
+            "reasoning_tokens": 5851
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 4212
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": 66.67
+}

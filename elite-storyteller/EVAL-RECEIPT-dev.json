@@ -1,0 +1,153 @@
+{
+  "schema": "mogos.incoda-eval/2",
+  "ts": "2026-12-09T15:14:56Z",
+  "slug": "elite-storyteller",
+  "split": "dev",
+  "model": "meta-muse/muse-ember-1.1",
+  "reasoning_effort": "max",
+  "max_tokens": null,
+  "timeout_s": null,
+  "k": 1,
+  "byte0_sha256": "cbd44e337bc28cb26b7da8de32c4766537f0719d004f7e5c920e957d8eff2410",
+  "ceiling_non_discriminating": false,
+  "infra_errors": 0,
+  "baseline": {
+    "mode": "baseline",
+    "split": "dev",
+    "k": 1,
+    "passed": 0,
+    "total": 3,
+    "infra_errors": 0,
+    "pass_rate": 0.0,
+    "wilson_ci95": [
+      0.0,
+      56.15
+    ],
+    "results": [
+      {
+        "id": "story-dev-01-factory-night-shift",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "triple_identical_opener:she",
+        "usage": {
+          "completion_tokens": 14760,
+          "prompt_tokens": 123,
+          "total_tokens": 14883,
+          "completion_tokens_details": {
+            "reasoning_tokens": 14199
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "story-dev-02-founder-outage-nonfiction",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "triple_identical_opener:the",
+        "usage": {
+          "completion_tokens": 10381,
+          "prompt_tokens": 154,
+          "total_tokens": 10535,
+          "completion_tokens_details": {
+            "reasoning_tokens": 9910
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "story-dev-03-mechanic-shop-origin",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "terminal_epigram_abuse:0.40>0.25",
+        "usage": {
+          "completion_tokens": 12015,
+          "prompt_tokens": 108,
+          "total_tokens": 12123,
+          "completion_tokens_details": {
+            "reasoning_tokens": 11513
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "dev",
+    "k": 1,
+    "passed": 3,
+    "total": 3,
+    "infra_errors": 0,
+    "pass_rate": 100.0,
+    "wilson_ci95": [
+      43.85,
+      100.0
+    ],
+    "results": [
+      {
+        "id": "story-dev-01-factory-night-shift",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "PROSE_AI_CHECK_PASS(w=409,cv=0.57,span=31,spec=12.7,abs=0.00,aph=0.00)",
+        "usage": {
+          "completion_tokens": 14279,
+          "prompt_tokens": 4394,
+          "total_tokens": 18673,
+          "completion_tokens_details": {
+            "reasoning_tokens": 13738
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "story-dev-02-founder-outage-nonfiction",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "PROSE_AI_CHECK_PASS(w=405,cv=0.69,span=38,spec=8.9,abs=0.04,aph=0.00)",
+        "usage": {
+          "completion_tokens": 12495,
+          "prompt_tokens": 4425,
+          "total_tokens": 16920,
+          "completion_tokens_details": {
+            "reasoning_tokens": 12013
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "story-dev-03-mechanic-shop-origin",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "PROSE_AI_CHECK_PASS(w=372,cv=0.68,span=40,spec=15.1,abs=0.00,aph=0.20)",
+        "usage": {
+          "completion_tokens": 10709,
+          "prompt_tokens": 4379,
+          "total_tokens": 15088,
+          "completion_tokens_details": {
+            "reasoning_tokens": 10187
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": 100.0
+}
