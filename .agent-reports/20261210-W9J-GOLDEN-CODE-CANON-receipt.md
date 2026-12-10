@@ -8,7 +8,7 @@ Branch: `lane/ef-incodas-golden-code-canon` (from `origin/main` @ `d09c95c`). Wo
 - `golden-code-canon/layers/02-skills.md` (brief name `02-architecture.md`; closed RSI loop composition)
 - `golden-code-canon/layers/03-tools-scripts.md` (brief name `03-verification-workflow.md`; pre-commit ladder)
 - `golden-code-canon/layers/04-exemplars.md` (brief name `04-templates-patterns.md`; live-verified templates)
-- `golden-code-canon/INCODA.md` (4869 est tokens, sha256 `ee1b6529c1a6709bb8ea34a3b603e6a30ae7adae65ed14dca080dac2b0f75fb3`)
+- `golden-code-canon/INCODA.md` (4933 est tokens, sha256 `a0aca8d77c63f6ace591651b7b47f536c18393952eeebb2a25f0921ce76314ed`)
 - `golden-code-canon/manifest.json`, `golden-code-canon/bench/dev.jsonl` (4), `golden-code-canon/bench/unseen.jsonl` (4)
 - `golden-code-canon/evals/adversarial.json` (8) + `golden-code-canon/evals/GRADERS.md`
 - `golden-code-canon/EVAL-RECEIPT-dev.json`, `golden-code-canon/EVAL-RECEIPT-unseen.json`
@@ -23,6 +23,7 @@ Branch: `lane/ef-incodas-golden-code-canon` (from `origin/main` @ `d09c95c`). Wo
 - `bash gate.sh` exit 1 with 26 failures, all pre-existing and untouched by this lane: `test_bench_schema` (7) and `test_pack_bench_leakage` (19) require `oracle_spec` keys that `icon-pixel-craft`, `incoda-evaluator`, and `incoda-generator` bench rows lack (landed in `17aacc9`, before this lane). This pack contributes 0 of the 26 (grep count 0). The gate also fixed 4 stale CATALOG ghosts (`cloudflare-workers-edge-ops`, `distributed-consensus-state-machines`, `elixir-otp-supervision-fault-tolerance`, `rust-async-concurrency-safety`) via regeneration; no test names golden-code-canon as failing.
 
 ## Deviations
+- Audit fix: Layer 02 now names the `libuni` runtime library explicitly in the composition loop (brief section 3); pack recompiled and both eval splits re-run at the new hash (dev adapted 75%, unseen adapted 100%, lift +50.0pp each, status `verified`).
 - Layer filenames use the canonical validator-required names (`02-skills.md`, `03-tools-scripts.md`, `04-exemplars.md`); brief names (`02-architecture.md`, `03-verification-workflow.md`, `04-templates-patterns.md`) appear as heading aliases. Renaming to brief names fails `validate` (`missing required 5-layer files`).
 - Brief manifest name `MANIFEST.json` shipped as `manifest.json` (validator discovery + catalog sync require lowercase).
 - `.uni` kernel-loop template ships as admitted `.uni.ts` spelling: live `unic check` refuses `.uni` loops even at literal bounds (SSC7007, portable/v1-kernel/0.1); Law 1 states this honestly instead of claiming unadmitted syntax.

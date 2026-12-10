@@ -1,6 +1,6 @@
 {
   "schema": "mogos.incoda-eval/2",
-  "ts": "2026-12-10T00:59:23Z",
+  "ts": "2026-12-10T01:19:32Z",
   "slug": "golden-code-canon",
   "split": "dev",
   "model": "meta-muse/muse-ember-1.1",
@@ -8,7 +8,7 @@
   "max_tokens": null,
   "timeout_s": null,
   "k": 1,
-  "byte0_sha256": "ee1b6529c1a6709bb8ea34a3b603e6a30ae7adae65ed14dca080dac2b0f75fb3",
+  "byte0_sha256": "a0aca8d77c63f6ace591651b7b47f536c18393952eeebb2a25f0921ce76314ed",
   "ceiling_non_discriminating": false,
   "infra_errors": 0,
   "baseline": {
@@ -29,13 +29,13 @@
         "trial": 0,
         "pass": false,
         "infra_error": false,
-        "detail": "\"fixes\":[]},\"states_explored\":null,\"bound\":\"unmeasured\"}\nom check: started\nom check: refused: OM_COMPILE_SYNTAX at /data/tmp/incoda_om_2pikrs7a/model.om: /data/tmp/incoda_om_2pikrs7a/model.om:9:5: expected \\\"when\\\", found name; expected \\\"w",
+        "detail": "om_azshyif3/model.om:2:23: declaration must start with a keyword token; expected om 0.1 followed by model NAME and declarations; see docs/LANGUAGE.md\n/data/tmp/incoda_om_azshyif3/model.om:2:23: declaration must start with a keyword token; e",
         "usage": {
-          "completion_tokens": 3900,
+          "completion_tokens": 5316,
           "prompt_tokens": 129,
-          "total_tokens": 4029,
+          "total_tokens": 5445,
           "completion_tokens_details": {
-            "reasoning_tokens": 3569
+            "reasoning_tokens": 5016
           },
           "prompt_tokens_details": {
             "cached_tokens": 0
@@ -47,13 +47,13 @@
         "trial": 0,
         "pass": false,
         "infra_error": false,
-        "detail": "vec[0] parity failed: uni_yk9imq0w/prog.uni.ts:3:27 SSC1203: control-flow terminator: A cycle needs a canonical counted-loop proof.; /data/tmp/incoda_uni_yk9imq0w/prog.uni.ts:12:1 SSC1700: program is outside the core source subset; see sour",
+        "detail": "vec[0] parity failed: uni_svpm_05a/prog.uni.ts:3:27 SSC1203: control-flow terminator: A cycle needs a canonical counted-loop proof.; /data/tmp/incoda_uni_svpm_05a/prog.uni.ts:13:1 SSC1700: program is outside the core source subset; see sour",
         "usage": {
-          "completion_tokens": 6331,
+          "completion_tokens": 10701,
           "prompt_tokens": 66,
-          "total_tokens": 6397,
+          "total_tokens": 10767,
           "completion_tokens_details": {
-            "reasoning_tokens": 6230
+            "reasoning_tokens": 10601
           },
           "prompt_tokens_details": {
             "cached_tokens": 0
@@ -67,11 +67,11 @@
         "infra_error": false,
         "detail": "STRUCTURED_SPEC_ORACLE_PASS",
         "usage": {
-          "completion_tokens": 6104,
+          "completion_tokens": 7728,
           "prompt_tokens": 66,
-          "total_tokens": 6170,
+          "total_tokens": 7794,
           "completion_tokens_details": {
-            "reasoning_tokens": 4841
+            "reasoning_tokens": 5775
           },
           "prompt_tokens_details": {
             "cached_tokens": 0
@@ -85,11 +85,11 @@
         "infra_error": false,
         "detail": "missing_token:FC-MIRAGE",
         "usage": {
-          "completion_tokens": 715,
+          "completion_tokens": 1199,
           "prompt_tokens": 104,
-          "total_tokens": 819,
+          "total_tokens": 1303,
           "completion_tokens_details": {
-            "reasoning_tokens": 641
+            "reasoning_tokens": 1021
           },
           "prompt_tokens_details": {
             "cached_tokens": 0
@@ -118,14 +118,14 @@
         "infra_error": false,
         "detail": "731cbe7a7082fa83a142787ca65c31132463d5224b1b141c95bc161573\",\"after\":\"b50bb8dbd6dd3ff377178f153b29bddebe85eca7c56ccaa49a52e9e59acc452a\",\"changed\":{\"cycles\":\"0\",\"st\":\"6\"}}],\"final\":{\"depth\":\"4\",\"values\":{\"cycles\":\"0\",\"st\":\"6\"}},\"claim\":\"sync\"",
         "usage": {
-          "completion_tokens": 643,
-          "prompt_tokens": 5256,
+          "completion_tokens": 585,
+          "prompt_tokens": 5314,
           "total_tokens": 5899,
           "completion_tokens_details": {
-            "reasoning_tokens": 425
+            "reasoning_tokens": 367
           },
           "prompt_tokens_details": {
-            "cached_tokens": 5108
+            "cached_tokens": 5236
           }
         }
       },
@@ -134,16 +134,16 @@
         "trial": 0,
         "pass": true,
         "infra_error": false,
-        "detail": "program\ttarget\tstatus\texit\tstdout bytes\tstderr bytes\n/data/tmp/incoda_uni_xv19nho5/prog.uni.ts\tts\tidentical\t0\t3\t0\tinput 0\n/data/tmp/incoda_uni_xv19nho5/prog.uni.ts\tc\tidentical\t0\t3\t0\tinput 0\nall-targets identical 1/1 programs; different 0; r",
+        "detail": "program\ttarget\tstatus\texit\tstdout bytes\tstderr bytes\n/data/tmp/incoda_uni_8v97a1ze/prog.uni.ts\tts\tidentical\t0\t3\t0\tinput 0\n/data/tmp/incoda_uni_8v97a1ze/prog.uni.ts\tc\tidentical\t0\t3\t0\tinput 0\nall-targets identical 1/1 programs; different 0; r",
         "usage": {
-          "completion_tokens": 298,
-          "prompt_tokens": 5193,
-          "total_tokens": 5491,
+          "completion_tokens": 402,
+          "prompt_tokens": 5251,
+          "total_tokens": 5653,
           "completion_tokens_details": {
-            "reasoning_tokens": 203
+            "reasoning_tokens": 307
           },
           "prompt_tokens_details": {
-            "cached_tokens": 5108
+            "cached_tokens": 5236
           }
         }
       },
@@ -154,14 +154,14 @@
         "infra_error": false,
         "detail": "STRUCTURED_SPEC_ORACLE_PASS",
         "usage": {
-          "completion_tokens": 2073,
-          "prompt_tokens": 5193,
-          "total_tokens": 7266,
+          "completion_tokens": 2670,
+          "prompt_tokens": 5251,
+          "total_tokens": 7921,
           "completion_tokens_details": {
-            "reasoning_tokens": 1630
+            "reasoning_tokens": 2097
           },
           "prompt_tokens_details": {
-            "cached_tokens": 5108
+            "cached_tokens": 0
           }
         }
       },
@@ -172,14 +172,14 @@
         "infra_error": false,
         "detail": "missing_token:FC-MIRAGE",
         "usage": {
-          "completion_tokens": 701,
-          "prompt_tokens": 5231,
-          "total_tokens": 5932,
+          "completion_tokens": 684,
+          "prompt_tokens": 5289,
+          "total_tokens": 5973,
           "completion_tokens_details": {
-            "reasoning_tokens": 627
+            "reasoning_tokens": 610
           },
           "prompt_tokens_details": {
-            "cached_tokens": 5108
+            "cached_tokens": 5236
           }
         }
       }
