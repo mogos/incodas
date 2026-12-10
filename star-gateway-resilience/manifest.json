@@ -11,21 +11,26 @@
     "meta-muse/muse-ember-1.1"
   ],
   "token_budget": 8000,
-  "actual_tokens_est": 5643,
-  "byte0_sha256": "81de96c4d2ff491426f3aa136a04cc76de410a0a56529a5fbf9302af1383bbbc",
+  "actual_tokens_est": 5673,
+  "byte0_sha256": "b426eebe3533f1292cd1f435f1a733d004ad2dd239a56a7dd2232b57d56d7b75",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
-  "status": "candidate",
+  "status": "ceiling_needs_harder_bench",
   "metrics": {
-    "baseline_dev_pass": null,
-    "adapted_dev_pass": null,
-    "baseline_unseen_pass": null,
-    "adapted_unseen_pass": null,
+    "baseline_dev_pass": 100.0,
+    "adapted_dev_pass": 83.33,
+    "baseline_unseen_pass": 100.0,
+    "adapted_unseen_pass": 83.33,
     "lift_pp": null,
-    "last_eval_ts": null
+    "last_eval_ts": "2026-12-09T23:17:08Z",
+    "dev_lift_pp": -16.67,
+    "dev_ceiling": true,
+    "reasoning_effort": "max",
+    "unseen_lift_pp": -16.67,
+    "unseen_ceiling": true
   },
   "used_by": [
     "Star Gateway Resilience (#32)"
   ],
-  "layers_sha256": "81de96c4d2ff491426f3aa136a04cc76de410a0a56529a5fbf9302af1383bbbc"
+  "layers_sha256": "b426eebe3533f1292cd1f435f1a733d004ad2dd239a56a7dd2232b57d56d7b75"
 }

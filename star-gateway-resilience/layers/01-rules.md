@@ -47,3 +47,4 @@
 - Health endpoints are cheap, bounded, and off the data path: they must not call the same saturated dependency they are judging, and probe traffic gets its own small protected class so it is not shed behind bulk load.
 - Every route declares its graceful degradation contract: what is served instead (cache, stale read, reduced feature set, queued async acceptance), its correctness and staleness limit, and the condition that exits degraded mode. Degrading correctness-critical writes is forbidden unless that contract explicitly defines a safe read-only or rejected outcome.
 - Degraded mode is entered and exited on measured triggers (breaker state, saturation, error-budget burn), announced in metrics and logs per route, and tested by fault injection. Silent or manual-only degradation is a defect.
+- **Zero Em Dashes (FEN-057):** Never emit U+2014 em dashes in any output; use commas, colons, parentheses, or periods.

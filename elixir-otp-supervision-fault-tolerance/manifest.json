@@ -1,0 +1,31 @@
+{
+  "schema": "mogos.incoda/2.1",
+  "id": "incoda_450f9d6a3aae9aeb8606378882a01db3",
+  "slug": "elixir-otp-supervision-fault-tolerance",
+  "title": "Elixir OTP Supervision and Fault Tolerance",
+  "version": "1.0.0",
+  "tier": "full",
+  "domain": "elixir_otp_supervision",
+  "oracle_kind": "json_schema",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "token_budget": 15000,
+  "actual_tokens_est": 11108,
+  "byte0_sha256": "bc10689f379b7c09f029bf532aafa9c48c14cd242122ad4e23baf71f29fbb34b",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "candidate",
+  "metrics": {
+    "baseline_dev_pass": null,
+    "adapted_dev_pass": null,
+    "baseline_unseen_pass": null,
+    "adapted_unseen_pass": null,
+    "lift_pp": null,
+    "last_eval_ts": null
+  },
+  "used_by": [
+    "Elixir OTP Supervision Fault Tolerance (#37)"
+  ],
+  "layers_sha256": "bc10689f379b7c09f029bf532aafa9c48c14cd242122ad4e23baf71f29fbb34b"
+}

@@ -1,0 +1,30 @@
+{
+  "schema": "mogos.incoda/2.1",
+  "slug": "cloudflare-workers-edge-ops",
+  "title": "Cloudflare Workers Edge Operations (#38): Isolates, Bindings, Durable Objects and Safe Deploys",
+  "version": "2.1.0",
+  "tier": "full",
+  "domain": "cloudflare_workers_edge_ops",
+  "oracle_kind": "json_schema",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "token_budget": 15000,
+  "actual_tokens_est": 13060,
+  "byte0_sha256": "c00d172c142cd257e16aeac7108dea3de9f7ae33f8c3433c3415c29b42d27a7d",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "candidate",
+  "metrics": {
+    "baseline_dev_pass": null,
+    "adapted_dev_pass": null,
+    "baseline_unseen_pass": null,
+    "adapted_unseen_pass": null,
+    "lift_pp": null,
+    "last_eval_ts": null
+  },
+  "used_by": [
+    "Cloudflare Workers Edge Ops (#38)"
+  ],
+  "layers_sha256": "c00d172c142cd257e16aeac7108dea3de9f7ae33f8c3433c3415c29b42d27a7d"
+}

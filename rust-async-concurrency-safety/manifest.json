@@ -1,0 +1,30 @@
+{
+  "schema": "mogos.incoda/2.1",
+  "slug": "rust-async-concurrency-safety",
+  "title": "Rust Async Concurrency Safety (#36): Structured Tasks, Bounded Queues, Cancellation-Safe Awaits",
+  "version": "2.1.0",
+  "tier": "full",
+  "domain": "rust_async_concurrency_safety",
+  "oracle_kind": "json_schema",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "token_budget": 15000,
+  "actual_tokens_est": 9949,
+  "byte0_sha256": "653fc7a1796a9f639089b50bef8e61b2c10abea106697d11fc0807be9c75c22a",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "candidate",
+  "metrics": {
+    "baseline_dev_pass": null,
+    "adapted_dev_pass": null,
+    "baseline_unseen_pass": null,
+    "adapted_unseen_pass": null,
+    "lift_pp": null,
+    "last_eval_ts": null
+  },
+  "used_by": [
+    "Rust Async Concurrency Safety (#36)"
+  ],
+  "layers_sha256": "653fc7a1796a9f639089b50bef8e61b2c10abea106697d11fc0807be9c75c22a"
+}

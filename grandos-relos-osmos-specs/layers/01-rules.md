@@ -23,3 +23,4 @@
 ## Law 5: GRANDOS planes
 - Goal, Plan, and Run are distinct types with distinct ID prefixes and a strict containment order (a Run belongs to exactly one Plan, a Plan to exactly one Goal). Commands are typed and carry their target; append-only events record every transition with monotonic `seq`.
 - Projection of a Run's state derives solely from its ordered events: created, started, checkpointed, failed, completed are the pinned lifecycle spellings (use the task spellings exactly). Illegal transitions (complete before start, checkpoint after completion) raise `ValueError` or project to the pinned error marker; never silently coerce.
+- **Zero Em Dashes (FEN-057):** Never emit U+2014 em dashes in any output; use commas, colons, parentheses, or periods.

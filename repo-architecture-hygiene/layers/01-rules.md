@@ -41,3 +41,4 @@ A healthy repository root contains AT MOST these top-level directories (omit unu
 - Use `snake_case` for multi-word filenames in Python/Rust/SQL/Shell (`rate_limiter.py`, `span_map.rs`) and consistent lowercase single-word or `snake_case` in TypeScript/Unistruct (`token_bucket.ts`, `index.ts`) to minimize hyphen proliferation across paths.
 - Every directory with >= 3 siblings gets a single clear barrel/entry file (`index.ts`, `mod.rs`, `__init__.py`) and zero orphan/unreferenced modules (`orphanProdFiles == 0`).
 - Keep source files bounded (`<= 1,500` LOC; split by cohesive domain responsibility before crossing `800` LOC).
+- **Zero Em Dashes (FEN-057):** Never emit U+2014 em dashes in any output; use commas, colons, parentheses, or periods.

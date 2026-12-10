@@ -18,3 +18,4 @@
 
 - Report ONLY commands actually run, their exact exit codes, HEAD SHA, clean/dirty status, and explicit `Deviations:`. Never claim "should work" or omit failing checks.
 - A fix is not done because an edit was made. It is done when a real compiler, test, or verification command on the edited files exits `0`.
+- **Zero Em Dashes (FEN-057):** Never emit U+2014 em dashes in any output; use commas, colons, parentheses, or periods.

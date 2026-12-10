@@ -25,3 +25,4 @@
 ## Law 5: Shrinking discipline
 - A failing case is shrunk, not pasted. Greedy delta debugging: try removing chunks (halving, then quarters), then single elements, then simplifying elements (shrink integers toward 0, truncate strings/bytes, drop optional fields), keeping a candidate only while the failure predicate still holds.
 - Final check: the shrunk case is 1-minimal (removing any single remaining element makes the predicate pass) unless already minimal-empty handling applies. Shrinking must be deterministic, must not mutate the caller's list, must terminate with a bounded number of predicate calls, and must handle unhashable elements by working with indices.
+- **Zero Em Dashes (FEN-057):** Never emit U+2014 em dashes in any output; use commas, colons, parentheses, or periods.

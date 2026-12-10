@@ -11,8 +11,8 @@
     "meta-muse/muse-ember-1.1"
   ],
   "token_budget": 15000,
-  "actual_tokens_est": 4038,
-  "byte0_sha256": "ee9d5730abf2068b1f86629221eaf19222803d4e0b5f80459a3ae595e8ae821e",
+  "actual_tokens_est": 4068,
+  "byte0_sha256": "31dbffba68e33ca13cc811f8a4a5b1805cdb21522fec78a0b980877348e8a4e1",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
   "status": "candidate",
@@ -27,5 +27,5 @@
   "used_by": [
     "V2-10 SpecTwinFab"
   ],
-  "layers_sha256": "ee9d5730abf2068b1f86629221eaf19222803d4e0b5f80459a3ae595e8ae821e"
+  "layers_sha256": "31dbffba68e33ca13cc811f8a4a5b1805cdb21522fec78a0b980877348e8a4e1"
 }
