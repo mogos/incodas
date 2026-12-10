@@ -10,8 +10,8 @@
     "meta-muse/muse-ember-1.1"
   ],
   "token_budget": 15000,
-  "actual_tokens_est": 9949,
-  "byte0_sha256": "653fc7a1796a9f639089b50bef8e61b2c10abea106697d11fc0807be9c75c22a",
+  "actual_tokens_est": 10231,
+  "byte0_sha256": "0f76c01d0be22d04fef8e91a6b5e1acc39c6ab6a57f9e98eb85e9fea1b9cbe08",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
   "status": "candidate",
@@ -26,5 +26,5 @@
   "used_by": [
     "Rust Async Concurrency Safety (#36)"
   ],
-  "layers_sha256": "653fc7a1796a9f639089b50bef8e61b2c10abea106697d11fc0807be9c75c22a"
+  "layers_sha256": "0f76c01d0be22d04fef8e91a6b5e1acc39c6ab6a57f9e98eb85e9fea1b9cbe08"
 }

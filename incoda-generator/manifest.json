@@ -24,9 +24,9 @@
   "oracle_kind": "structured_spec_oracle",
   "grader_path": "05-WEB/graders-site/incoda_grader.py",
   "mcp_tool": "incodagrader_run",
-  "byte0_sha256": "97b8f2c7eefeaa9d84bf11baaae266384087e3549bac30feb4757630daf3c11a",
-  "layers_sha256": "97b8f2c7eefeaa9d84bf11baaae266384087e3549bac30feb4757630daf3c11a",
-  "actual_tokens_est": 1317,
+  "byte0_sha256": "2fa557de80502ccebf998e6190ac9d43767836cbce2679f9bd98ae5e237612c9",
+  "layers_sha256": "2fa557de80502ccebf998e6190ac9d43767836cbce2679f9bd98ae5e237612c9",
+  "actual_tokens_est": 1664,
   "metrics": {
     "baseline_dev_pass": 0.0,
     "adapted_dev_pass": 100.0,

@@ -10,8 +10,8 @@
     "meta-muse/muse-ember-1.1"
   ],
   "token_budget": 15000,
-  "actual_tokens_est": 4499,
-  "byte0_sha256": "6567337b723ee6164d6d0d07c947d7f20f35f279598fcec4a74e257d851304a6",
+  "actual_tokens_est": 4846,
+  "byte0_sha256": "ddc334c122594a7d8e190a89094c1ae6a267197653d53634feedb34d15d601ac",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
   "status": "verified",
@@ -27,5 +27,5 @@
     "V2-13 ERAFab"
   ],
   "tier": "full",
-  "layers_sha256": "6567337b723ee6164d6d0d07c947d7f20f35f279598fcec4a74e257d851304a6"
+  "layers_sha256": "ddc334c122594a7d8e190a89094c1ae6a267197653d53634feedb34d15d601ac"
 }

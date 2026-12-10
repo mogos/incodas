@@ -41,6 +41,10 @@ Refuse float-naive canonicalization (binary floats printed differently across sh
 - Goal, Plan, and Run are distinct types with distinct ID prefixes and a strict containment order (a Run belongs to exactly one Plan, a Plan to exactly one Goal). Commands are typed and carry their target; append-only events record every transition with monotonic `seq`.
 - Projection of a Run's state derives solely from its ordered events: created, started, checkpointed, failed, completed are the pinned lifecycle spellings (use the task spellings exactly). Illegal transitions (complete before start, checkpoint after completion) raise `ValueError` or project to the pinned error marker; never silently coerce.
 - **Zero Em Dashes (FEN-057):** Never emit U+2014 em dashes in any output; use commas, colons, parentheses, or periods.
+## Hard Output Hygiene & Completeness Law (Mandatory Pre-Flight)
+- **Zero Em Dashes (FEN-057):** Never emit Unicode U+2014 (em dash) or U+2013 (en dash) anywhere in prose, headings, lists, or code comments. Use commas, colons, semicolons, parentheses, periods, or ASCII hyphens instead. Before finishing your response, mentally scan every sentence to guarantee 0 em dashes.
+- **Complete Self-Contained Engineering Answers (>= 600 chars):** Never emit terse 2-line stubs. Every technical answer MUST state: (1) explicit invariants and fail-closed refusal conditions, (2) concrete implementation, schema, or contract details, (3) backward-compatibility and migration guardrails when interfaces change, and (4) verifiable negative-control / regression checks.
+- **Conceptual Anti-Pattern References (No Literal Echo of Banned Tokens):** When forbidding unsafe patterns, describe the banned mechanism conceptually (for example, unguarded panic extraction, unchecked unsafe trait impls, pure black hex, raw monospace font stacks, or unimplemented placeholder markers) instead of pasting the forbidden literal syntax verbatim in prose.
 
 <!-- LAYER: 02-skills.md -->
 # Layer 2: Skills (Canonicalization, Chaining, Projection)

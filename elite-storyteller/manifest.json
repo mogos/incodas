@@ -24,9 +24,9 @@
   "oracle_kind": "prose_ai_check_oracle",
   "grader_path": "09-OTHER/scripts/prose-slop-check.py",
   "mcp_tool": "storyteller_ai_check",
-  "byte0_sha256": "8118884cdc160fd7bc9194402e4bf2f58b9b17409014cd4c43154b056c45ecd6",
-  "layers_sha256": "8118884cdc160fd7bc9194402e4bf2f58b9b17409014cd4c43154b056c45ecd6",
-  "actual_tokens_est": 3624,
+  "byte0_sha256": "f348939429091b9dfce9f08e2f53b645720c9d04cc6adeacc2e809806ac96ddf",
+  "layers_sha256": "f348939429091b9dfce9f08e2f53b645720c9d04cc6adeacc2e809806ac96ddf",
+  "actual_tokens_est": 3983,
   "metrics": {
     "baseline_dev_pass": 0.0,
     "adapted_dev_pass": 100.0,

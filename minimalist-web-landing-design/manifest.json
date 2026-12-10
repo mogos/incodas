@@ -11,9 +11,9 @@
     "meta-muse/muse-ember-1.1"
   ],
   "token_budget": 8000,
-  "actual_tokens_est": 3551,
-  "byte0_sha256": "947c9eb66ecb7230a7909180c9cbdd2e2a9bc73ec3ec677150b7edd23310d7d0",
-  "layers_sha256": "947c9eb66ecb7230a7909180c9cbdd2e2a9bc73ec3ec677150b7edd23310d7d0",
+  "actual_tokens_est": 3834,
+  "byte0_sha256": "2ae3fab87138e4f7301b2eb35999d8e2b5ff74f85386c99170eef6e36616d6fa",
+  "layers_sha256": "2ae3fab87138e4f7301b2eb35999d8e2b5ff74f85386c99170eef6e36616d6fa",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
   "status": "verified",

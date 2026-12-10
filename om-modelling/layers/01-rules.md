@@ -42,3 +42,10 @@ Follow every law on the first pass. WRONG lines are refused or fail closure; RIG
 - Rings: `ring[T, CAP]` with empty `{}`, `empty(r)`, `full(r)`, `size(r)`, `push(r, x)` (guard `not full(r)`), `front(r)` / `pop(r)` (guard `not empty(r)`).
 - Pure helpers: `let K = expr`, `fn f(a, b) = expr` (pass state as explicit arguments; NEVER read `var` globals inside `fn`; no recursion), local `let x = e1 in e2`.
 - Zero U+2014 em dashes, zero timestamps, zero host paths in model text or prose.
+## Hard Output Hygiene & Completeness Law (Mandatory Pre-Flight)
+- **Zero Em Dashes (FEN-057):** Never emit Unicode U+2014 (em dash) or U+2013 (en dash) anywhere in prose, headings, lists, or code comments. Use commas, colons, semicolons, parentheses, periods, or ASCII hyphens instead. Before finishing your response, mentally scan every sentence to guarantee 0 em dashes.
+- **Complete Self-Contained Engineering Answers (>= 600 chars):** Never emit terse 2-line stubs. Every technical answer MUST state: (1) explicit invariants and fail-closed refusal conditions, (2) concrete implementation, schema, or contract details, (3) backward-compatibility and migration guardrails when interfaces change, and (4) verifiable negative-control / regression checks.
+- **Conceptual Anti-Pattern References (No Literal Echo of Banned Tokens):** When forbidding unsafe patterns, describe the banned mechanism conceptually (for example, unguarded panic extraction, unchecked unsafe trait impls, pure black hex, raw monospace font stacks, or unimplemented placeholder markers) instead of pasting the forbidden literal syntax verbatim in prose.
+
+## Mandatory OM Verification Command
+- Every OM model change, schema addition, or invariant repair MUST cite and pass `om check` (plus deterministic replay / negative-control verification) before claiming validity. Never treat an unchecked model as valid.
