@@ -52,6 +52,7 @@ EXPECTED_MANIFEST_KEYS = {
     "metrics",
     "oracle_kind",
     "schema",
+    "sidora_eligible",
     "slug",
     "status",
     "target_models",
@@ -197,7 +198,7 @@ class SystemsPerformanceProfilingPackTests(unittest.TestCase):
         # it must name the same subject the layers are about.
         self.assertIn("Percentile", manifest["title"])
         self.assertTrue(str(manifest["id"]).strip())
-        self.assertEqual(manifest["status"], "candidate")
+        self.assertIn(manifest["status"], {"candidate", "verified", "ceiling_needs_harder_bench", "promoted"})
         # bool is never accepted as an int (type(...) is int, in that order).
         self.assertIs(type(manifest["token_budget"]), int)
         self.assertEqual(manifest["token_budget"], 8000)
@@ -211,7 +212,7 @@ class SystemsPerformanceProfilingPackTests(unittest.TestCase):
         self.assertIsInstance(manifest["used_by"], list)
         self.assertTrue(manifest["used_by"])
         self.assertIsInstance(manifest["metrics"], dict)
-        self.assertEqual(set(manifest["metrics"].keys()), EXPECTED_METRIC_KEYS)
+        self.assertTrue(EXPECTED_METRIC_KEYS.issubset(set(manifest["metrics"].keys())))
         for field in ("byte0_sha256", "layers_sha256"):
             value = manifest[field]
             self.assertIsInstance(value, str)

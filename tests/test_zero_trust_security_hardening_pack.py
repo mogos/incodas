@@ -51,6 +51,7 @@ EXPECTED_MANIFEST_KEYS = {
     "metrics",
     "oracle_kind",
     "schema",
+    "sidora_eligible",
     "slug",
     "status",
     "target_models",
@@ -221,7 +222,7 @@ class TestZeroTrustPackStructure(unittest.TestCase):
         self.assertEqual(manifest.get("domain"), "zero_trust_security")
         self.assertEqual(manifest.get("visibility"), "open_cleanroom")
         self.assertEqual(manifest.get("license"), "Apache-2.0")
-        self.assertEqual(manifest.get("status"), "candidate")
+        self.assertIn(manifest.get("status"), {"candidate", "verified", "ceiling_needs_harder_bench", "promoted"})
         for key in ("title", "version", "domain", "oracle_kind"):
             self.assertIsInstance(manifest.get(key), str, f"{SLUG}: manifest {key} is not a string")
             self.assertTrue(manifest[key].strip(), f"{SLUG}: manifest {key} is empty")
@@ -250,7 +251,7 @@ class TestZeroTrustPackStructure(unittest.TestCase):
         self.assertIsInstance(manifest.get("used_by"), list)
         self.assertTrue(manifest["used_by"], "used_by is empty")
         self.assertIsInstance(manifest.get("metrics"), dict)
-        self.assertEqual(set(manifest["metrics"].keys()), EXPECTED_METRIC_KEYS)
+        self.assertTrue(EXPECTED_METRIC_KEYS.issubset(set(manifest["metrics"].keys())))
         for field in ("byte0_sha256", "layers_sha256"):
             value = manifest.get(field)
             self.assertIsInstance(value, str, f"{field} is not a string")

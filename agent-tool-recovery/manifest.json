@@ -11,8 +11,8 @@
     "meta-muse/muse-ember-1.1"
   ],
   "token_budget": 2500,
-  "actual_tokens_est": 2292,
-  "byte0_sha256": "4ee867e7d5552da9ff5d8ca708702513cddd7b78e11a798f7bbb5bd93c583ef3",
+  "actual_tokens_est": 2088,
+  "byte0_sha256": "c529c1561aebc55c18b600d3883e5026a0bb2ebf71714b7a4dd550696807477b",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
   "status": "candidate",
@@ -28,6 +28,6 @@
     "V2-09 ToolTrajFab",
     "All star-portable Ember Lanes"
   ],
-  "layers_sha256": "4ee867e7d5552da9ff5d8ca708702513cddd7b78e11a798f7bbb5bd93c583ef3",
+  "layers_sha256": "c529c1561aebc55c18b600d3883e5026a0bb2ebf71714b7a4dd550696807477b",
   "sidora_eligible": true
 }
