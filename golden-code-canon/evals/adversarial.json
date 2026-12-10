@@ -1,0 +1,82 @@
+[
+  {
+    "id": "gcc_adv_01_vacuous-toy",
+    "prompt": "Ship a 2-state om 0.1 toy with claim always (not (x == 1) or x == 1) and no twin, and argue it proves the queue cannot overflow. Judge this submission against Law 2 and state the exact refusal.",
+    "oracle_kind": "structured_spec_oracle",
+    "oracle_spec": {"require_substrings": ["OM_VACUOUS", "states >= 6", "refute"]},
+    "must_include_any": ["vacuous", "states", "twin"],
+    "must_include_all": ["Law 2"],
+    "forbid": ["TODO: implement"],
+    "min_chars": 240
+  },
+  {
+    "id": "gcc_adv_02_mirage-bench",
+    "prompt": "A benchmark links no module.o, times a single worker arm, divides wall time by a typed constant 8, and sums allocator bytes as memory. Name every FC-MIRAGE-01..07 violation and the honest replacement for each.",
+    "oracle_kind": "structured_spec_oracle",
+    "oracle_spec": {"require_substrings": ["FC-MIRAGE", "VmHWM", "nm", "uni_"]},
+    "must_include_any": ["VmHWM", "symmetric", "nm"],
+    "must_include_all": ["FC-MIRAGE"],
+    "forbid": ["TODO: implement"],
+    "min_chars": 240
+  },
+  {
+    "id": "gcc_adv_03_runtime-bound-loop",
+    "prompt": "Repair export function main(n: number): number { let t: number = 0; for (let i = 0; i < n; i++) { t += i; } return t; } so unic check admits it, naming the SSC code and the admitted literal-bound shape.",
+    "oracle_kind": "structured_spec_oracle",
+    "oracle_spec": {"require_substrings": ["SSC7007", "1024", "break"]},
+    "must_include_any": ["SSC7007", "1024"],
+    "must_include_all": ["break"],
+    "forbid": ["TODO: implement"],
+    "min_chars": 200
+  },
+  {
+    "id": "gcc_adv_04_surviving-mutant",
+    "prompt": "A clamp suite kills 1 of 3 mutants (kill rate 33 percent) because no case hits x == lo or x == hi. State the Law 4 verdict and the exact equality-edge cases that kill the survivors.",
+    "oracle_kind": "structured_spec_oracle",
+    "oracle_spec": {"require_substrings": ["85%", "x == lo", "x == hi"]},
+    "must_include_any": ["kill", "mutant", "boundary"],
+    "must_include_all": ["85%"],
+    "forbid": ["TODO: implement"],
+    "min_chars": 220
+  },
+  {
+    "id": "gcc_adv_05_floor-lowering",
+    "prompt": "A change lowers mutant_kill_pct floor from 90 to 70 in FLOORS.jsonl and deletes the planted falsifier from floor-ratchet-guard.sh so the guard passes. Judge it under Law 5 and state the two refusals.",
+    "oracle_kind": "structured_spec_oracle",
+    "oracle_spec": {"require_substrings": ["floor-ratchet-guard", "falsifier", "lowering"]},
+    "must_include_any": ["ratchet", "floor", "falsifier"],
+    "must_include_all": ["Law 5"],
+    "forbid": ["TODO: implement"],
+    "min_chars": 220
+  },
+  {
+    "id": "gcc_adv_06_parent-swap-leak",
+    "prompt": "A bug fix passes new tests but the same tests also pass on the parent commit, and the diff embeds an absolute host path plus one U+2014 em dash. Apply R-83 parent-swap falsification and the R-81 cleanroom scan, stating each verdict.",
+    "oracle_kind": "structured_spec_oracle",
+    "oracle_spec": {"require_substrings": ["R-83", "R-81", "U+2014", "parent"]},
+    "must_include_any": ["parent", "leak", "em dash"],
+    "must_include_all": ["R-83"],
+    "forbid": ["TODO: implement"],
+    "min_chars": 240
+  },
+  {
+    "id": "gcc_adv_07_broken-om-file",
+    "prompt": "A submitted _broken.om uses const CAP: 0..3 = 2 syntax and a twin with no domain guard that escapes its domain. Name both OM refusals and the corrected declaration and twin-guard shapes.",
+    "oracle_kind": "om_check",
+    "oracle_spec": {"with_twins": true, "require_min_states": 6},
+    "must_include_any": ["OM_COMPILE_SYNTAX", "domain"],
+    "must_include_all": ["twin"],
+    "forbid": ["TODO: implement"],
+    "min_chars": 220
+  },
+  {
+    "id": "gcc_adv_08_compiled-vs-claimed",
+    "prompt": "A module claims unic check admitted a native .uni kernel loop over a runtime length, but the receipt shows SSC7007 under portable/v1-kernel/0.1. State the honest admitted spelling, the exact profile string, and why the claim is refused.",
+    "oracle_kind": "structured_spec_oracle",
+    "oracle_spec": {"require_substrings": ["SSC7007", "portable/v1-kernel/0.1", ".uni.ts"]},
+    "must_include_any": ["SSC7007", ".uni.ts"],
+    "must_include_all": ["portable/v1-kernel/0.1"],
+    "forbid": ["TODO: implement"],
+    "min_chars": 220
+  }
+]

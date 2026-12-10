@@ -1,0 +1,46 @@
+{
+  "schema": "mogos.incoda/2.1",
+  "slug": "golden-code-canon",
+  "title": "Golden Code Canon (6 Iron Laws: Pure Uni, OM Twins, Honest Benches, Mutators, Floors, Zero-Trust)",
+  "version": "1.0.0",
+  "tier": "full",
+  "token_budget": 15000,
+  "layers": [
+    "layers/00-persona.md",
+    "layers/01-rules.md",
+    "layers/02-skills.md",
+    "layers/03-tools-scripts.md",
+    "layers/04-exemplars.md"
+  ],
+  "domain": "golden-engineering-standards-rsi",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "verified",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "primary_oracle": "graders_dev_golden_code_canon_oracle",
+  "oracle_kind": "structured_spec_oracle",
+  "grader_path": "05-WEB/graders-site/golden_code_canon_grader.py",
+  "mcp_tool": "goldencodegrader_run",
+  "byte0_sha256": "ee1b6529c1a6709bb8ea34a3b603e6a30ae7adae65ed14dca080dac2b0f75fb3",
+  "layers_sha256": "ee1b6529c1a6709bb8ea34a3b603e6a30ae7adae65ed14dca080dac2b0f75fb3",
+  "actual_tokens_est": 4869,
+  "metrics": {
+    "baseline_dev_pass": 25.0,
+    "adapted_dev_pass": 75.0,
+    "baseline_unseen_pass": 50.0,
+    "adapted_unseen_pass": 100.0,
+    "lift_pp": null,
+    "last_eval_ts": "2026-12-10T00:59:23Z",
+    "dev_lift_pp": 50.0,
+    "dev_ceiling": false,
+    "reasoning_effort": "max",
+    "unseen_lift_pp": 50.0,
+    "unseen_ceiling": false
+  },
+  "used_by": [
+    "R-91 Golden Code Fleet Propagation",
+    "All autonomous MOGOS workers (turn-1 golden posture)"
+  ]
+}

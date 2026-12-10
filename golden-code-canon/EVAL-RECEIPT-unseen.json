@@ -1,0 +1,189 @@
+{
+  "schema": "mogos.incoda-eval/2",
+  "ts": "2026-12-10T00:57:09Z",
+  "slug": "golden-code-canon",
+  "split": "unseen",
+  "model": "meta-muse/muse-ember-1.1",
+  "reasoning_effort": "max",
+  "max_tokens": null,
+  "timeout_s": null,
+  "k": 1,
+  "byte0_sha256": "ee1b6529c1a6709bb8ea34a3b603e6a30ae7adae65ed14dca080dac2b0f75fb3",
+  "ceiling_non_discriminating": false,
+  "infra_errors": 0,
+  "baseline": {
+    "mode": "baseline",
+    "split": "unseen",
+    "k": 1,
+    "passed": 2,
+    "total": 4,
+    "infra_errors": 0,
+    "pass_rate": 50.0,
+    "wilson_ci95": [
+      15.0,
+      85.0
+    ],
+    "results": [
+      {
+        "id": "gcc_u_01",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "its own first non-comment line\n/data/tmp/incoda_om_s1rep7py/model.om:1:8: om 0.1 must occupy its own physical line. Repair with om fmt --fix '/data/tmp/incoda_om_s1rep7py/model.om'; expected om 0.1 on its own first non-comment line\nom 0.1 m",
+        "usage": {
+          "completion_tokens": 2785,
+          "prompt_tokens": 119,
+          "total_tokens": 2904,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2609
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "gcc_u_02",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "program\ttarget\tstatus\texit\tstdout bytes\tstderr bytes\n/data/tmp/incoda_uni_hhnlg5ae/prog.uni.ts\tts\tidentical\t0\t2\t0\tinput 0\n/data/tmp/incoda_uni_hhnlg5ae/prog.uni.ts\tc\tidentical\t0\t2\t0\tinput 0\nall-targets identical 1/1 programs; different 0; r",
+        "usage": {
+          "completion_tokens": 813,
+          "prompt_tokens": 78,
+          "total_tokens": 891,
+          "completion_tokens_details": {
+            "reasoning_tokens": 703
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "gcc_u_03",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "GCC_MUTATOR_SKELETON_OK\n",
+        "usage": {
+          "completion_tokens": 16940,
+          "prompt_tokens": 119,
+          "total_tokens": 17059,
+          "completion_tokens_details": {
+            "reasoning_tokens": 15474
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "gcc_u_04",
+        "trial": 0,
+        "pass": false,
+        "infra_error": false,
+        "detail": "missing_token:U+2014",
+        "usage": {
+          "completion_tokens": 2417,
+          "prompt_tokens": 71,
+          "total_tokens": 2488,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2123
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "unseen",
+    "k": 1,
+    "passed": 4,
+    "total": 4,
+    "infra_errors": 0,
+    "pass_rate": 100.0,
+    "wilson_ci95": [
+      51.01,
+      100.0
+    ],
+    "results": [
+      {
+        "id": "gcc_u_01",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "b23b8dcf0e14c0f5fac076cf26db747237a6fee80d057e2cc01d80b6\",\"after\":\"ca5904d212886a4e5f8983534da36211296d112881d970161e8932cd7cf476fe\",\"changed\":{\"depth\":\"3\"}}],\"final\":{\"depth\":\"3\",\"values\":{\"depth\":\"3\",\"phase\":\"0\"}},\"claim\":\"depth_cap\",\"fai",
+        "usage": {
+          "completion_tokens": 601,
+          "prompt_tokens": 5246,
+          "total_tokens": 5847,
+          "completion_tokens_details": {
+            "reasoning_tokens": 443
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 5108
+          }
+        }
+      },
+      {
+        "id": "gcc_u_02",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "program\ttarget\tstatus\texit\tstdout bytes\tstderr bytes\n/data/tmp/incoda_uni_h83yyyif/prog.uni.ts\tts\tidentical\t0\t2\t0\tinput 0\n/data/tmp/incoda_uni_h83yyyif/prog.uni.ts\tc\tidentical\t0\t2\t0\tinput 0\nall-targets identical 1/1 programs; different 0; r",
+        "usage": {
+          "completion_tokens": 939,
+          "prompt_tokens": 5205,
+          "total_tokens": 6144,
+          "completion_tokens_details": {
+            "reasoning_tokens": 833
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 5108
+          }
+        }
+      },
+      {
+        "id": "gcc_u_03",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "GCC_MUTATOR_SKELETON_OK\n",
+        "usage": {
+          "completion_tokens": 2461,
+          "prompt_tokens": 5246,
+          "total_tokens": 7707,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1596
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 5108
+          }
+        }
+      },
+      {
+        "id": "gcc_u_04",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 2146,
+          "prompt_tokens": 5198,
+          "total_tokens": 7344,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1802
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 5108
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": 50.0
+}

@@ -33,6 +33,7 @@ When matching a worker's `owned_paths[]` and `objective` against `AVAILABLE INCO
    - Route to `unistruct-starscript` (or `rust-compiler-hardening` for Rust compiler crates, `c17-freestanding-diet` for C17/WASM size-diet runtime code).
 2. **Formal Methods / OCaml / OM (`*.ml`, `*.mli`, `dune`, formal specs):**
    - Route to `om-modelling` (or `grandos-relos-osmos-specs` for GRANDOS/RELOS/OSMOS protocol specs).
+   - Cross-cutting golden engineering standards (pure Uni kernels, inline-twin OM verification, honest benchmarks, mechanical mutators/fuzzers, `FLOORS.jsonl` ratchets, zero-trust audits) -> `golden-code-canon`.
 3. **UI / Web / CSS / HTML / Design / Landing Pages:**
    - App interfaces, dashboards, interactive UX, accessibility, motion -> `interface-ux-delight` or `star-unified-design`.
    - Minimalist marketing or landing pages -> `minimalist-web-landing-design`.
