@@ -6,7 +6,7 @@
   "version": "1.0.0",
   "tier": "full",
   "domain": "conceptual_slop_auditing",
-  "oracle_kind": "slop_review_contract",
+  "oracle_kind": "structured_spec_oracle",
   "target_models": [
     "meta-muse/muse-ember-1.1"
   ],
