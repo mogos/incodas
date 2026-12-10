@@ -11,7 +11,7 @@
     "meta-muse/muse-ember-1.1"
   ],
   "token_budget": 10000,
-  "actual_tokens_est": 3855,
+  "actual_tokens_est": 3975,
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
   "status": "candidate",
@@ -27,6 +27,6 @@
     "Ember Fleet Conceptual Slop Auditors",
     "Pre-Freeze Honesty Audits"
   ],
-  "byte0_sha256": "25d62dd85cb72ef3cc2166a199ee1934609d5cdd286f481316bdc6c188b46a0b",
-  "layers_sha256": "25d62dd85cb72ef3cc2166a199ee1934609d5cdd286f481316bdc6c188b46a0b"
+  "byte0_sha256": "d1d6dafae02db78305b1833181721c8536d0ebbf9b6e24dbd69d34a43312f1f9",
+  "layers_sha256": "d1d6dafae02db78305b1833181721c8536d0ebbf9b6e24dbd69d34a43312f1f9"
 }

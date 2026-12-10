@@ -65,6 +65,7 @@ Every carried concept gets ONE disposition:
 # Layer 2: Compressed Domain Skills & Conceptual Audit Playbook
 
 ## 10-Step Review Pipeline
+0. **Tool-Turn Budget Discipline (Mandatory):** When executing inside a bounded agent loop (e.g. 20-32 turns), batch your read-only `git`, `find`, and `grep` checks into at most 6-8 turns, then immediately call `write_file` to persist your assigned `SLOP-REVIEW-*.md` artifact on disk BEFORE turn 12. Never exhaust your turn budget exploring without writing the report file. (Read-only applies to product code; writing your assigned `SLOP-REVIEW-*.md` report file is mandatory.)
 1. **Bind:** Record repo, reviewed `HEAD` SHA, `git ls-remote origin <default-branch>` SHA + commit distance, clean/dirty flag, and exact split of `RAN` vs `READ ONLY`. If `REPO`, `HEAD`, or first-path docs cannot resolve, emit `INPUT_MISSING` and stop.
 2. **Inventory (8 to 20 concepts):** Extract user-facing promises from README, VISION, FEATURES, BATTLECARD, QUICKSTART, and CLI help. A concept is a promised capability or guarantee, never a raw filename.
 3. **Three-Question Interrogation:** For every concept, record Mechanism (`path:line` + symbol), Enforcement (write-site/gate), Falsifier (failing test + runner), Verdict (`REAL` / `PARTLY REAL` / `SLOP`), and `Missing, exactly:` where partial.
