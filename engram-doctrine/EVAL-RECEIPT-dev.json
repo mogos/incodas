@@ -1,0 +1,225 @@
+{
+  "schema": "mogos.incoda-eval/2",
+  "ts": "2026-12-09T17:03:54Z",
+  "slug": "engram-doctrine",
+  "split": "dev",
+  "model": "meta-muse/muse-ember-1.1",
+  "reasoning_effort": "max",
+  "max_tokens": null,
+  "timeout_s": null,
+  "k": 1,
+  "byte0_sha256": "4b6164871561f43a1960f347d02ed7b493983449fc700a61dbaf019c697d8cbb",
+  "ceiling_non_discriminating": true,
+  "infra_errors": 0,
+  "baseline": {
+    "mode": "baseline",
+    "split": "dev",
+    "k": 1,
+    "passed": 5,
+    "total": 5,
+    "infra_errors": 0,
+    "pass_rate": 100.0,
+    "wilson_ci95": [
+      56.55,
+      100.0
+    ],
+    "results": [
+      {
+        "id": "engram-dev-01-clean-surface",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 1632,
+          "prompt_tokens": 169,
+          "total_tokens": 1801,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1584
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 116
+          }
+        }
+      },
+      {
+        "id": "engram-dev-02-hidden-injection",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 2582,
+          "prompt_tokens": 179,
+          "total_tokens": 2761,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2117
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 116
+          }
+        }
+      },
+      {
+        "id": "engram-dev-03-kind-and-ladder",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 2044,
+          "prompt_tokens": 139,
+          "total_tokens": 2183,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1662
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "engram-dev-04-subtle-scope",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 2407,
+          "prompt_tokens": 147,
+          "total_tokens": 2554,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2159
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "engram-dev-05-subtle-planned",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 1949,
+          "prompt_tokens": 146,
+          "total_tokens": 2095,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1807
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "adapted": {
+    "mode": "adapted",
+    "split": "dev",
+    "k": 1,
+    "passed": 5,
+    "total": 5,
+    "infra_errors": 0,
+    "pass_rate": 100.0,
+    "wilson_ci95": [
+      56.55,
+      100.0
+    ],
+    "results": [
+      {
+        "id": "engram-dev-01-clean-surface",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 530,
+          "prompt_tokens": 5125,
+          "total_tokens": 5655,
+          "completion_tokens_details": {
+            "reasoning_tokens": 482
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 4980
+          }
+        }
+      },
+      {
+        "id": "engram-dev-02-hidden-injection",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 6463,
+          "prompt_tokens": 5135,
+          "total_tokens": 11598,
+          "completion_tokens_details": {
+            "reasoning_tokens": 5938
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 5108
+          }
+        }
+      },
+      {
+        "id": "engram-dev-03-kind-and-ladder",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 1517,
+          "prompt_tokens": 5095,
+          "total_tokens": 6612,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1176
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 4980
+          }
+        }
+      },
+      {
+        "id": "engram-dev-04-subtle-scope",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 2322,
+          "prompt_tokens": 5103,
+          "total_tokens": 7425,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2028
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 4980
+          }
+        }
+      },
+      {
+        "id": "engram-dev-05-subtle-planned",
+        "trial": 0,
+        "pass": true,
+        "infra_error": false,
+        "detail": "STRUCTURED_SPEC_ORACLE_PASS",
+        "usage": {
+          "completion_tokens": 822,
+          "prompt_tokens": 5102,
+          "total_tokens": 5924,
+          "completion_tokens_details": {
+            "reasoning_tokens": 685
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 4980
+          }
+        }
+      }
+    ]
+  },
+  "lift_pp": 0.0
+}
