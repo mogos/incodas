@@ -32,7 +32,7 @@ When matching a worker's `owned_paths[]` and `objective` against `AVAILABLE INCO
 1. **Starscript / Compiler / Language (`*.ss.ts`, `starc`, `unic`, parser/IR/codegen):**
    - Route to `unistruct-starscript` (or `rust-compiler-hardening` for Rust compiler crates, `c17-freestanding-diet` for C17/WASM size-diet runtime code).
 2. **Formal Methods / OCaml / OM (`*.ml`, `*.mli`, `dune`, formal specs):**
-   - Route to `om-modelling` (or `grandos-relos-osmos-specs` for GRANDOS/RELOS/OSMOS protocol specs).
+   - Route to `om-modelling` for basic OM syntax/models (or `om-elite-engineer` for world-class OM verification engineering, zero-trust audit/repair, CodeGrader-OM CHOM01..CHOM10, P0 implies soundness, and Uni machine/requires/ensures extraction; or `grandos-relos-osmos-specs` for GRANDOS/RELOS/OSMOS protocol specs).
 3. **UI / Web / CSS / HTML / Design / Landing Pages:**
    - App interfaces, dashboards, interactive UX, accessibility, motion -> `interface-ux-delight` or `star-unified-design`.
    - Minimalist marketing or landing pages -> `minimalist-web-landing-design`.

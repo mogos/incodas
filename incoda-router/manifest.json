@@ -11,7 +11,7 @@
   "license": "Apache-2.0",
   "author": "MOGOS Collective",
   "description": "Fleet Captain InCoDa Router that inspects repository truth, available InCoDas, and installed toolchains to decompose goals into strictly pairwise-disjoint worker assignments paired with exact specialist InCoDa packs and KV-cache-friendly batches.",
-  "byte0_sha256": "bbd5e4a25be308efe07383ef1d969c09f6bbbcd645fc86f105b779548bd9d99d",
-  "layers_sha256": "bbd5e4a25be308efe07383ef1d969c09f6bbbcd645fc86f105b779548bd9d99d",
-  "actual_tokens_est": 2325
+  "byte0_sha256": "0587e35803faeeb7058c0ac9586d755943e769042594ee79ccb48abb4182ed74",
+  "layers_sha256": "0587e35803faeeb7058c0ac9586d755943e769042594ee79ccb48abb4182ed74",
+  "actual_tokens_est": 2379
 }

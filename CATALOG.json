@@ -1,6 +1,6 @@
 {
   "schema": "mogos.incoda-catalog/2",
-  "pack_count": 44,
+  "pack_count": 41,
   "packs": [
     {
       "slug": "agent-tool-recovery",
@@ -172,32 +172,6 @@
       ]
     },
     {
-      "slug": "cloudflare-workers-edge-ops",
-      "title": "Cloudflare Workers Edge Operations (#38): Isolates, Bindings, Durable Objects and Safe Deploys",
-      "version": "2.1.0",
-      "schema": "mogos.incoda/2.1",
-      "tier": "full",
-      "has_layers": true,
-      "domain": "cloudflare_workers_edge_ops",
-      "oracle_kind": "json_schema",
-      "tokens_est": 13030,
-      "byte0_sha256": "940e29304b1ee6a8f2e65a385942e0e0e61aafdcb7102c748b9126074c15fd59",
-      "dev_tasks": 6,
-      "unseen_tasks": 7,
-      "status": "candidate",
-      "metrics": {
-        "baseline_dev_pass": null,
-        "adapted_dev_pass": null,
-        "baseline_unseen_pass": null,
-        "adapted_unseen_pass": null,
-        "lift_pp": null,
-        "last_eval_ts": null
-      },
-      "used_by": [
-        "Cloudflare Workers Edge Ops (#38)"
-      ]
-    },
-    {
       "slug": "deep-ml-rl-rsi-models",
       "title": "deep-ml-rl-rsi-models",
       "version": "2.1.0",
@@ -281,32 +255,6 @@
       ]
     },
     {
-      "slug": "distributed-consensus-state-machines",
-      "title": "Distributed Consensus State Machines (#39): Raft, Paxos, Quorums and Log Safety",
-      "version": "2.1.0",
-      "schema": "mogos.incoda/2.1",
-      "tier": "full",
-      "has_layers": true,
-      "domain": "distributed_consensus",
-      "oracle_kind": "json_schema",
-      "tokens_est": 12903,
-      "byte0_sha256": "c71a194b3334ddf7aace2ddcd127f9c111b6cf6822fd9b39af34ac0e845c0a20",
-      "dev_tasks": 8,
-      "unseen_tasks": 8,
-      "status": "candidate",
-      "metrics": {
-        "baseline_dev_pass": null,
-        "adapted_dev_pass": null,
-        "baseline_unseen_pass": null,
-        "adapted_unseen_pass": null,
-        "lift_pp": null,
-        "last_eval_ts": null
-      },
-      "used_by": [
-        "Distributed Consensus State Machines (#39)"
-      ]
-    },
-    {
       "slug": "documentation-packs-adrs",
       "title": "documentation-packs-adrs",
       "version": "2.1.0",
@@ -385,32 +333,6 @@
         "reasoning_effort": "max"
       },
       "used_by": []
-    },
-    {
-      "slug": "elixir-otp-supervision-fault-tolerance",
-      "title": "Elixir OTP Supervision and Fault Tolerance",
-      "version": "1.0.0",
-      "schema": "mogos.incoda/2.1",
-      "tier": "full",
-      "has_layers": true,
-      "domain": "elixir_otp_supervision",
-      "oracle_kind": "json_schema",
-      "tokens_est": 11078,
-      "byte0_sha256": "cea5123083c8376215f02304bd281a8b1c4495859aba022a81d5f898b1975c50",
-      "dev_tasks": 8,
-      "unseen_tasks": 8,
-      "status": "candidate",
-      "metrics": {
-        "baseline_dev_pass": null,
-        "adapted_dev_pass": null,
-        "baseline_unseen_pass": null,
-        "adapted_unseen_pass": null,
-        "lift_pp": null,
-        "last_eval_ts": null
-      },
-      "used_by": [
-        "Elixir OTP Supervision Fault Tolerance (#37)"
-      ]
     },
     {
       "slug": "frontier-audit-mdl",
@@ -571,8 +493,8 @@
       "has_layers": true,
       "domain": "fleet-captain-incoda-routing-and-disjoint-planning",
       "oracle_kind": "python_exec",
-      "tokens_est": 2325,
-      "byte0_sha256": "bbd5e4a25be308efe07383ef1d969c09f6bbbcd645fc86f105b779548bd9d99d",
+      "tokens_est": 2379,
+      "byte0_sha256": "0587e35803faeeb7058c0ac9586d755943e769042594ee79ccb48abb4182ed74",
       "dev_tasks": 2,
       "unseen_tasks": 2,
       "status": "candidate",
@@ -753,6 +675,30 @@
       ]
     },
     {
+      "slug": "om-elite-engineer",
+      "title": "OM 0.1 Elite Engineer: Formal Verification, Zero-Trust Audit & CodeGrader-OM",
+      "version": "1.0.0",
+      "schema": "mogos.incoda/2.1",
+      "tier": "full",
+      "has_layers": true,
+      "domain": "formal-verification-om",
+      "oracle_kind": "om_check",
+      "tokens_est": 7670,
+      "byte0_sha256": "219e0898d86c15a01282c98e48b3d88e2aa930126837e925017990400237cb9e",
+      "dev_tasks": 3,
+      "unseen_tasks": 3,
+      "status": "candidate",
+      "metrics": {
+        "baseline_dev_pass": null,
+        "adapted_dev_pass": null,
+        "baseline_unseen_pass": null,
+        "adapted_unseen_pass": null,
+        "lift_pp": null,
+        "last_eval_ts": null
+      },
+      "used_by": []
+    },
+    {
       "slug": "om-modelling",
       "title": "OM 0.1 Formal State-Machine Modelling",
       "version": "2.0.0",
@@ -817,19 +763,14 @@
       "byte0_sha256": "b1df58fd4537fbf2da8c0a2b3d73c64ca70daacf392e54983a96850fe289a969",
       "dev_tasks": 8,
       "unseen_tasks": 8,
-      "status": "ceiling_needs_harder_bench",
+      "status": "candidate",
       "metrics": {
-        "baseline_dev_pass": 100.0,
-        "adapted_dev_pass": 100.0,
-        "baseline_unseen_pass": 100.0,
-        "adapted_unseen_pass": 100.0,
+        "baseline_dev_pass": null,
+        "adapted_dev_pass": null,
+        "baseline_unseen_pass": null,
+        "adapted_unseen_pass": null,
         "lift_pp": null,
-        "last_eval_ts": "2026-12-09T23:17:22Z",
-        "dev_lift_pp": 0.0,
-        "dev_ceiling": true,
-        "reasoning_effort": "max",
-        "unseen_lift_pp": 0.0,
-        "unseen_ceiling": true
+        "last_eval_ts": null
       },
       "used_by": [
         "Postgres ClickHouse Ops (#33)"
@@ -887,32 +828,6 @@
         "V2-04 MogFarm",
         "V2-02 UniPort+Rosetta",
         "All Collective Repos"
-      ]
-    },
-    {
-      "slug": "rust-async-concurrency-safety",
-      "title": "Rust Async Concurrency Safety (#36): Structured Tasks, Bounded Queues, Cancellation-Safe Awaits",
-      "version": "2.1.0",
-      "schema": "mogos.incoda/2.1",
-      "tier": "full",
-      "has_layers": true,
-      "domain": "rust_async_concurrency_safety",
-      "oracle_kind": "json_schema",
-      "tokens_est": 9949,
-      "byte0_sha256": "653fc7a1796a9f639089b50bef8e61b2c10abea106697d11fc0807be9c75c22a",
-      "dev_tasks": 8,
-      "unseen_tasks": 8,
-      "status": "candidate",
-      "metrics": {
-        "baseline_dev_pass": null,
-        "adapted_dev_pass": null,
-        "baseline_unseen_pass": null,
-        "adapted_unseen_pass": null,
-        "lift_pp": null,
-        "last_eval_ts": null
-      },
-      "used_by": [
-        "Rust Async Concurrency Safety (#36)"
       ]
     },
     {
@@ -983,19 +898,14 @@
       "byte0_sha256": "81de96c4d2ff491426f3aa136a04cc76de410a0a56529a5fbf9302af1383bbbc",
       "dev_tasks": 6,
       "unseen_tasks": 6,
-      "status": "ceiling_needs_harder_bench",
+      "status": "candidate",
       "metrics": {
-        "baseline_dev_pass": 100.0,
-        "adapted_dev_pass": 83.33,
-        "baseline_unseen_pass": 100.0,
-        "adapted_unseen_pass": 83.33,
+        "baseline_dev_pass": null,
+        "adapted_dev_pass": null,
+        "baseline_unseen_pass": null,
+        "adapted_unseen_pass": null,
         "lift_pp": null,
-        "last_eval_ts": "2026-12-09T23:17:08Z",
-        "dev_lift_pp": -16.67,
-        "dev_ceiling": true,
-        "reasoning_effort": "max",
-        "unseen_lift_pp": -16.67,
-        "unseen_ceiling": true
+        "last_eval_ts": null
       },
       "used_by": [
         "Star Gateway Resilience (#32)"
@@ -1069,19 +979,14 @@
       "byte0_sha256": "e77fcbcb13285923813c767c54f77bd7ce4b81d41fb94970f1ef2cfc123c95e1",
       "dev_tasks": 6,
       "unseen_tasks": 6,
-      "status": "ceiling_needs_harder_bench",
+      "status": "candidate",
       "metrics": {
-        "baseline_dev_pass": 100.0,
-        "adapted_dev_pass": 100.0,
-        "baseline_unseen_pass": 100.0,
-        "adapted_unseen_pass": 100.0,
+        "baseline_dev_pass": null,
+        "adapted_dev_pass": null,
+        "baseline_unseen_pass": null,
+        "adapted_unseen_pass": null,
         "lift_pp": null,
-        "last_eval_ts": "2026-12-09T23:18:20Z",
-        "dev_lift_pp": 0.0,
-        "dev_ceiling": true,
-        "reasoning_effort": "max",
-        "unseen_lift_pp": 0.0,
-        "unseen_ceiling": true
+        "last_eval_ts": null
       },
       "used_by": [
         "Systems Performance Profiling (#35)"
@@ -1172,19 +1077,14 @@
       "byte0_sha256": "05cb82bb2246b7bae2827ca01ae57932988add0850fd3e6b8a247a7a5b364083",
       "dev_tasks": 6,
       "unseen_tasks": 6,
-      "status": "ceiling_needs_harder_bench",
+      "status": "candidate",
       "metrics": {
-        "baseline_dev_pass": 100.0,
-        "adapted_dev_pass": 100.0,
-        "baseline_unseen_pass": 100.0,
-        "adapted_unseen_pass": 100.0,
+        "baseline_dev_pass": null,
+        "adapted_dev_pass": null,
+        "baseline_unseen_pass": null,
+        "adapted_unseen_pass": null,
         "lift_pp": null,
-        "last_eval_ts": "2026-12-09T23:19:02Z",
-        "dev_lift_pp": 0.0,
-        "dev_ceiling": true,
-        "reasoning_effort": "max",
-        "unseen_lift_pp": 0.0,
-        "unseen_ceiling": true
+        "last_eval_ts": null
       },
       "used_by": [
         "Zero Trust Security Hardening (#34)"

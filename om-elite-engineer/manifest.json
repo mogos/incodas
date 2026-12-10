@@ -1,0 +1,35 @@
+{
+  "schema": "mogos.incoda/2.1",
+  "slug": "om-elite-engineer",
+  "title": "OM 0.1 Elite Engineer: Formal Verification, Zero-Trust Audit & CodeGrader-OM",
+  "version": "1.0.0",
+  "tier": "full",
+  "token_budget": 15000,
+  "layers": [
+    "layers/00-persona.md",
+    "layers/01-rules.md",
+    "layers/02-skills.md",
+    "layers/03-tools-scripts.md",
+    "layers/04-exemplars.md"
+  ],
+  "domain": "formal-verification-om",
+  "visibility": "open_cleanroom",
+  "license": "Apache-2.0",
+  "status": "candidate",
+  "target_models": [
+    "meta-muse/muse-ember-1.1"
+  ],
+  "oracle_kind": "om_check",
+  "byte0_sha256": "219e0898d86c15a01282c98e48b3d88e2aa930126837e925017990400237cb9e",
+  "layers_sha256": "219e0898d86c15a01282c98e48b3d88e2aa930126837e925017990400237cb9e",
+  "actual_tokens_est": 7670,
+  "metrics": {
+    "baseline_dev_pass": null,
+    "adapted_dev_pass": null,
+    "baseline_unseen_pass": null,
+    "adapted_unseen_pass": null,
+    "lift_pp": null,
+    "last_eval_ts": null
+  },
+  "used_by": []
+}
