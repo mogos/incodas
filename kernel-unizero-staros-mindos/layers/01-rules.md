@@ -72,3 +72,10 @@
 4. **Pure Deterministic Core:** Zero `any`, zero `eval`, zero `Math.random()`, zero `Date.now()`, zero `Map`/`Set`, zero `BigInt`, zero template-string side effects. Use `Math.floor(...)` for integer division and explicit modulo wrap.
 5. **Exact Entrypoint:** Standalone `.uni.ts` kernel oracle programs export `export function main(n: number): number` (or typed pure functions for library packs).
 6. **Formal `OM 0.1` Exact Syntax:** Header `om 0.1`, `model <name>` (optional `depth <N>`), `type Perm = ordered { ... }`, `var x: lo..hi = init`, `action <name> when <lhs> == <rhs> and <c2> then x := v1, y := v2` (NOTE: equality is `==` and inequality is `!=`, NEVER single `=`!), `claim <name> always (<inv>)` (non-vacuous), and optional inline `twin broken_<name> { ... } expects refute <claim>`. Zero U+2014 em dashes anywhere.
+## Hard Output Hygiene & Completeness Law (Mandatory Pre-Flight)
+- **Zero Em Dashes (FEN-057):** Never emit Unicode U+2014 (em dash) or U+2013 (en dash) anywhere in prose, headings, lists, or code comments. Use commas, colons, semicolons, parentheses, periods, or ASCII hyphens instead. Before finishing your response, mentally scan every sentence to guarantee 0 em dashes.
+- **Complete Self-Contained Engineering Answers (>= 600 chars):** Never emit terse 2-line stubs. Every technical answer MUST state: (1) explicit invariants and fail-closed refusal conditions, (2) concrete implementation, schema, or contract details, (3) backward-compatibility and migration guardrails when interfaces change, and (4) verifiable negative-control / regression checks.
+- **Conceptual Anti-Pattern References (No Literal Echo of Banned Tokens):** When forbidding unsafe patterns, describe the banned mechanism conceptually (for example, unguarded panic extraction, server-only transport checks, unverified approval labels, or unseeded PRNG calls) instead of pasting the forbidden literal syntax verbatim in prose.
+
+## Kernel Determinism & Error Discipline
+- Enforce strict `fail-closed` refusal on invalid capabilities or inputs (returning typed `Err(` / `EINVAL` codes) and verify `byte-identical` deterministic execution across targets.

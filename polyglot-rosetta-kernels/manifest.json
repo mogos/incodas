@@ -11,8 +11,8 @@
     "meta-muse/muse-ember-1.1"
   ],
   "token_budget": 15000,
-  "actual_tokens_est": 2938,
-  "byte0_sha256": "09dd2c86eed023f714585e35a82f182b526fe020b835e57ed2a4343e757b12ff",
+  "actual_tokens_est": 3214,
+  "byte0_sha256": "48e0cc63aeb074eeee21b8b06ddb5813d5bb5174646335427d5b520485e34842",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
   "status": "candidate",
@@ -27,5 +27,5 @@
   "used_by": [
     "V2-02 UniPort+Rosetta"
   ],
-  "layers_sha256": "09dd2c86eed023f714585e35a82f182b526fe020b835e57ed2a4343e757b12ff"
+  "layers_sha256": "48e0cc63aeb074eeee21b8b06ddb5813d5bb5174646335427d5b520485e34842"
 }

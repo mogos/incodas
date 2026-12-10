@@ -11,8 +11,8 @@
     "meta-muse/muse-ember-1.1"
   ],
   "token_budget": 2500,
-  "actual_tokens_est": 1376,
-  "byte0_sha256": "ff52f37a8c0d22fbae012c0ece1090cbfd73eb02e7899415a5697274b731a27f",
+  "actual_tokens_est": 1708,
+  "byte0_sha256": "be97711b01ea9a709cb7518267697665ea494cb12d3b963b15c910ed026f336e",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
   "status": "candidate",
@@ -28,5 +28,5 @@
     "V2-04 MogFarm",
     "V2-03 GraderForge+D7"
   ],
-  "layers_sha256": "ff52f37a8c0d22fbae012c0ece1090cbfd73eb02e7899415a5697274b731a27f"
+  "layers_sha256": "be97711b01ea9a709cb7518267697665ea494cb12d3b963b15c910ed026f336e"
 }

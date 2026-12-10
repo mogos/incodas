@@ -23,9 +23,9 @@
   "primary_oracle": "structured_spec_oracle",
   "est_tokens": 0,
   "incoda_sha256": "",
-  "byte0_sha256": "d2bd16f4eb7a175482a6d52b94003910a3707614745e821bdd7c4aef07703ebc",
-  "layers_sha256": "d2bd16f4eb7a175482a6d52b94003910a3707614745e821bdd7c4aef07703ebc",
-  "actual_tokens_est": 4780,
+  "byte0_sha256": "a8ead987f73c82513aa0edbdac4d99f169758ec82e0dfe18400b63ea7420332c",
+  "layers_sha256": "a8ead987f73c82513aa0edbdac4d99f169758ec82e0dfe18400b63ea7420332c",
+  "actual_tokens_est": 5129,
   "metrics": {
     "baseline_dev_pass": 0.0,
     "adapted_dev_pass": 0.0,

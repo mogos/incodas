@@ -23,9 +23,9 @@
   "primary_oracle": "unic_parity+om_check",
   "est_tokens": 0,
   "incoda_sha256": "",
-  "byte0_sha256": "21009a7faa372e46e6816dc87d033a913f8002424a88e48c7b4c85cee86ed7b6",
-  "layers_sha256": "21009a7faa372e46e6816dc87d033a913f8002424a88e48c7b4c85cee86ed7b6",
-  "actual_tokens_est": 4739,
+  "byte0_sha256": "5a7b3ab4dbc153b5daa43e28ebb16eb6e53b46350a4b609decd505c61f025b0f",
+  "layers_sha256": "5a7b3ab4dbc153b5daa43e28ebb16eb6e53b46350a4b609decd505c61f025b0f",
+  "actual_tokens_est": 5071,
   "metrics": {
     "baseline_dev_pass": 0.0,
     "adapted_dev_pass": 100.0,

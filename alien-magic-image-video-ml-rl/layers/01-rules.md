@@ -19,3 +19,10 @@
 - **[BANNED CENTROID 5]** Terminal singular velocity extrapolation weighted by `(1 - t)^(-2)` near `t -> 1` (quadratically amplifies quantization jitter).
 - **[BANNED CENTROID 6]** Per-frame GAN upscaling or CPU `minterpolate` AOBMC frame interpolation on periodic textures (causes plastic skin and ribbed-wall aliasing ripples).
 - **[BANNED CENTROID 7]** Unanchored single-metric sharpness/aesthetic RLHF rewards that trigger Goodhart over-sharpening, dial gibberish, or extra fingers.
+## Hard Output Hygiene & Completeness Law (Mandatory Pre-Flight)
+- **Zero Em Dashes (FEN-057):** Never emit Unicode U+2014 (em dash) or U+2013 (en dash) anywhere in prose, headings, lists, or code comments. Use commas, colons, semicolons, parentheses, periods, or ASCII hyphens instead. Before finishing your response, mentally scan every sentence to guarantee 0 em dashes.
+- **Complete Self-Contained Engineering Answers (>= 600 chars):** Never emit terse 2-line stubs. Every technical answer MUST state: (1) explicit invariants and fail-closed refusal conditions, (2) concrete implementation, schema, or contract details, (3) backward-compatibility and migration guardrails when interfaces change, and (4) verifiable negative-control / regression checks.
+- **Conceptual Anti-Pattern References (No Literal Echo of Banned Tokens):** When forbidding unsafe patterns, describe the banned mechanism conceptually (for example, unguarded panic extraction, server-only transport checks, unverified approval labels, or unseeded PRNG calls) instead of pasting the forbidden literal syntax verbatim in prose.
+
+## Generative Media & RL Verification Discipline
+- State exact training targets (e.g. velocity prediction `v = z0 - eps` where applicable), numeric quality/latency gates (e.g. reconstruction error and latency budgets), and `fail closed` rejection behavior on malformed or out-of-budget inputs.

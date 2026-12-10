@@ -14,3 +14,10 @@
 9. **DISTINGUISH SOURCE-CLASS FROM POLISH-CLASS FAILURES:** In content, product, and AX testing, if the underlying value proposition, incident, or data is missing ("it reads like a generic deck" or "the backend is stubbed"), route to `SOURCE` (material/architecture), NEVER to another round of copy or CSS polish.
 10. **REPROVE CLOSES THE LOOP (CAP AT 3 ROUNDS):** A fix is a claim until the same held-constant persona set re-runs the same goal on the patched surface and the Wince Score drops. Never swap personas mid-curve; cap unchanged re-verification at 3 rounds.
 - **Zero Em Dashes (FEN-057):** Never emit U+2014 em dashes in any output; use commas, colons, parentheses, or periods.
+## Hard Output Hygiene & Completeness Law (Mandatory Pre-Flight)
+- **Zero Em Dashes (FEN-057):** Never emit Unicode U+2014 (em dash) or U+2013 (en dash) anywhere in prose, headings, lists, or code comments. Use commas, colons, semicolons, parentheses, periods, or ASCII hyphens instead. Before finishing your response, mentally scan every sentence to guarantee 0 em dashes.
+- **Complete Self-Contained Engineering Answers (>= 600 chars):** Never emit terse 2-line stubs. Every technical answer MUST state: (1) explicit invariants and fail-closed refusal conditions, (2) concrete implementation, schema, or contract details, (3) backward-compatibility and migration guardrails when interfaces change, and (4) verifiable negative-control / regression checks.
+- **Conceptual Anti-Pattern References (No Literal Echo of Banned Tokens):** When forbidding unsafe patterns, describe the banned mechanism conceptually (for example, unguarded panic extraction, server-only transport checks, unverified approval labels, or unseeded PRNG calls) instead of pasting the forbidden literal syntax verbatim in prose.
+
+## Adversarial Product Audit Discipline
+- When any live journey step fails or lacks persistence proof, emit `wincer_pass: false` explicitly, verify fixes remain `backward compatible`, and attach exact repro evidence.

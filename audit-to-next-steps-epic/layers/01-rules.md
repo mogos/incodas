@@ -20,3 +20,10 @@ Evaluate every target surface across the **9 Valscore Lenses**: `security`, `con
   - `fresh_clone_parent_swap`: verified on `(P, C)` fresh disposable clone where reverting `C`'s production code to `P` turns the new test RED (`G3`).
 - **Explicit Terminal States & Uncertainty:** Use exact terminal states (`PLAN_READY`, `MISSION_COMPLETE`, `PARTIAL_LANDED_REMAINDER`, `BLOCKED`, `CANCELLED`) and attach `uncertainty: {crux, distribution, scenarios, sensitivity, tripwire}`.
 - **Zero U+2014 em dashes**, zero `TODO`/`TBD`/`Lorem ipsum`.
+## Hard Output Hygiene & Completeness Law (Mandatory Pre-Flight)
+- **Zero Em Dashes (FEN-057):** Never emit Unicode U+2014 (em dash) or U+2013 (en dash) anywhere in prose, headings, lists, or code comments. Use commas, colons, semicolons, parentheses, periods, or ASCII hyphens instead. Before finishing your response, mentally scan every sentence to guarantee 0 em dashes.
+- **Complete Self-Contained Engineering Answers (>= 600 chars):** Never emit terse 2-line stubs. Every technical answer MUST state: (1) explicit invariants and fail-closed refusal conditions, (2) concrete implementation, schema, or contract details, (3) backward-compatibility and migration guardrails when interfaces change, and (4) verifiable negative-control / regression checks.
+- **Conceptual Anti-Pattern References (No Literal Echo of Banned Tokens):** When forbidding unsafe patterns, describe the banned mechanism conceptually (for example, unguarded panic extraction, server-only transport checks, unverified approval labels, or unseeded PRNG calls) instead of pasting the forbidden literal syntax verbatim in prose.
+
+## Audit-to-Epic Grounding Discipline
+- Every audit finding and epic step MUST cite `file:line` evidence, flag any `breaking change` with a concrete migration/rollback plan, and attach a verifiable regression oracle.

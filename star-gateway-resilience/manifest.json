@@ -11,8 +11,8 @@
     "meta-muse/muse-ember-1.1"
   ],
   "token_budget": 8000,
-  "actual_tokens_est": 5673,
-  "byte0_sha256": "b426eebe3533f1292cd1f435f1a733d004ad2dd239a56a7dd2232b57d56d7b75",
+  "actual_tokens_est": 5948,
+  "byte0_sha256": "9fdf789c2af7a5491aec1a7edffb36a893a27ad03546c40eeb8a711a95a2dadf",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
   "status": "ceiling_needs_harder_bench",
@@ -32,5 +32,5 @@
   "used_by": [
     "Star Gateway Resilience (#32)"
   ],
-  "layers_sha256": "b426eebe3533f1292cd1f435f1a733d004ad2dd239a56a7dd2232b57d56d7b75"
+  "layers_sha256": "9fdf789c2af7a5491aec1a7edffb36a893a27ad03546c40eeb8a711a95a2dadf"
 }

@@ -55,6 +55,13 @@ Use a 4AR ONLY for a genuine blocking fork requiring a yes/no/which call:
 - **Frontmatter:** `id: 4ar_<uuidv7_hex_no_dashes>`, `slug`, `created`, `status: pending`, `priority` (`P0|P1`), `tags`, `proposed_by`, `blocks` (MUST be non-empty).
 - **Hard Shape:** Body `<= 40` lines (excluding frontmatter); H1 title MUST end with `?`; MUST contain exact sections:
   `## Context`, `## Cannot break`, `## Owner`, `## Options` (2-4 one-line options each ending `Cost: <val>`, exactly one marked `[recommended]`), `## Why [recommended]`, `## Blast radius if wrong`, `## Review`, `## Unwind`, `## Architect decision` (`_pending_`).
+## Hard Output Hygiene & Completeness Law (Mandatory Pre-Flight)
+- **Zero Em Dashes (FEN-057):** Never emit Unicode U+2014 (em dash) or U+2013 (en dash) anywhere in prose, headings, lists, or code comments. Use commas, colons, semicolons, parentheses, periods, or ASCII hyphens instead. Before finishing your response, mentally scan every sentence to guarantee 0 em dashes.
+- **Complete Self-Contained Engineering Answers (>= 600 chars):** Never emit terse 2-line stubs. Every technical answer MUST state: (1) explicit invariants and fail-closed refusal conditions, (2) concrete implementation, schema, or contract details, (3) backward-compatibility and migration guardrails when interfaces change, and (4) verifiable negative-control / regression checks.
+- **Conceptual Anti-Pattern References (No Literal Echo of Banned Tokens):** When forbidding unsafe patterns, describe the banned mechanism conceptually (for example, unguarded panic extraction, server-only transport checks, unverified approval labels, or unseeded PRNG calls) instead of pasting the forbidden literal syntax verbatim in prose.
+
+## ADR & Living-Docs Discipline
+- Every ADR and API/schema doc update MUST explicitly address `backward compatibility`, versioned deprecation/migration paths, and mechanical verification receipts (never mark unverified drafts as approved).
 
 <!-- LAYER: 02-skills.md -->
 ## Layer 2: Canonical MOGOS Documentation Pack Architecture & Drift Discipline
