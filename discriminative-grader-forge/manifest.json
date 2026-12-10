@@ -28,5 +28,6 @@
     "V2-03 GraderForge+D7",
     "V2-07 BenchGen"
   ],
-  "layers_sha256": "56fc542f748df0a5d92689f60cf98d5dc162f7720a4a20f67dec3865fb85c914"
+  "layers_sha256": "56fc542f748df0a5d92689f60cf98d5dc162f7720a4a20f67dec3865fb85c914",
+  "sidora_eligible": true
 }

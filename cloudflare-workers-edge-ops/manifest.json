@@ -26,5 +26,6 @@
   "used_by": [
     "Cloudflare Workers Edge Ops (#38)"
   ],
-  "layers_sha256": "c5d40cad9d2e3e01d08055afaabf33801c4d702652e5ed7fbe5e1d67cd40e16c"
+  "layers_sha256": "c5d40cad9d2e3e01d08055afaabf33801c4d702652e5ed7fbe5e1d67cd40e16c",
+  "sidora_eligible": true
 }

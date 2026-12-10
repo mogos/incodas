@@ -33,5 +33,7 @@
     "V2-14-SurfaceFab",
     "V2-04-MogFarm",
     "Star-UI-Lanes"
-  ]
+  ],
+  "sidora_eligible": false,
+  "sidora_skip_reason": "visual_ux_multimodal_track_r12_prompt_only"
 }

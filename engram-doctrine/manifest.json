@@ -43,5 +43,7 @@
   "used_by": [
     "documentation-packs-adrs",
     "Public ADR and spec authors"
-  ]
+  ],
+  "sidora_eligible": false,
+  "sidora_skip_reason": "narrow_mogos_engram_doctrine_prompt_only"
 }

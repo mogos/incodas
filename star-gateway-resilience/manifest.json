@@ -32,5 +32,6 @@
   "used_by": [
     "Star Gateway Resilience (#32)"
   ],
-  "layers_sha256": "9fdf789c2af7a5491aec1a7edffb36a893a27ad03546c40eeb8a711a95a2dadf"
+  "layers_sha256": "9fdf789c2af7a5491aec1a7edffb36a893a27ad03546c40eeb8a711a95a2dadf",
+  "sidora_eligible": true
 }

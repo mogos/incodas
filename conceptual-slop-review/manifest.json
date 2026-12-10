@@ -28,5 +28,7 @@
     "Pre-Freeze Honesty Audits"
   ],
   "byte0_sha256": "d1d6dafae02db78305b1833181721c8536d0ebbf9b6e24dbd69d34a43312f1f9",
-  "layers_sha256": "d1d6dafae02db78305b1833181721c8536d0ebbf9b6e24dbd69d34a43312f1f9"
+  "layers_sha256": "d1d6dafae02db78305b1833181721c8536d0ebbf9b6e24dbd69d34a43312f1f9",
+  "sidora_eligible": false,
+  "sidora_skip_reason": "specialized_audit_workflow_prompt_only"
 }

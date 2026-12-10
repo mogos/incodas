@@ -21,5 +21,6 @@
     "unseen_ceiling": true,
     "last_eval_ts": "2026-12-09T10:39:28Z",
     "reasoning_effort": "max"
-  }
+  },
+  "sidora_eligible": true
 }

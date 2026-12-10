@@ -37,5 +37,7 @@
     "adapted_unseen_pass": 0.0,
     "unseen_lift_pp": 0.0,
     "unseen_ceiling": false
-  }
+  },
+  "sidora_eligible": false,
+  "sidora_skip_reason": "hyper_specialized_frontier_research_prompt_only"
 }

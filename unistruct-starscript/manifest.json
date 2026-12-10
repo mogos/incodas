@@ -28,5 +28,6 @@
     "V2-07 BenchGen"
   ],
   "tier": "full",
-  "layers_sha256": "e9cb835d244f853e4adaa20cb9348ab25373ab5ba9c5d468915d7f2b4b94407a"
+  "layers_sha256": "e9cb835d244f853e4adaa20cb9348ab25373ab5ba9c5d468915d7f2b4b94407a",
+  "sidora_eligible": true
 }

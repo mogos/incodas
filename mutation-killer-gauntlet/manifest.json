@@ -27,5 +27,6 @@
   "used_by": [
     "V2-08 GauntletFab"
   ],
-  "layers_sha256": "6b8a54f3af56a377cb54586ebb8abd9eb2c29092268ae5f01b744fc8dafc9fee"
+  "layers_sha256": "6b8a54f3af56a377cb54586ebb8abd9eb2c29092268ae5f01b744fc8dafc9fee",
+  "sidora_eligible": true
 }

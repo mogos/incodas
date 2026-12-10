@@ -35,5 +35,7 @@
     "V2-14 Surface+Asset",
     "Emberfab Command Dashboard"
   ],
-  "layers_sha256": "f9208ffdbb872f944649f86686e94cc244b435f3e535865c76467dcd0de563e4"
+  "layers_sha256": "f9208ffdbb872f944649f86686e94cc244b435f3e535865c76467dcd0de563e4",
+  "sidora_eligible": false,
+  "sidora_skip_reason": "mogos_design_tokens_multimodal_track_r12_prompt_only"
 }

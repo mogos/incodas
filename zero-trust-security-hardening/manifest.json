@@ -31,5 +31,6 @@
   "used_by": [
     "Zero Trust Security Hardening (#34)"
   ],
-  "layers_sha256": "739662ff1416a43e01a0935911a5b80c49eab91feeb3b09258d01b08a9cbbb43"
+  "layers_sha256": "739662ff1416a43e01a0935911a5b80c49eab91feeb3b09258d01b08a9cbbb43",
+  "sidora_eligible": true
 }

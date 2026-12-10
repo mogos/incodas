@@ -28,5 +28,7 @@
     "V2-04 MogFarm",
     "V2-03 GraderForge+D7"
   ],
-  "layers_sha256": "be97711b01ea9a709cb7518267697665ea494cb12d3b963b15c910ed026f336e"
+  "layers_sha256": "be97711b01ea9a709cb7518267697665ea494cb12d3b963b15c910ed026f336e",
+  "sidora_eligible": false,
+  "sidora_skip_reason": "mogos_mdl_audit_workflow_prompt_only"
 }

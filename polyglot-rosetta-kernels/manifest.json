@@ -27,5 +27,6 @@
   "used_by": [
     "V2-02 UniPort+Rosetta"
   ],
-  "layers_sha256": "48e0cc63aeb074eeee21b8b06ddb5813d5bb5174646335427d5b520485e34842"
+  "layers_sha256": "48e0cc63aeb074eeee21b8b06ddb5813d5bb5174646335427d5b520485e34842",
+  "sidora_eligible": true
 }

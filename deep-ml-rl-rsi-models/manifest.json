@@ -37,5 +37,6 @@
     "adapted_unseen_pass": 100.0,
     "unseen_lift_pp": 100.0,
     "unseen_ceiling": false
-  }
+  },
+  "sidora_eligible": true
 }

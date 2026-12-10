@@ -28,5 +28,7 @@
     "Emberfab Command Dashboard",
     "V2-04 MogFarm"
   ],
-  "layers_sha256": "d28dabd9cd882ba112634a65990f021e94b89b22dd3ff71da0c76cf127c8693f"
+  "layers_sha256": "d28dabd9cd882ba112634a65990f021e94b89b22dd3ff71da0c76cf127c8693f",
+  "sidora_eligible": false,
+  "sidora_skip_reason": "single_tool_telemetry_audit_prompt_only"
 }

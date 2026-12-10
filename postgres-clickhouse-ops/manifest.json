@@ -32,5 +32,6 @@
   "used_by": [
     "Postgres ClickHouse Ops (#33)"
   ],
-  "layers_sha256": "b1df58fd4537fbf2da8c0a2b3d73c64ca70daacf392e54983a96850fe289a969"
+  "layers_sha256": "b1df58fd4537fbf2da8c0a2b3d73c64ca70daacf392e54983a96850fe289a969",
+  "sidora_eligible": true
 }

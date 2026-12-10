@@ -38,5 +38,7 @@
     "adapted_unseen_pass": 100.0,
     "unseen_lift_pp": 100.0,
     "unseen_ceiling": false
-  }
+  },
+  "sidora_eligible": false,
+  "sidora_skip_reason": "specialized_wincer_qa_journey_prompt_only"
 }

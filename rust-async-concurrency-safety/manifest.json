@@ -26,5 +26,6 @@
   "used_by": [
     "Rust Async Concurrency Safety (#36)"
   ],
-  "layers_sha256": "0f76c01d0be22d04fef8e91a6b5e1acc39c6ab6a57f9e98eb85e9fea1b9cbe08"
+  "layers_sha256": "0f76c01d0be22d04fef8e91a6b5e1acc39c6ab6a57f9e98eb85e9fea1b9cbe08",
+  "sidora_eligible": true
 }

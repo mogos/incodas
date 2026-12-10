@@ -33,5 +33,7 @@
     "Brand-Architecture",
     "Launch-Flows",
     "Design-Evals"
-  ]
+  ],
+  "sidora_eligible": false,
+  "sidora_skip_reason": "specialized_creative_brand_brief_prompt_only"
 }

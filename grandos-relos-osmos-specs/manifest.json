@@ -27,5 +27,7 @@
   "used_by": [
     "V2-10 SpecTwinFab"
   ],
-  "layers_sha256": "0921487b871a177d3750e72de598b232072186e734c28325f410ec266f7d0c76"
+  "layers_sha256": "0921487b871a177d3750e72de598b232072186e734c28325f410ec266f7d0c76",
+  "sidora_eligible": false,
+  "sidora_skip_reason": "mogos_spec_triplet_prompt_only"
 }

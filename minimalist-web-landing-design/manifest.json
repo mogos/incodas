@@ -33,5 +33,7 @@
     "V2-14-SurfaceFab",
     "Starsites",
     "Graders-Site"
-  ]
+  ],
+  "sidora_eligible": false,
+  "sidora_skip_reason": "visual_design_multimodal_track_r12_prompt_only"
 }

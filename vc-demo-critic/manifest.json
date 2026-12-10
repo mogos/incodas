@@ -26,5 +26,7 @@
   "mcp_tool": "venturegrader_run",
   "byte0_sha256": "8480be637bd129d81a36ffb9732b0f254bbd16356f2c57b03c3a2c94c8f3268b",
   "layers_sha256": "8480be637bd129d81a36ffb9732b0f254bbd16356f2c57b03c3a2c94c8f3268b",
-  "actual_tokens_est": 2813
+  "actual_tokens_est": 2813,
+  "sidora_eligible": false,
+  "sidora_skip_reason": "narrow_vc_pitch_critic_prompt_only"
 }

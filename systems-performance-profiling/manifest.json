@@ -32,5 +32,6 @@
   "used_by": [
     "Systems Performance Profiling (#35)"
   ],
-  "layers_sha256": "e77fcbcb13285923813c767c54f77bd7ce4b81d41fb94970f1ef2cfc123c95e1"
+  "layers_sha256": "e77fcbcb13285923813c767c54f77bd7ce4b81d41fb94970f1ef2cfc123c95e1",
+  "sidora_eligible": true
 }

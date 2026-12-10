@@ -27,5 +27,6 @@
   "used_by": [
     "Distributed Consensus State Machines (#39)"
   ],
-  "layers_sha256": "e6d2674a8ad2fbed73e33a4bd5633ac999187f343214556972a50ef15e8c209a"
+  "layers_sha256": "e6d2674a8ad2fbed73e33a4bd5633ac999187f343214556972a50ef15e8c209a",
+  "sidora_eligible": true
 }

@@ -36,5 +36,6 @@
     "layers/03-tools-scripts.md",
     "layers/04-exemplars.md"
   ],
-  "layers_sha256": "4876529505f4a21f5477dac08681fd2d9588eab1901c8d3a3b4a35cde585a2ef"
+  "layers_sha256": "4876529505f4a21f5477dac08681fd2d9588eab1901c8d3a3b4a35cde585a2ef",
+  "sidora_eligible": true
 }

@@ -33,5 +33,7 @@
     "dev_lift_pp": 100.0,
     "dev_ceiling": false,
     "reasoning_effort": "max"
-  }
+  },
+  "sidora_eligible": false,
+  "sidora_skip_reason": "meta_incoda_authoring_prompt_only"
 }

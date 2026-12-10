@@ -27,5 +27,6 @@
   "used_by": [
     "Elixir OTP Supervision Fault Tolerance (#37)"
   ],
-  "layers_sha256": "bc10689f379b7c09f029bf532aafa9c48c14cd242122ad4e23baf71f29fbb34b"
+  "layers_sha256": "bc10689f379b7c09f029bf532aafa9c48c14cd242122ad4e23baf71f29fbb34b",
+  "sidora_eligible": true
 }

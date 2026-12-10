@@ -27,5 +27,6 @@
   "used_by": [
     "V2-12 PerfDiet"
   ],
-  "layers_sha256": "46cffb43e1c88863e19db2bf636397866a589f019b6a6e53a01948206fab5215"
+  "layers_sha256": "46cffb43e1c88863e19db2bf636397866a589f019b6a6e53a01948206fab5215",
+  "sidora_eligible": true
 }

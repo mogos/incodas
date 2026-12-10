@@ -33,5 +33,7 @@
     "dev_lift_pp": 100.0,
     "dev_ceiling": false,
     "reasoning_effort": "max"
-  }
+  },
+  "sidora_eligible": false,
+  "sidora_skip_reason": "hyper_specialized_svg_icons_paused_r13_prompt_only"
 }

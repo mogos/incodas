@@ -28,5 +28,6 @@
     "V2-04 MogFarm",
     "V2-01 DiffCompFab"
   ],
-  "layers_sha256": "c6ce14bc7a5bba43fa958481361af78597d5b3feabbe0d63dd20cbc31173d293"
+  "layers_sha256": "c6ce14bc7a5bba43fa958481361af78597d5b3feabbe0d63dd20cbc31173d293",
+  "sidora_eligible": true
 }

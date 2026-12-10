@@ -27,5 +27,6 @@
   "used_by": [
     "V2-05 FuzzFortress"
   ],
-  "layers_sha256": "99fb0c2d575a70af9810a9fed082a26c8454b6fca198ea054067aad1f4ca8528"
+  "layers_sha256": "99fb0c2d575a70af9810a9fed082a26c8454b6fca198ea054067aad1f4ca8528",
+  "sidora_eligible": true
 }

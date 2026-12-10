@@ -27,5 +27,6 @@
     "V2-13 ERAFab"
   ],
   "tier": "full",
-  "layers_sha256": "ddc334c122594a7d8e190a89094c1ae6a267197653d53634feedb34d15d601ac"
+  "layers_sha256": "ddc334c122594a7d8e190a89094c1ae6a267197653d53634feedb34d15d601ac",
+  "sidora_eligible": true
 }
