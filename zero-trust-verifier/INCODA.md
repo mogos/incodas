@@ -86,7 +86,7 @@ git -C <tmp> checkout <P> -- <production sources>
 # Negative falsifiers: 1-byte tamper MUST be rejected; broken formal twin MUST refute.
 <guard> --self-test
 <model-check> good.om ; echo exit:$?
-<model-check> good_broken.om ; echo exit:$?
+<model-check> broken.om ; echo exit:$?  # refuted twin of the good model, must exit 2
 ```
 Replace `<tmp>`, `<P>`, `<candidate>`, and the guard/model commands with the lane brief values. A Rust lane wraps heavy cargo commands in the shared flock prefix the brief names. Record every command, its exit code, and its decisive output line; a receipt without the exact command is not a receipt.
 

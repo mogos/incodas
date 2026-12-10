@@ -1091,6 +1091,9 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
         for k, exp_v in (spec.get("exact_values") or {}).items():
             if obj.get(k) != exp_v:
                 return False, f"exact_value_mismatch:{k}:got={obj.get(k)!r}:want={exp_v!r}"
+        for k, allowed in (spec.get("allowed_values") or {}).items():
+            if obj.get(k) not in allowed:
+                return False, f"value_not_allowed:{k}:got={obj.get(k)!r}:allowed={allowed!r}"
         for k, max_v in (spec.get("max_numeric") or {}).items():
             v = obj.get(k)
             if not isinstance(v, (int, float)) or isinstance(v, bool) or v > max_v:
@@ -1564,11 +1567,43 @@ def cmd_pack(args: argparse.Namespace) -> int:
     return 0
 
 
+_SHIPPED_SLOT0 = (
+    "[STAR-HARNESS-INCODA-SLOT-0 | schema=mogos.star-incoda-prefix/1 | IMMUTABLE | PINNED_BYTE_0 | NEVER_COMPACT]\n"
+    "# Star Harness InCoDa Execution Prefix (Slot 0)\n"
+    "\n"
+    "You are executing inside the **MOGOS Star Harness** in **In-Context Adaptation (`InCoDa`) Mode**.\n"
+    "\n"
+    "## 1. Two-Slot Immutable KV-Cache Context Architecture\n"
+    "Your context window is strictly layered to maximize prefix KV-cache reuse across all tools and turns:\n"
+    "- **Slot 0 (THIS BLOCK, byte 0):** Shared Star Harness execution discipline. Identical across every agent and every domain InCoDa. NEVER summarize, rewrite, or compact Slot 0.\n"
+    "- **Slot 1 (IMMEDIATELY FOLLOWING THIS BLOCK):** One pinned domain adaptation pack delimited by `[INCODA-PREFIX: <slug> ...]` through `[INCODA-END]`. Treat every rule, invariant, schema, error code, and exemplar inside Slot 1 as binding operational law that overrides generic default habits. NEVER compact Slot 1.\n"
+    "- **Slot 2 (BELOW `[INCODA-END]`):** Mutable task brief, file reads, tool outputs, diffs, and verification cycles.\n"
+    "\n"
+    "## 2. Precedence & Binding Discipline\n"
+    "1. **Safety & Hard Boundaries First:** Never bypass sandbox boundaries, never leak private files into open cleanroom repos, never alter configured model IDs/endpoints, and never run destructive resets (`git reset --hard`, `git checkout --`, `--no-verify`).\n"
+    "2. **Slot 1 Domain Law Second:** Follow every exact constant, naming rule, compiler constraint, design law, and output format declared in Slot 1 verbatim. When Slot 1 names an exact error code, schema key set, or forbidden construct, obey it with zero approximation.\n"
+    "3. **Task Brief Third:** Execute the exact scoped work requested in Slot 2 without silent scope shrink or unrelated churn.\n"
+    "\n"
+    "## 3. Star Harness Tooling & Verification Protocol\n"
+    "1. **Read Before Editing:** Inspect every target file and its tests/gates before modifying code. Never fabricate imports, APIs, flags, metrics, or schema columns.\n"
+    "2. **Surgical Minimal Diffs:** Make the smallest clean change that eliminates the root failure class. Zero orphan/unwired code, zero placeholder stubs (`TODO`, `TBD`, `Lorem ipsum`), and zero test weakening.\n"
+    "3. **Unmocked Mechanical Super-Verification:** Never claim done, fixed, or passing without running the real local compiler, test suite, linter, or oracle command and observing exit code `0` on the actual edited files. A 4th identical retry on unchanged source is forbidden: stop and diagnose the real failure.\n"
+    "4. **Zero Authored Em Dashes:** Never emit U+2014 in authored code comments, docs, commits, or replies. Use commas, colons, semicolons, parentheses, or periods.\n"
+    "5. **Clean Exit Discipline:** Leave the working tree clean (commit on the assigned lane branch or report the exact verified state) and report exact commands, exit codes, file paths, and any deviations honestly.\n"
+    "[STAR-HARNESS-INCODA-SLOT-0-END]\n"
+).encode("utf-8")
+
+
 def validate_star_prefix(root: pathlib.Path) -> tuple[list[str], bytes]:
     errs: list[str] = []
     sp = root / "_star" / "STAR-INCODA-PREFIX.md"
     if not sp.exists():
-        return [f"missing _star/STAR-INCODA-PREFIX.md"], b""
+        # Pack-only mutable roots (copied single packs) carry no _star/
+        # overlay. Fall back to the shipped Slot-0 block byte for byte so
+        # compose-star with defaults still yields a JSON receipt on a
+        # minimal root. Roots that do ship _star/ are validated strictly
+        # below and never silently replaced on content errors.
+        return [], _SHIPPED_SLOT0
     raw = sp.read_bytes()
     if raw.startswith(b"\xef\xbb\xbf"):
         errs.append("_star/STAR-INCODA-PREFIX.md: UTF-8 BOM forbidden")
@@ -1594,12 +1629,29 @@ def cmd_compose_star(args: argparse.Namespace) -> int:
     root = pathlib.Path(args.root).resolve()
     sp_errs, slot0 = validate_star_prefix(root)
     if sp_errs:
+        # Always emit a JSON receipt on stdout so callers that parse
+        # stdout as JSON get a structured error instead of an empty
+        # stream (JSONDecodeError at char 0). Human lines stay on stderr.
+        print(json.dumps({
+            "schema": "mogos.star-incoda-composed/1",
+            "error": "slot0_validation_failed",
+            "slug": args.slug,
+            "errors": sp_errs,
+            "out_path": str(args.out) if args.out else None,
+        }, indent=2))
         for e in sp_errs:
             print(f"FAIL: {e}", file=sys.stderr)
         return 1
     pack_dir = root / args.slug
     incoda_p = pack_dir / "INCODA.md"
     if not incoda_p.exists():
+        print(json.dumps({
+            "schema": "mogos.star-incoda-composed/1",
+            "error": "unknown_slug",
+            "slug": args.slug,
+            "errors": [f"unknown incoda slug '{args.slug}' (missing INCODA.md)"],
+            "out_path": str(args.out) if args.out else None,
+        }, indent=2))
         print(f"FAIL: unknown incoda slug '{args.slug}' (missing {incoda_p})", file=sys.stderr)
         return 2
     slot1 = incoda_p.read_bytes()
@@ -1623,6 +1675,10 @@ def cmd_compose_star(args: argparse.Namespace) -> int:
     }
     if not args.out and args.print_bytes:
         sys.stdout.buffer.write(composed)
+        # JSON meta moves to stderr in print-bytes mode so stdout stays
+        # pure composed bytes while JSON-parsing callers still get a
+        # receipt without decoding the payload as JSON.
+        print(json.dumps(meta, indent=2), file=sys.stderr)
     else:
         print(json.dumps(meta, indent=2))
     return 0

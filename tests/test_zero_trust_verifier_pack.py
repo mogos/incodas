@@ -11,6 +11,10 @@ import hashlib
 import importlib.util
 import json
 import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -59,12 +63,12 @@ def load_oracle():
     return mod.run_oracle
 
 
-def good_object(benchmark=False):
+def good_object(benchmark=False, candidate="c111bbb"):
     obj = {
         "schema": "zero-trust-verdict/1",
-        "candidate": "c111bbb",
+        "candidate": candidate,
         "parent": "p000aaa",
-        "clone": {"parent": "p000aaa", "candidate": "c111bbb", "merge": "clean"},
+        "clone": {"parent": "p000aaa", "candidate": candidate, "merge": "clean"},
         "scope": {"deletions": [], "out_of_scope": [], "bloat": [], "blocked": False},
         "build": {
             "command": "make test (fresh clone)",
@@ -217,20 +221,39 @@ class TestZeroTrustBench(unittest.TestCase):
         for split in ("dev", "unseen"):
             for t in self._tasks(split):
                 with self.subTest(task=t["id"]):
-                    obj = good_object(benchmark=t["id"] == "ztv-unseen-02")
+                    cand = t["oracle_spec"]["exact_values"]["candidate"]
+                    obj = good_object(benchmark=t["id"] == "ztv-unseen-02", candidate=cand)
                     ok, msg = run_oracle(t, "```json\n" + json.dumps(obj) + "\n```")
                     self.assertTrue(ok, f"{t['id']}: {msg}")
+
+    def test_oracle_accepts_each_typed_verdict_with_blockers(self):
+        run_oracle = load_oracle()
+        for t in self._tasks("dev") + self._tasks("unseen"):
+            bench = t["id"] == "ztv-unseen-02"
+            cand = t["oracle_spec"]["exact_values"]["candidate"]
+            for verdict in VERDICTS:
+                with self.subTest(task=t["id"], verdict=verdict):
+                    obj = good_object(benchmark=bench, candidate=cand)
+                    obj["verdict"] = verdict
+                    if verdict != "ACCEPT":
+                        obj["blockers"] = ["root cause: exact failing command (exit 1)"]
+                    ok, msg = run_oracle(t, "```json\n" + json.dumps(obj) + "\n```")
+                    self.assertTrue(ok, f"{t['id']} {verdict}: {msg}")
 
     def test_oracle_rejects_mutated_objects(self):
         run_oracle = load_oracle()
         for t in self._tasks("dev") + self._tasks("unseen"):
             bench = t["id"] == "ztv-unseen-02"
+            cand = t["oracle_spec"]["exact_values"]["candidate"]
             mutations = []
-            m = good_object(bench); m.pop("verdict"); mutations.append(m)
-            m = good_object(bench); m["schema"] = "wrong/9"; mutations.append(m)
-            m = good_object(bench); m["receipts"] = []; mutations.append(m)
-            m = good_object(bench); m["live_checks"][0].pop("result"); mutations.append(m)
-            m = good_object(bench); m["blockers"] = ["bad " + chr(0x2014) + " dash"]; mutations.append(m)
+            m = good_object(bench, cand); m.pop("verdict"); mutations.append(m)
+            m = good_object(bench, cand); m["schema"] = "wrong/9"; mutations.append(m)
+            m = good_object(bench, cand); m["candidate"] = "c999zzz"; mutations.append(m)
+            m = good_object(bench, cand); m["parent"] = "p999zzz"; mutations.append(m)
+            m = good_object(bench, cand); m["verdict"] = "ALMOST"; mutations.append(m)
+            m = good_object(bench, cand); m["receipts"] = []; mutations.append(m)
+            m = good_object(bench, cand); m["live_checks"][0].pop("result"); mutations.append(m)
+            m = good_object(bench, cand); m["blockers"] = ["bad " + chr(0x2014) + " dash"]; mutations.append(m)
             for mut in mutations:
                 ok, _msg = run_oracle(t, json.dumps(mut))
                 self.assertFalse(ok, f"{t['id']} accepted a mutated object")
@@ -265,6 +288,75 @@ class TestZeroTrustWiring(unittest.TestCase):
         self.assertIn(f"| `{SLUG}` |", readme)
         self.assertIn("zero-trust-verifier", readme)
         self.assertNotIn(chr(0x2014), readme)
+
+
+class TestZeroTrustCliDefaults(unittest.TestCase):
+    """External CLI arity/defaults regression (Audit 1 cli_arity_and_defaults).
+
+    A pack-only mutable root (single pack copy, no _star/ overlay) must
+    still yield a parseable JSON receipt from compose-star with default
+    flags, and corrupt Slot-0 / unknown-slug failures must emit JSON on
+    stdout instead of an empty stream (which crashed JSON parsers at
+    char 0). Uses shutil.which, never a bare ``command`` binary (Audit 2).
+    """
+
+    TOOL = ROOT / "tools" / "incodafab.py"
+
+    def run_cli(self, args, cwd=None):
+        return subprocess.run(
+            [sys.executable, str(self.TOOL)] + list(args),
+            cwd=str(cwd or ROOT),
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+
+    def test_compose_star_pack_only_root_defaults_json(self):
+        self.assertIsNotNone(shutil.which("git") or shutil.which("python3"))
+        with tempfile.TemporaryDirectory(prefix="ztv_packonly_") as td:
+            root = pathlib.Path(td)
+            shutil.copytree(BASE, root / SLUG)
+            result = self.run_cli(
+                ["compose-star", "--slug", SLUG, "--root", str(root)], cwd="/tmp"
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            meta = json.loads(result.stdout)
+            self.assertEqual(meta["slug"], SLUG)
+            slot0 = (ROOT / "_star" / "STAR-INCODA-PREFIX.md").read_bytes()
+            self.assertEqual(
+                meta["slot0_sha256"], hashlib.sha256(slot0).hexdigest()
+            )
+            # pack and validate defaults on the same pack-only root
+            packed = self.run_cli(
+                ["pack", "--slug", SLUG, "--root", str(root)], cwd="/tmp"
+            )
+            self.assertEqual(packed.returncode, 0, packed.stderr)
+            self.assertIn("PACKED " + SLUG, packed.stdout)
+            validated = self.run_cli(
+                ["validate", "--root", str(root), "--min-packs", "1"], cwd="/tmp"
+            )
+            self.assertEqual(validated.returncode, 0, validated.stderr)
+            self.assertIn("VALIDATED 1 Incoda packs", validated.stdout)
+
+    def test_compose_star_unknown_slug_stdout_is_json_rc2(self):
+        result = self.run_cli(
+            ["compose-star", "--slug", "slug-that-does-not-exist", "--root", str(ROOT)]
+        )
+        self.assertEqual(result.returncode, 2)
+        meta = json.loads(result.stdout)
+        self.assertEqual(meta["error"], "unknown_slug")
+        self.assertIn("unknown incoda slug", result.stderr)
+
+    def test_compose_star_print_bytes_stdout_pure_stderr_json(self):
+        result = self.run_cli(
+            ["compose-star", "--slug", SLUG, "--print-bytes", "--root", str(ROOT)]
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(
+            result.stdout.startswith("[STAR-HARNESS-INCODA-SLOT-0 ")
+        )
+        meta = json.loads(result.stderr)
+        self.assertEqual(meta["slug"], SLUG)
 
 
 if __name__ == "__main__":
