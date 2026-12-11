@@ -154,9 +154,21 @@ export function main(n: number): number {
 }
 ```
 
+## Exemplar G: 1:2 verification twin split (safe exit 0, broken exit 2)
+WRONG: ship the module with a copy-pasted test that only asserts the returned constant, and no `.om` model; the test passes on any wrong code.
+RIGHT: keep one real falsifier test per law the module relies on, plus a safe `.om` model and a deliberately broken twin whose only change violates the invariant:
+```bash
+UNI_FEEDBACK=0 STARC_FEEDBACK=0 unic check prog.uni   # exit 0 required
+om check prog.om; echo $?          # 0 (SAFE)
+om check prog_broken.om; echo $?   # 2 (BROKEN)
+```
+If both twins exit the same code, the pair proves nothing: repair the broken twin until it fails for the named invariant reason, and re-run.
+
 ## Pre-Flight Anchor (check before emitting)
 1. Bound is `.length` of a local literal or a literal `<= 1024` with an immediate break guard; no runtime bound, no named cap, no `10000`.
 2. Every scalar read under a `.length` loop uses `const v: number = xs[i] ?? 0;`; no `!== undefined` test on any scalar or record.
 3. No `===` on aggregates, no long string `||` chains, no `any`/`var`/`eval`, explicit types everywhere.
 4. Result is computed from the input `n` on every run; mentally test low, middle, and miss inputs.
 5. Exactly one fenced typescript block when the prompt asks for one; zero em dashes, zero timestamps, zero host paths.
+6. Uni v1.0 lock held: 0 new global hard keywords, file `< 1,500 LOC`, `.unicache/`, `unispace`, `Uniland`, bare `Unizero`, `unikv`/`unibus`/`unidb`/`uni_val`/`uni_ctx`.
+7. 1:2 law held: real unit, property, and falsifier tests plus `.om` twins with SAFE exit `0` and BROKEN exit `2`, and `UNI_FEEDBACK=0 STARC_FEEDBACK=0 unic check` exits `0` before commit.

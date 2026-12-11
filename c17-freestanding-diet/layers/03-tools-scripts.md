@@ -34,5 +34,13 @@ grep -rnE 'printf|sprintf|snprintf|malloc|calloc|realloc' src/*.c src/*.h
 grep -rn $'\xe2\x80\x94' src
 ```
 
+## Direct ABI Wiring Proof (nm, size, sanitizers)
+```bash
+nm app | grep -E 'uni_direct_|uni_'   # every called uni_direct_* / uni_* symbol must be defined (T), never U
+strip -o app.stripped app && stat -c '%s bytes' app.stripped   # must stay < 400 KB (cores also < 131 KB per Law 3)
+grep -rn 'open_memstream' host.c src/*.c || true               # must print nothing on the direct host path
+cc -std=c17 -Wall -Wextra -Werror -O1 -g -fsanitize=address,undefined -o test_app test.c && ./test_app  # exit 0
+```
+
 ## JSON Answer Discipline
 When asked for a JSON summary object, emit ONLY the object with exactly the requested keys, one-line values naming the flag, rule, or number (for example the size budget in KB, the minimum perf win percent, the memcpy null rule, the struct layout rule). No prose outside the JSON.

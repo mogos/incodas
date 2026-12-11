@@ -27,6 +27,18 @@ unic fmt in.uni > out1.uni && unic fmt out1.uni > out2.uni && diff out1.uni out2
 for t in rust c wasm ts; do unic build --target "$t" in.uni > "a.$t"; unic build --target "$t" in.uni.ts > "b.$t"; cmp "a.$t" "b.$t"; done
 ```
 
+## Dual-Path, Direct ABI, DCE and Oracle Proof Sketch
+```bash
+# NS-05/D20 falsifiers: insufficient-for-worst-case early-exit succeeds; mid-loop exhaustion stops exactly.
+cargo test -p <crate> dual_path_budget   # both named cases must pass
+# Direct ABI + DCE: uni_direct_* symbols present, dead tag helpers absent after folding to .tag == K.
+nm app | grep -E 'uni_direct_|uni_text_cell|uni_byval_tag_view'
+# Differential oracle: optimized form must agree with the UniHir reference on every oracle input.
+cargo test -p uni-hir assert_equiv
+# Cache hygiene: no absolute worktree path may appear in build.rs cargo:rustc-env lines.
+grep -rn 'cargo:rustc-env' crates compiler/src --include='build.rs'
+```
+
 ## Pre-Commit Exit Checklist
 1. Ban scan above prints nothing in production paths.
 2. `cargo check` exits 0, targeted `cargo test` exits 0, each wrapped in the flock prefix with its exit code recorded.

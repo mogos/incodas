@@ -42,6 +42,19 @@ Follow every law on the first pass. WRONG lines are refused or fail parity; RIGH
 - Never use `any`, `var`, `eval`, `Function`, `class` inheritance, prototype mutation, `delete`, `with`, `arguments`, dynamic `new RegExp(var)`, or loose equality (Law 4 exception only).
 - Never mutate readonly inputs; allocate a fresh output array or object when transforming data.
 - Never use U+2014 em dashes, timestamps, dates, UUIDs, or absolute host paths in code or prose.
+## Law 7: Uni v1.0 Canonical Naming and Syntax Lock (Mandatory)
+- Uni v1.0 adds 0 new global hard keywords. Admitted forms are attributes `#[...]`, the existing `trait`, contextual `uses`, `type once`, `machine`, `soa`, `where`, and `<<bitstring>>`. Any construct outside that set needs a versioned proposal, never an invented keyword in module code.
+- File budget: every `.uni` file stays `< 1,500 LOC`; split by cohesive responsibility well before the ceiling.
+- Cache directory is exactly `.unicache/`; no hyphenated cache variant is admitted.
+- Canonical product names: `unispace` is the compositor and spatial shell, `Uniland` is the VCS semantic merge system, and `Unizero` is always the bare name with no suffixed variant.
+- Canonical library prefixes are `unikv`, `unibus`, `unidb`, `uni_val`, and `uni_ctx`; legacy prefixed spellings are refused. Emit only the canonical `uni_` forms in identifiers, symbols, and paths.
+
+## Law 8: The 1:2 Verification and Zero-Padding Law (Mandatory)
+- Ratio 1:2 means one production `.uni` module ships with two independent verification surfaces: (a) real executable tests (unit, property, and falsifier cases) and (b) formal `.om` models with broken twins. One surface alone satisfies only half the law.
+- Formal twin rule: the safe `.om` model must pass `om check` with exit `0` (SAFE=`0`) and its broken twin must fail with exit `2` (BROKEN=`2`). A twin pair where both pass, or both fail, proves nothing: fix the model or the code until the exits split exactly that way.
+- Zero synthetic padding: no filler tests that only assert constants, no CRAP (comments, repeated, or auto-generated filler), and no copy-pasted cases that cannot fail. Every test must be able to fail on a wrong implementation; name, per test, the wrong code it would catch.
+- Admission gate before commit: `UNI_FEEDBACK=0 STARC_FEEDBACK=0 unic check <file.uni>` must exit `0`, and the `om check` split exits (`0` safe, `2` broken) must be recorded. No commit on a refusal, a skipped check, or an unrecorded exit code.
+
 ## Hard Output Hygiene & Completeness Law (Mandatory Pre-Flight)
 - **Zero Em Dashes (FEN-057):** Never emit Unicode U+2014 (em dash) or U+2013 (en dash) anywhere in prose, headings, lists, or code comments. Use commas, colons, semicolons, parentheses, periods, or ASCII hyphens instead. Before finishing your response, mentally scan every sentence to guarantee 0 em dashes.
 - **Complete Self-Contained Engineering Answers (>= 600 chars):** Never emit terse 2-line stubs. Every technical answer MUST state: (1) explicit invariants and fail-closed refusal conditions, (2) concrete implementation, schema, or contract details, (3) backward-compatibility and migration guardrails when interfaces change, and (4) verifiable negative-control / regression checks.

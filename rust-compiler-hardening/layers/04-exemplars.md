@@ -42,9 +42,22 @@ RIGHT:
 {"crate_attr": "#![forbid(unsafe_code)] on crate roots", "error_handling": "typed Result with spanned Diag, ? propagation", "forbidden_macros": "unwrap, expect, panic!, todo!, unimplemented! in production", "converter_laws": "idempotence; span-less core shape equality; 4-target parity"}
 ```
 
+## Exemplar 6: Dual-Path Budget Hoisting (NS-05/D20)
+WRONG: charge the worst case before a loop that returns on the first hit, so a sufficient budget for one step is refused as insufficient for `n` steps.
+RIGHT:
+```rust
+if (uni_app_steps(c, worst_case)) {
+    // fast unbranched loop; no per-step meter reads
+} else {
+    // exact step-by-step metered fallback; early exit pays only for steps taken
+}
+// Falsifiers: insufficient-for-worst-case early-exit case, and mid-loop exhaustion case.
+```
+
 ## 5-Line Pre-Flight Invariant Anchor (check before emitting output)
 1. Crate roots carry `#![forbid(unsafe_code)]`; production code has zero `unwrap`, `expect`, `panic!`, `todo!`, `unimplemented!`; failures are typed `Result` or spanned diagnostics.
 2. Lowering order holds: `.uni` CST to canonical `.uni.ts` text plus `SpanMap` sidecar BEFORE raw-text passes; diagnostics remap to exact `foo.uni:line:col`; frozen shared CST types only, never parallels.
 3. Converter laws proven mechanically: `fmt(out) == out`; span-less core shape equality after stem mapping and alpha-normalization (never raw span-bearing SHA); byte-identical `rust|c|wasm|ts` output from `.uni` and `.uni.ts`.
 4. Build discipline holds: flock-wrapped cargo with jobs 4 and debug zeroed, `cargo check` before `cargo test`, never more than 3 identical failing retries on unchanged source.
 5. Hygiene holds: files at or under 1,500 LOC, zero orphan modules, zero em dashes, clean `git status`, HEAD SHA plus exact command and exit code reported.
+6. Dual-path law held: no unconditional `n * body_cost` charge before an early-exit loop; `uni_app_steps` probe with metered fallback, both falsifiers present; `uni_direct_*` ABI emitted, dead `uni_text_cell` / `uni_byval_tag_view` removed after `.tag == K` folding, `UniHir` `assert_equiv` green, and no absolute worktree path in any `cargo:rustc-env` line.

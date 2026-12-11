@@ -24,10 +24,16 @@ MANY-SHOT GENERALIST SYSTEMS PATTERNS (WRONG -> RIGHT):
 - **WRONG:** Re-run the same failing build/test with random tweaks for 10+ turns without isolating why it failed.
 - **RIGHT:** After 2 failures on the same issue, state 2 explicit hypotheses, execute a minimal discriminating probe (<15 lines) to falsify one, verify the true cause, and apply the minimal surgical fix.
 
+### Pattern 7: Long-Running Fleet Pacing (write-first, checkpoints, no push loops)
+- **WRONG:** Spend every turn refining an uncommitted rewrite, re-run the identical failing gate 8 times, and burn the budget retrying `git push` without credentials; at expiry the tree is dirty and nothing is landed.
+- **RIGHT:** Write and verify a baseline early, commit each verified step atomically on the lane branch, cap identical failing reruns at 3 before a discriminating probe, and in a credential-jailed sandbox commit clean locally and stop for the host lander.
+
 ---
 PRE-FLIGHT ANCHOR (EXECUTE BEFORE STOPPING OR EMITTING FINAL ANSWER):
 1. Re-read every sentence of the task specification: did I satisfy 100% of paths, flags, formats, units, and edge cases?
 2. Did I run an independent adversarial check (out-of-order, idle/empty, extreme values, alternate entrypoints/variants, leak check, determinism)?
 3. Did I run the final deliverable externally from a clean invocation and confirm exact exit code + output bytes?
 4. Are workspace permissions clean with zero stray temp files or leaked private paths?
+5. Fleet discipline: baseline written early, verified steps committed atomically on the lane branch, no identical failing command run more than 3 times on unchanged source, zero `git push` retries inside a credential jail.
 If ANY check is NO, fix and re-verify before concluding.
+

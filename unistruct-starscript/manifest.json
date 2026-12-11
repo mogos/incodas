@@ -3,18 +3,18 @@
   "id": "incoda_01a257d49c6f76cc815f7a7fed0946fc",
   "slug": "unistruct-starscript",
   "title": "Unistruct & Starscript (.uni / .uni.ts / .ss.ts)",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "domain": "compilers_languages",
   "oracle_kind": "unic_parity",
   "target_models": [
     "meta-muse/muse-ember-1.1"
   ],
   "token_budget": 15000,
-  "actual_tokens_est": 4751,
-  "byte0_sha256": "e9cb835d244f853e4adaa20cb9348ab25373ab5ba9c5d468915d7f2b4b94407a",
+  "actual_tokens_est": 6310,
+  "byte0_sha256": "23720c474265dee1fa667deb2a6b87bf4612b8127765f868edb74183043dc39f",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
-  "status": "verified",
+  "status": "candidate",
   "metrics": {
     "baseline_dev_pass": 0.0,
     "adapted_dev_pass": 66.67,
@@ -28,6 +28,6 @@
     "V2-07 BenchGen"
   ],
   "tier": "full",
-  "layers_sha256": "e9cb835d244f853e4adaa20cb9348ab25373ab5ba9c5d468915d7f2b4b94407a",
+  "layers_sha256": "23720c474265dee1fa667deb2a6b87bf4612b8127765f868edb74183043dc39f",
   "sidora_eligible": true
 }

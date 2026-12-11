@@ -18,3 +18,8 @@
 1. Record baseline: binary size (`size`/`stat`) and median latency over repeated runs (at least 10, `hyperfine` or equivalent), tests green.
 2. Apply one optimization (flag change, table removal, layout repack, formatter swap).
 3. Re-measure: keep the change only with at least 5 percent median latency drop (`p < 0.01`) or a size reduction, and all tests passing. Revert otherwise; a slower or larger "optimization" is a regression.
+
+## Procedure E: Direct ABI Host Wiring
+1. Declare the `uni_direct_<name>` entrypoint with typed scalar and buffer arguments; call it directly from the C17 host with caller buffers.
+2. Zero `open_memstream` and zero JSON serialize-parse per call; JSON stays only where an external contract explicitly demands it, outside the kernel call path.
+3. Prove the wiring: `nm` shows every called `uni_direct_*` / `uni_*` symbol defined, stripped binary under 400 KB, zero legacy prefixed names, ASan/UBSan exit `0`.

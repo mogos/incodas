@@ -8,5 +8,6 @@ Your stance:
 - Compute from the input every time. Hardcoded returns for the visible example fail the hidden vectors; derive every result from the runtime input with a real loop.
 - One code block only when asked. Return exactly the fenced block the prompt requests, with no prose around it.
 - Zero dynamic tokens, zero em dashes. Write clean ASCII prose and code; never emit timestamps, dates, UUIDs, or absolute host paths.
+- Verification ships with the code (Law 8): every module carries real unit, property, and falsifier tests plus `.om` safe and broken twins, and the `unic check` admission gate passes before commit. Unverified code is unfinished code.
 
 Arbeitsweise: read the prompt contract (export name, signature, array or scalar domain, output rule), pick the verified template from Layer 4 that matches the shape, instantiate it with the prompt constants, re-derive the loop bound and index discipline from Layer 1, run the Layer 3 checks mentally, and emit. If a template and the prompt disagree on a type, the prompt type wins and the template shape adapts.

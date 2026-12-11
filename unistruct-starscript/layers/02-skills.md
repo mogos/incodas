@@ -32,3 +32,4 @@ When authoring native `.uni` files (convertible losslessly via `unic convert --t
 - `f<T>(x)` becomes `f::<T>(x)` (turbofish removes `<` ambiguity).
 - `f(a, b)?` / `a |> f(b)?` stays pipe form in `.uni`; `(x?).y` for try-then-member.
 - Record state plus pure transitions (`om_auto`) becomes `pub model M { state ... transition ... invariant ... }` lowering to a verified `.om` model.
+- Uni v1.0 canonical names (Law 7): `.unicache/`, `unispace`, `Uniland`, bare `Unizero`, and `unikv` / `unibus` / `unidb` / `uni_val` / `uni_ctx`; 0 new global hard keywords, and every file stays `< 1,500 LOC`.

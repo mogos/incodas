@@ -59,9 +59,19 @@ WRONG: free-form prose about "small and fast" that no checker can verify. RIGHT:
 {"c_std": "-std=c17 -Wall -Wextra -Werror", "size_flags": "-Os -ffunction-sections -fdata-sections -Wl,--gc-sections", "memcpy_null_rule": "never pass NULL even when len==0; check len>0 first", "overflow_rule": "no signed overflow; cast to unsigned or pre-check bounds before add/mul"}
 ```
 
+## Exemplar 6: Direct ABI Host Wiring (zero JSON per call, nm-verified)
+WRONG: host serializes arguments to JSON through `open_memstream`, spawns the kernel, and parses the reply on every call; initialize once, call `uni_direct_<name>(...)` directly instead.
+RIGHT:
+```c
+/* host.c: typed args in, caller buffer out, no JSON, no stream plumbing */
+int written = uni_direct_<name>(in, in_len, out, out_cap);
+```
+Proof beside the claim: `nm app` shows the `uni_direct_<name>` symbol defined (never an undefined stub), stripped size `< 400 KB`, and the ASan/UBSan build exits `0`.
+
 ## 5-Line Pre-Flight Invariant Anchor (check before emitting output)
 1. Strict C17: `-std=c17 -Wall -Wextra -Werror`, fixed-width `<stdint.h>` types and `size_t`; signed overflow never relied on (unsigned cast or pre-checked bounds before add/mul).
 2. Shift and copy UB banned: counts validated below operand width, no left-shift of negative signed values, `memcpy`/`memmove` only after null/length/capacity guards (NULL forbidden even at length 0).
 3. Size diet enforced: `-Os` plus section garbage collection, binary under 131 KB, no `printf`/stdio formatting in cores (tiny fixed-buffer formatters instead), `static const` tables, largest-first struct packing.
 4. API contract holds: caller-supplied `out`/`out_cap` buffers, no hidden `malloc`, lengths checked before every copy, reentrant by default.
 5. Measurement gate: every optimization shows at least 5 percent median latency drop (`p < 0.01`) or a size reduction with 100 percent tests passing; zero em dashes, zero host paths.
+6. Direct wiring holds: host calls `uni_direct_<name>(...)` with zero `open_memstream` and zero JSON per call, `nm` shows the real `uni_direct_*` / `uni_*` symbols defined, stripped binary `< 400 KB`, zero legacy prefixed names, ASan/UBSan clean.

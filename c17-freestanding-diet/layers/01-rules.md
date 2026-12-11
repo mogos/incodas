@@ -19,3 +19,9 @@
 
 ## Law 5: Measurement Gate (MANDATORY)
 - Every optimization MUST show at least a 5 percent median latency drop (repeated benchmark runs, for example `hyperfine`, with a significance check such as `p < 0.01`) OR a binary-size reduction, while 100 percent of tests pass with zero regressions. No measured win, no merge.
+
+## Law 6: uni_direct_* Direct C ABI Host Wiring (MANDATORY)
+- Call `uni_direct_<name>(...)` directly from C17 hosts with typed arguments and caller buffers. Zero `open_memstream` and zero JSON serialize-parse per call on the host path: a host that marshals through JSON to reach a kernel function is refused, however correct its output looks.
+- Verify the real wiring with `nm` on the linked binary: the `uni_direct_<name>` (and any `uni_*`) symbols the host calls must be present as defined symbols. A missing symbol, an undefined reference satisfied by a stub, or a bypass around the direct entrypoint is cheating and fails the build check.
+- Naming and size gates ride with the wiring: zero legacy prefixed symbol spellings anywhere in the host or core, stripped binaries under 400 KB, and ASan/UBSan clean in the test build. State the `nm` lines, stripped size, and sanitizer exit code beside every wiring claim.
+- Note on budgets: Law 3 keeps freestanding cores under 131 KB; a host binary linking a direct entrypoint must additionally stay under 400 KB stripped. Report both numbers when both apply.

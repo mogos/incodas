@@ -19,3 +19,9 @@ When asked to produce a self-contained module or solution in one response:
 - Implement every helper cleanly in stdlib-only code unless third-party deps are explicitly specified.
 - Handle every edge case explicitly (never leave `TODO`, `pass`, silent broad `except: pass`, or unverified assumptions).
 - Return exact requested module/function signatures and return types with zero extra prose if raw code is requested.
+
+## 4. Long-Running Fleet Pacing (uni agent / Star fleet)
+- Write-first: land a valid baseline deliverable and record its gate exit code before any large refactor; refine in small verified steps from that checkpoint.
+- Atomic checkpoints: after each verified step, `git add` only the touched paths and commit locally on the assigned lane branch; record `git status --short`, HEAD SHA, and the exact verification command with its exit code.
+- Loop cap: the same failing command on unchanged source runs at most 3 times; the 4th run must be a different discriminating probe or a fixed source.
+- Credential jail: zero `git push` attempts when credentials are absent; commit clean locally and report the SHA for the host lander to push and merge.

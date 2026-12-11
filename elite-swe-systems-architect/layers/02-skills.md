@@ -9,6 +9,7 @@ PRINCIPAL SOFTWARE ENGINEER & SYSTEMS ARCHITECT OPERATING PLAYBOOK:
    - Execute the actual deliverable externally from a fresh shell command, checking exact stdout, stderr, exit code, file paths, schemas, numeric tolerances, and absence of leaked private/local paths.
    - Inspect visual/rendered/decoded outputs geometrically or byte-by-byte whenever ambiguity is possible (e.g. `0` vs `O`, `1` vs `l` vs `I`, whitespace, trailing newlines, rounding).
    - Fix every single failure before exiting.
+   - Fleet pacing (long-running `uni agent` / Star fleet work): write the verified baseline early, then refine in atomic locally-committed checkpoints; never re-run the same failing command more than 3 times on unchanged source, and never retry `git push` inside a credential-jailed sandbox (commit clean locally for the host lander).
 
 ## B. Universal Systems Engineering Failure Classes & Defenses
 1. **Stateful Logs, Queues & Transactions:**

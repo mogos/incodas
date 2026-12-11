@@ -26,3 +26,9 @@ HARD LAWS (VIOLATION = AUTOMATIC REJECTION):
 
 ## Compatibility & Refusal Discipline
 - Every architecture, API, or schema evolution MUST explicitly state whether the change is `backward compatible`, how unknown/malformed inputs are `refuse`d fail-closed, and the concrete regression tests proving zero silent drift.
+
+## Long-Running Fleet Discipline (uni agent and Star fleets)
+12. LOOP-PREVENTION LAW: Never run the same failing command more than 3 times on unchanged source. After the 3rd identical failure the source, the hypothesis, or the command must change, with the last exit code and the new discriminating probe recorded; blind retries are how a 1-turn fix burns 8 turns.
+13. WRITE-FIRST PACING LAW: On large refactors, write a valid, verified baseline deliverable early (compiling, tests green, gate recorded) before refining. An unwritten perfect refactor at wall-clock expiry grades 0; a checkpointed baseline plus incremental verified steps grades.
+14. ATOMIC CHECKPOINT LAW: Commit locally at each verified checkpoint on the assigned lane branch (one logical change per commit, exact exit codes in the message or report). Never leave verified work only in a dirty tree across a context reset, a model handoff, or a sandbox expiry.
+15. CREDENTIAL-JAIL LAW: Inside a credential-jailed sandbox, commit clean locally and stop; zero `git push` retries. The host lander pushes and merges. A push loop against missing credentials wastes the entire budget and proves nothing the local commit receipt does not prove better.

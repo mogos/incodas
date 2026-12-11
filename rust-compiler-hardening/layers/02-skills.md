@@ -21,3 +21,10 @@
 - If a file approaches 1,500 LOC, split by cohesive responsibility (lexer, lowering, emit, diag) into sibling modules wired from the crate root in the same commit.
 - After any move, grep for the old path and confirm zero orphan modules and zero dead files remain. A moved-but-unwired module is a failed refactor.
 - Keep public surface identical unless the task says otherwise; behavior preservation is proven by the existing test suite plus the converter-law checks.
+
+## Procedure E: Dual-Path Budget Emit (NS-05/D20)
+1. Compute `worst_case` from the loop bound and per-step cost; never charge it unconditionally before the loop.
+2. Emit `if (uni_app_steps(c, worst_case)) { fast unbranched loop; } else { exact step-by-step metered fallback; }` so early-break and early-return paths pay only for steps taken.
+3. Add both falsifiers: insufficient-for-worst-case but sufficient-for-early-exit (fallback succeeds), and mid-loop exhaustion (stops at the exact metered step).
+4. Emit the typed `uni_direct_<name>` C entrypoint on the same change; after tag comparisons fold to integer `.tag == K`, delete the then-dead `uni_text_cell` / `uni_byval_tag_view` calls and prove their symbols absent.
+5. Run the pass against the `UniHir` oracle (`crates/uni-hir/src/interp.rs` `assert_equiv`) and keep `build.rs` free of absolute worktree paths in `cargo:rustc-env`.

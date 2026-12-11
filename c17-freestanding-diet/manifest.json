@@ -3,7 +3,7 @@
   "id": "incoda_01a257d49c707dc6bf99ad6fbd136f53",
   "slug": "c17-freestanding-diet",
   "title": "Freestanding C17 Binary-Size Diet (<131 KB) & Zero-UB Systems",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "tier": "full",
   "domain": "systems_performance",
   "oracle_kind": "json_schema",
@@ -11,8 +11,8 @@
     "meta-muse/muse-ember-1.1"
   ],
   "token_budget": 15000,
-  "actual_tokens_est": 2947,
-  "byte0_sha256": "46cffb43e1c88863e19db2bf636397866a589f019b6a6e53a01948206fab5215",
+  "actual_tokens_est": 3729,
+  "byte0_sha256": "572d55479aa67cc37ba4d1acadf7d1ba6c4aac74b0ddf7bd00f17ed4238ebde4",
   "visibility": "open_cleanroom",
   "license": "Apache-2.0",
   "status": "candidate",
@@ -27,6 +27,6 @@
   "used_by": [
     "V2-12 PerfDiet"
   ],
-  "layers_sha256": "46cffb43e1c88863e19db2bf636397866a589f019b6a6e53a01948206fab5215",
+  "layers_sha256": "572d55479aa67cc37ba4d1acadf7d1ba6c4aac74b0ddf7bd00f17ed4238ebde4",
   "sidora_eligible": true
 }
