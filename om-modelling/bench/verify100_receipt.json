@@ -1,0 +1,18 @@
+{
+  "slug": "om-modelling",
+  "total_tested": 100,
+  "passed": 77,
+  "failed": 23,
+  "upstream_content_filter_count": 0,
+  "pass_rate": 0.77,
+  "pass_rate_pct": 77.0,
+  "effort": "max",
+  "ts": "2026-12-10T06:06:17.885053+00:00",
+  "receipt_sha256": "7436a115d882344cb1c7707c",
+  "pack_sha256": "ddc334c122594a7d8e190a89094c1ae6a267197653d53634feedb34d15d601ac",
+  "tasks_sha256": "85073b2d425772115bb6a9fadfb06d5b1e2993e6962dbc8afb83a47aababb82f",
+  "results_sha256": "919ecd9c03c211485e18604cf5237e12a429a507caa33037cb655715eb38bb8c",
+  "binding_method": "historical_snapshot",
+  "pack_source_commit": "e9f042240bf2ee9cc1e42c9699f286368d483edf",
+  "legacy_receipt_file_sha256": "940c88697f3000926d65f52d385e120e0814db537faefb7ef7ef473a2e9bd19e"
+}

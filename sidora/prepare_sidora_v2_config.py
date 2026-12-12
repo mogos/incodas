@@ -27,6 +27,21 @@ the corpus builders. The seed is validated as a non-boolean integer:
 an explicit seed wins, otherwise the manifest seed is used, otherwise
 the fixed default seed 42 (the SFT export shuffle default).
 
+Anti-overfitting is strict: epochs must be between 1 and 3 (default
+1), ``min_steps`` must be 0 so training never forces extra passes
+beyond the epoch budget, rank is 1 to 64, alpha is 1 to 128, the
+learning rate is finite and at most 0.001, and ``max_seq_len`` is
+128 to 8192. Packs are eligible only when explicitly listed: the
+card slugs (and an optional card ``eligible_packs`` field, when
+present) must match ``per_pack`` exactly, and a caller supplied
+``eligible_packs`` must match exactly too. No scratch directory is
+assumed; only the explicit output path (and, during the atomic
+write, its sibling temp file) is touched. Input receipts hash the
+exact canonical UTF-8 bytes of the normalized card and manifest;
+file based builds can additionally record ``byte_sha256``, the
+SHA-256 of the exact raw input file bytes, via
+``exact_byte_hashes=True`` or ``--exact-byte-hashes``.
+
 Fail closed: the build raises ``ValueError`` (CLI exit 1, no output
 written, any pre-existing output preserved) on a missing or unreadable
 input, malformed JSON, duplicate JSON keys, missing required fields,
@@ -62,12 +77,19 @@ DEFAULT_SEED = 42
 DEFAULT_BASE_MODEL = "openbmb/MiniCPM5-15B-A2.5B"
 DEFAULT_RANK = 16
 DEFAULT_ALPHA = 32
-DEFAULT_EPOCHS = 12
+DEFAULT_EPOCHS = 1
+DEFAULT_MIN_STEPS = 0
+MAX_EPOCHS = 3
 DEFAULT_LEARNING_RATE = 3e-4
+MAX_LEARNING_RATE = Decimal("0.001")
 DEFAULT_MAX_SEQ_LEN = 4096
 DEFAULT_TRAIN_RATIO = 0.9
 DEFAULT_VALIDATION_RATIO = 0.1
 LEAKAGE_JACCARD_THRESHOLD = 0.70
+MAX_RANK = 64
+MAX_ALPHA = 128
+MIN_MAX_SEQ_LEN = 128
+MAX_MAX_SEQ_LEN = 8192
 TARGET_MODULES = ("q_proj", "k_proj", "v_proj", "o_proj")
 
 _DEFAULT_OUT_NAME = "sidora_v2_training_config.json"
@@ -239,6 +261,19 @@ def validate_dataset_card(card: dict) -> dict:
     if normalized["teacher_incoda_slugs"] != sorted(normalized["per_pack"]):
         raise ValueError("teacher_incoda_slugs do not match the per_pack keys")
 
+    if "eligible_packs" in normalized:
+        eligible = normalized["eligible_packs"]
+        if not isinstance(eligible, list) or not eligible:
+            raise ValueError("eligible_packs must be a non-empty list when present")
+        for entry in eligible:
+            if not isinstance(entry, str) or not entry.strip():
+                raise ValueError("eligible_packs entries must be non-empty strings")
+        if len(set(eligible)) != len(eligible):
+            raise ValueError("eligible_packs contains duplicate entries")
+        if sorted(eligible) != normalized["teacher_incoda_slugs"]:
+            raise ValueError("eligible_packs do not match the teacher_incoda_slugs exactly")
+        normalized["eligible_packs"] = sorted(eligible)
+
     excluded = card["excluded_unseen_ids"]
     if not isinstance(excluded, list):
         raise ValueError("excluded_unseen_ids must be a list")
@@ -264,6 +299,8 @@ def validate_teacher_manifest(manifest: dict) -> dict:
     """Validate an SFT stats manifest object, returning a normalized copy."""
     if not isinstance(manifest, dict):
         raise ValueError("teacher manifest must be a JSON object")
+    if "seed" in manifest and manifest["seed"] is not None:
+        _validate_seed(manifest["seed"])
     counts = manifest.get("counts")
     if not isinstance(counts, dict):
         raise ValueError("teacher manifest must carry a counts object")
@@ -339,10 +376,15 @@ def build_config(
     rank: int = DEFAULT_RANK,
     alpha: int = DEFAULT_ALPHA,
     epochs: int = DEFAULT_EPOCHS,
+    min_steps: int = DEFAULT_MIN_STEPS,
     learning_rate: float = DEFAULT_LEARNING_RATE,
     max_seq_len: int = DEFAULT_MAX_SEQ_LEN,
     train_ratio: float = DEFAULT_TRAIN_RATIO,
     validation_ratio: float = DEFAULT_VALIDATION_RATIO,
+    eligible_packs=None,
+    exact_byte_hashes: bool = False,
+    dataset_card_sha256: str | None = None,
+    teacher_manifest_sha256: str | None = None,
 ) -> dict:
     """Build the SiDoRA v2 training config dict from validated inputs.
 
@@ -398,15 +440,58 @@ def build_config(
     ):
         raise ValueError("base_model must be a model id, not an absolute or local path")
 
+    if not isinstance(exact_byte_hashes, bool):
+        raise ValueError("exact_byte_hashes must be a boolean")
+    if dataset_card_sha256 is not None:
+        dataset_card_sha256 = _require_hex64(dataset_card_sha256, "dataset_card_sha256")
+    if teacher_manifest_sha256 is not None:
+        teacher_manifest_sha256 = _require_hex64(teacher_manifest_sha256, "teacher_manifest_sha256")
+    if exact_byte_hashes:
+        if dataset_card_sha256 is None:
+            raise ValueError("exact_byte_hashes requires dataset_card_sha256")
+        if teacher_manifest is not None and teacher_manifest_sha256 is None:
+            raise ValueError("exact_byte_hashes requires teacher_manifest_sha256")
+
+    resolved_eligible = list(card["teacher_incoda_slugs"])
+    if eligible_packs is not None:
+        if isinstance(eligible_packs, (str, bytes)) or not isinstance(eligible_packs, (list, tuple, set, frozenset)):
+            raise ValueError("eligible_packs must be a sequence of pack names")
+        candidate = list(eligible_packs)
+        if not candidate:
+            raise ValueError("eligible_packs must be a non-empty list")
+        for entry in candidate:
+            if not isinstance(entry, str) or not entry.strip():
+                raise ValueError("eligible_packs entries must be non-empty strings")
+        if len(set(candidate)) != len(candidate):
+            raise ValueError("eligible_packs contains duplicate entries")
+        if sorted(candidate) != card["teacher_incoda_slugs"]:
+            raise ValueError("eligible_packs must match the eligible packs exactly")
+        resolved_eligible = sorted(candidate)
+    if "eligible_packs" in card and sorted(card["eligible_packs"]) != resolved_eligible:
+        raise ValueError("eligible_packs must match the eligible packs exactly")
+
     rank_v = _require_int(rank, "rank", 1)
+    if rank_v > MAX_RANK:
+        raise ValueError(f"rank must be at most {MAX_RANK}")
     alpha_v = _require_int(alpha, "alpha", 1)
+    if alpha_v > MAX_ALPHA:
+        raise ValueError(f"alpha must be at most {MAX_ALPHA}")
     epochs_v = _require_int(epochs, "epochs", 1)
-    max_seq_len_v = _require_int(max_seq_len, "max_seq_len", 1)
+    if epochs_v > MAX_EPOCHS:
+        raise ValueError(f"epochs must be between 1 and {MAX_EPOCHS}")
+    min_steps_v = _require_int(min_steps, "min_steps", 0)
+    if min_steps_v != 0:
+        raise ValueError("min_steps must be 0; forced minimum steps overfit small sets")
+    max_seq_len_v = _require_int(max_seq_len, "max_seq_len", MIN_MAX_SEQ_LEN)
+    if max_seq_len_v > MAX_MAX_SEQ_LEN:
+        raise ValueError(f"max_seq_len must be at most {MAX_MAX_SEQ_LEN}")
     if isinstance(learning_rate, bool) or not isinstance(learning_rate, (int, float)):
         raise ValueError("learning_rate must be a positive number")
     lr_dec = _ratio_to_decimal(learning_rate, "learning_rate")
     if lr_dec <= 0:
         raise ValueError("learning_rate must be a positive number")
+    if lr_dec > MAX_LEARNING_RATE:
+        raise ValueError("learning_rate must be at most 0.001")
 
     train_count, validation_count, train_f, validation_f = _split_counts(
         total, train_ratio, validation_ratio
@@ -418,6 +503,14 @@ def build_config(
     manifest_file_name = None
     if teacher_manifest_file is not None:
         manifest_file_name = _require_basename(teacher_manifest_file, "teacher_manifest_file")
+
+    dataset_card_descriptor = {
+        "file": card_file_name,
+        "schema_version": card["schema_version"],
+        "sha256": sha256_text(canonical_json(card)),
+    }
+    if exact_byte_hashes:
+        dataset_card_descriptor["byte_sha256"] = dataset_card_sha256
 
     manifest_descriptor = None
     if manifest is not None:
@@ -431,6 +524,23 @@ def build_config(
             "sha256": sha256_text(canonical_json(manifest)),
             "unseen_files": manifest.get("unseen_files"),
         }
+        if exact_byte_hashes:
+            manifest_descriptor["byte_sha256"] = teacher_manifest_sha256
+
+    combined = compute_input_sha256(card, manifest)
+    if exact_byte_hashes:
+        combined = sha256_text(
+            canonical_json(
+                {
+                    "dataset_card_byte_sha256": dataset_card_sha256,
+                    "dataset_card_sha256": dataset_card_descriptor["sha256"],
+                    "teacher_manifest_byte_sha256": teacher_manifest_sha256,
+                    "teacher_manifest_sha256": (
+                        manifest_descriptor["sha256"] if manifest_descriptor is not None else None
+                    ),
+                }
+            )
+        )
 
     config: dict = {
         "adapter_format": ADAPTER_FORMAT,
@@ -441,13 +551,23 @@ def build_config(
             "total_records": total,
         },
         "inputs": {
-            "combined_sha256": compute_input_sha256(card, manifest),
-            "dataset_card": {
-                "file": card_file_name,
-                "schema_version": card["schema_version"],
-                "sha256": sha256_text(canonical_json(card)),
-            },
+            "combined_sha256": combined,
+            "dataset_card": dataset_card_descriptor,
             "teacher_manifest": manifest_descriptor,
+        },
+        "eligible_packs": resolved_eligible,
+        "receipts": {
+            "input_byte_hash_mode": "exact" if exact_byte_hashes else "canonical",
+            "inputs": {
+                "dataset_card": {
+                    "byte_sha256": dataset_card_sha256 if exact_byte_hashes else None,
+                    "sha256": dataset_card_descriptor["sha256"],
+                },
+                "teacher_manifest": {
+                    "byte_sha256": teacher_manifest_sha256 if (exact_byte_hashes and manifest is not None) else None,
+                    "sha256": manifest_descriptor["sha256"] if manifest_descriptor is not None else None,
+                },
+            },
         },
         "leakage": {
             "excluded_unseen_count": card["excluded_unseen_count"],
@@ -474,6 +594,7 @@ def build_config(
             "epochs": epochs_v,
             "learning_rate": float(lr_dec),
             "max_seq_len": max_seq_len_v,
+            "min_steps": min_steps_v,
             "rank": rank_v,
             "target_modules": sorted(TARGET_MODULES),
         },
@@ -503,15 +624,22 @@ def _object_without_duplicate_keys(pairs):
 
 def load_json_object(path: pathlib.Path) -> dict:
     """Load a JSON object file, failing closed with basename-only messages."""
+    data, parsed = _load_json_object_with_bytes(path)
+    return parsed
+
+
+def _load_json_object_with_bytes(path: pathlib.Path):
     p = pathlib.Path(path)
     if not p.is_file():
         raise ValueError(f"expected a file at {p.name}")
     try:
-        text = p.read_bytes().decode("utf-8")
-    except UnicodeDecodeError as exc:
-        raise ValueError(f"input at {p.name} is not valid UTF-8: {exc.reason}") from exc
+        data = p.read_bytes()
     except OSError as exc:
         raise ValueError(f"cannot read input at {p.name} ({exc.strerror or 'I/O error'})") from exc
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError(f"input at {p.name} is not valid UTF-8: {exc.reason}") from exc
     try:
         parsed = json.loads(text, object_pairs_hook=_object_without_duplicate_keys)
     except _DuplicateKeyError as exc:
@@ -520,19 +648,39 @@ def load_json_object(path: pathlib.Path) -> dict:
         raise ValueError(f"malformed JSON at {p.name}: {exc.msg}") from exc
     if not isinstance(parsed, dict):
         raise ValueError(f"expected a JSON object at {p.name}")
-    return parsed
+    return data, parsed
 
 
 def build_config_from_files(dataset_card_path, manifest_path=None, **kwargs) -> dict:
     """Load validated inputs from files and build the training config."""
     card_path = pathlib.Path(dataset_card_path)
-    card = load_json_object(card_path)
-    manifest = None
-    manifest_file_name = None
-    if manifest_path is not None:
-        manifest_path_p = pathlib.Path(manifest_path)
-        manifest = load_json_object(manifest_path_p)
-        manifest_file_name = manifest_path_p.name
+    exact = bool(kwargs.get("exact_byte_hashes", False))
+    if exact:
+        card_bytes, card = _load_json_object_with_bytes(card_path)
+        computed_card = sha256_bytes(card_bytes)
+        supplied_card = kwargs.get("dataset_card_sha256")
+        if supplied_card is not None and supplied_card != computed_card:
+            raise ValueError("dataset_card_sha256 does not match the exact input bytes")
+        kwargs["dataset_card_sha256"] = computed_card
+        manifest = None
+        manifest_file_name = None
+        if manifest_path is not None:
+            manifest_path_p = pathlib.Path(manifest_path)
+            manifest_bytes, manifest = _load_json_object_with_bytes(manifest_path_p)
+            manifest_file_name = manifest_path_p.name
+            computed_manifest = sha256_bytes(manifest_bytes)
+            supplied_manifest = kwargs.get("teacher_manifest_sha256")
+            if supplied_manifest is not None and supplied_manifest != computed_manifest:
+                raise ValueError("teacher_manifest_sha256 does not match the exact input bytes")
+            kwargs["teacher_manifest_sha256"] = computed_manifest
+    else:
+        card = load_json_object(card_path)
+        manifest = None
+        manifest_file_name = None
+        if manifest_path is not None:
+            manifest_path_p = pathlib.Path(manifest_path)
+            manifest = load_json_object(manifest_path_p)
+            manifest_file_name = manifest_path_p.name
     return build_config(
         card,
         manifest,
@@ -597,9 +745,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--base-model", default=DEFAULT_BASE_MODEL, help="Frozen base model id recorded in the config.")
     ap.add_argument("--rank", type=int, default=DEFAULT_RANK, help="SiDoRA adapter rank (default 16).")
     ap.add_argument("--alpha", type=int, default=DEFAULT_ALPHA, help="SiDoRA adapter alpha (default 32).")
-    ap.add_argument("--epochs", type=int, default=DEFAULT_EPOCHS, help="Training epochs recorded in the config (default 12).")
-    ap.add_argument("--learning-rate", type=float, default=DEFAULT_LEARNING_RATE, help="Learning rate recorded in the config.")
-    ap.add_argument("--max-seq-len", type=int, default=DEFAULT_MAX_SEQ_LEN, help="Maximum sequence length recorded in the config (default 4096).")
+    ap.add_argument("--epochs", type=int, default=DEFAULT_EPOCHS, help="Training epochs, 1 to 3 (default 1).")
+    ap.add_argument("--min-steps", type=int, default=DEFAULT_MIN_STEPS, help="Minimum optimizer steps; only 0 is accepted (default 0).")
+    ap.add_argument("--learning-rate", type=float, default=DEFAULT_LEARNING_RATE, help="Learning rate, finite and at most 0.001.")
+    ap.add_argument("--max-seq-len", type=int, default=DEFAULT_MAX_SEQ_LEN, help="Maximum sequence length, 128 to 8192 (default 4096).")
+    ap.add_argument("--eligible-pack", dest="eligible_packs", action="append", default=None, metavar="PACK", help="Explicitly eligible pack; repeatable. Must match the card packs exactly when given.")
+    ap.add_argument("--exact-byte-hashes", action="store_true", help="Record SHA-256 of the exact raw input file bytes in receipts.")
     ap.add_argument("--train-ratio", type=float, default=DEFAULT_TRAIN_RATIO, help="Train split ratio; must sum with --validation-ratio to 1 (default 0.9).")
     ap.add_argument("--validation-ratio", type=float, default=DEFAULT_VALIDATION_RATIO, help="Validation split ratio (default 0.1).")
     ap.add_argument(
@@ -617,10 +768,13 @@ def main(argv: list[str] | None = None) -> int:
             rank=args.rank,
             alpha=args.alpha,
             epochs=args.epochs,
+            min_steps=args.min_steps,
             learning_rate=args.learning_rate,
             max_seq_len=args.max_seq_len,
             train_ratio=args.train_ratio,
             validation_ratio=args.validation_ratio,
+            eligible_packs=args.eligible_packs,
+            exact_byte_hashes=args.exact_byte_hashes,
         )
         data = render_config(config)
         out_file = _resolve_out_file(pathlib.Path(args.out))

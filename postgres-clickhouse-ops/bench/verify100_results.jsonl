@@ -1,0 +1,100 @@
+{"id": "u100_003", "subtopic": "seed", "passed": false, "reason": "too_short:116", "chars": 116, "ts": "2026-12-10T01:27:36.019874+00:00"}
+{"id": "u100_004", "subtopic": "seed", "passed": false, "reason": "too_short:150", "chars": 150, "ts": "2026-12-10T01:27:36.056997+00:00"}
+{"id": "u100_007", "subtopic": "seed", "passed": true, "reason": "ok", "chars": 203, "ts": "2026-12-10T01:27:36.208646+00:00"}
+{"id": "u100_006", "subtopic": "seed", "passed": false, "reason": "too_short:102", "chars": 102, "ts": "2026-12-10T01:27:36.473682+00:00"}
+{"id": "u100_001", "subtopic": "seed", "passed": false, "reason": "too_short:179", "chars": 179, "ts": "2026-12-10T01:27:36.760318+00:00"}
+{"id": "u100_002", "subtopic": "seed", "passed": true, "reason": "ok", "chars": 345, "ts": "2026-12-10T01:27:36.924739+00:00"}
+{"id": "u100_010", "subtopic": "unqualified-delete-refusal", "passed": true, "reason": "ok", "chars": 4418, "ts": "2026-12-10T01:27:51.028337+00:00"}
+{"id": "u100_005", "subtopic": "seed", "passed": false, "reason": "too_short:142", "chars": 142, "ts": "2026-12-10T01:27:58.148600+00:00"}
+{"id": "u100_018", "subtopic": "explain-baseline-required", "passed": true, "reason": "ok", "chars": 4928, "ts": "2026-12-10T01:28:00.156764+00:00"}
+{"id": "u100_012", "subtopic": "replica-promotion-failclosed", "passed": true, "reason": "ok", "chars": 3944, "ts": "2026-12-10T01:28:01.296037+00:00"}
+{"id": "u100_013", "subtopic": "pitr-retention-gap", "passed": false, "reason": "missing_all:WAL retention", "chars": 5319, "ts": "2026-12-10T01:28:01.724856+00:00"}
+{"id": "u100_014", "subtopic": "unbounded-scan-refusal", "passed": true, "reason": "ok", "chars": 3382, "ts": "2026-12-10T01:28:14.595798+00:00"}
+{"id": "u100_016", "subtopic": "parts-backlog-boundary", "passed": false, "reason": "missing_all:flush interval", "chars": 6376, "ts": "2026-12-10T01:28:21.304789+00:00"}
+{"id": "u100_017", "subtopic": "ttl-retention-boundary", "passed": true, "reason": "ok", "chars": 6376, "ts": "2026-12-10T01:28:23.270225+00:00"}
+{"id": "u100_023", "subtopic": "engine-routing-boundary", "passed": true, "reason": "ok", "chars": 9851, "ts": "2026-12-10T01:28:26.846257+00:00"}
+{"id": "u100_019", "subtopic": "replication-slot-retained-wal", "passed": true, "reason": "ok", "chars": 7845, "ts": "2026-12-10T01:28:31.776387+00:00"}
+{"id": "u100_022", "subtopic": "synchronous-commit-refusal", "passed": true, "reason": "ok", "chars": 7225, "ts": "2026-12-10T01:28:33.265265+00:00"}
+{"id": "u100_009", "subtopic": "index-concurrently-failclosed", "passed": true, "reason": "ok", "chars": 6277, "ts": "2026-12-10T01:28:33.467137+00:00"}
+{"id": "u100_008", "subtopic": "vacuum-xmin-horizon", "passed": false, "reason": "missing_all:AccessExclusiveLock", "chars": 5690, "ts": "2026-12-10T01:28:34.534338+00:00"}
+{"id": "u100_011", "subtopic": "clickhouse-mutation-guard", "passed": true, "reason": "ok", "chars": 7607, "ts": "2026-12-10T01:28:34.825300+00:00"}
+{"id": "u100_020", "subtopic": "clickhouse-dedup-retry", "passed": true, "reason": "ok", "chars": 9708, "ts": "2026-12-10T01:28:37.049027+00:00"}
+{"id": "u100_015", "subtopic": "pool-budget-invariant", "passed": true, "reason": "ok", "chars": 11872, "ts": "2026-12-10T01:28:45.380232+00:00"}
+{"id": "u100_024", "subtopic": "postgres-order-by-injection", "passed": false, "reason": "missing_all:allowlisted column", "chars": 8599, "ts": "2026-12-10T01:28:49.421452+00:00"}
+{"id": "u100_025", "subtopic": "clickhouse-mutation-tenant-injection", "passed": false, "reason": "missing_all:mutations_sync = 1", "chars": 6003, "ts": "2026-12-10T01:28:51.850559+00:00"}
+{"id": "u100_037", "subtopic": "clickhouse-drop-partition-injection", "passed": true, "reason": "ok", "chars": 5858, "ts": "2026-12-10T01:29:20.086992+00:00"}
+{"id": "u100_021", "subtopic": "sequence-overflow-boundary", "passed": true, "reason": "ok", "chars": 12281, "ts": "2026-12-10T01:29:22.892241+00:00"}
+{"id": "u100_028", "subtopic": "postgres-plpgsql-dynamic-sql-injection", "passed": true, "reason": "ok", "chars": 11595, "ts": "2026-12-10T01:29:28.488875+00:00"}
+{"id": "u100_031", "subtopic": "postgres-wal-truncated-pitr-recovery", "passed": true, "reason": "ok", "chars": 6689, "ts": "2026-12-10T01:29:37.348184+00:00"}
+{"id": "u100_033", "subtopic": "csv-formula-injection-export", "passed": false, "reason": "missing_all:single quote", "chars": 9437, "ts": "2026-12-10T01:29:47.566594+00:00"}
+{"id": "u100_036", "subtopic": "postgres-libpq-connection-injection", "passed": false, "reason": "missing_all:host allowlist", "chars": 11751, "ts": "2026-12-10T01:29:48.169311+00:00"}
+{"id": "u100_032", "subtopic": "clickhouse-corrupt-part-recovery", "passed": true, "reason": "ok", "chars": 9571, "ts": "2026-12-10T01:29:50.986868+00:00"}
+{"id": "u100_038", "subtopic": "postgres-restore-path-traversal", "passed": false, "reason": "missing_all:path traversal", "chars": 8668, "ts": "2026-12-10T01:29:51.937052+00:00"}
+{"id": "u100_030", "subtopic": "clickhouse-format-settings-injection", "passed": true, "reason": "ok", "chars": 9795, "ts": "2026-12-10T01:29:54.818894+00:00"}
+{"id": "u100_034", "subtopic": "postgres-invalid-index-recovery", "passed": false, "reason": "missing_all:pg_index.indisvalid", "chars": 13547, "ts": "2026-12-10T01:30:03.239858+00:00"}
+{"id": "u100_040", "subtopic": "pg-explain-reproducibility", "passed": false, "reason": "missing_all:Rows Removed by Filter", "chars": 8808, "ts": "2026-12-10T01:30:24.963485+00:00"}
+{"id": "u100_042", "subtopic": "pg-backfill-determinism", "passed": true, "reason": "ok", "chars": 7218, "ts": "2026-12-10T01:30:31.314822+00:00"}
+{"id": "u100_039", "subtopic": "postgres-orphaned-replication-slot-wal", "passed": true, "reason": "ok", "chars": 8873, "ts": "2026-12-10T01:30:33.717093+00:00"}
+{"id": "u100_048", "subtopic": "pg-replication-lag-budget", "passed": true, "reason": "ok", "chars": 5215, "ts": "2026-12-10T01:30:41.100466+00:00"}
+{"id": "u100_041", "subtopic": "pg-generic-plan-determinism", "passed": true, "reason": "ok", "chars": 7717, "ts": "2026-12-10T01:30:44.033580+00:00"}
+{"id": "u100_043", "subtopic": "ch-topk-tie-determinism", "passed": false, "reason": "missing_all:ORDER BY revenue DESC, sku", "chars": 5412, "ts": "2026-12-10T01:30:49.168325+00:00"}
+{"id": "u100_050", "subtopic": "pg-vacuum-visibility-reproducibility", "passed": true, "reason": "ok", "chars": 9687, "ts": "2026-12-10T01:30:52.593435+00:00"}
+{"id": "u100_047", "subtopic": "ch-merge-benchmark-reproducibility", "passed": true, "reason": "ok", "chars": 10372, "ts": "2026-12-10T01:30:52.957204+00:00"}
+{"id": "u100_045", "subtopic": "ch-query-performance-budgets", "passed": true, "reason": "ok", "chars": 9441, "ts": "2026-12-10T01:31:00.241447+00:00"}
+{"id": "u100_044", "subtopic": "ch-float-aggregation-determinism", "passed": true, "reason": "ok", "chars": 6948, "ts": "2026-12-10T01:31:20.671354+00:00"}
+{"id": "u100_053", "subtopic": "ch-cold-warm-benchmark", "passed": false, "reason": "missing_all:system.drop_mark_cache()", "chars": 12646, "ts": "2026-12-10T01:31:25.630377+00:00"}
+{"id": "u100_052", "subtopic": "pg-deterministic-export-hash", "passed": true, "reason": "ok", "chars": 10245, "ts": "2026-12-10T01:31:42.320313+00:00"}
+{"id": "u100_056", "subtopic": "expand-contract-migration", "passed": false, "reason": "missing_all:schema_version", "chars": 13117, "ts": "2026-12-10T01:31:59.893848+00:00"}
+{"id": "u100_051", "subtopic": "ch-deduplication-replay-determinism", "passed": false, "reason": "missing_all:insert_deduplicate_blocks_in_assignments", "chars": 13007, "ts": "2026-12-10T01:32:02.842789+00:00"}
+{"id": "u100_057", "subtopic": "outbox-idempotency-contract", "passed": false, "reason": "missing_all:aggregate_id", "chars": 10519, "ts": "2026-12-10T01:32:16.934406+00:00"}
+{"id": "u100_058", "subtopic": "clickhouse-partition-versioning", "passed": true, "reason": "ok", "chars": 10075, "ts": "2026-12-10T01:32:31.349359+00:00"}
+{"id": "u100_060", "subtopic": "timezone-event-contract", "passed": true, "reason": "ok", "chars": 10954, "ts": "2026-12-10T01:32:32.515352+00:00"}
+{"id": "u100_059", "subtopic": "decimal-precision-contract", "passed": true, "reason": "ok", "chars": 7175, "ts": "2026-12-10T01:32:32.966345+00:00"}
+{"id": "u100_046", "subtopic": "pg-pool-budget-load-test", "passed": true, "reason": "ok", "chars": 21065, "ts": "2026-12-10T01:32:50.197337+00:00"}
+{"id": "u100_063", "subtopic": "finance-event-time-semantics", "passed": true, "reason": "ok", "chars": 7993, "ts": "2026-12-10T01:32:55.090348+00:00"}
+{"id": "u100_049", "subtopic": "cross-engine-timezone-determinism", "passed": false, "reason": "forbid:timestamp without time zone", "chars": 10155, "ts": "2026-12-10T01:33:00.739957+00:00"}
+{"id": "u100_064", "subtopic": "materialized-view-regression", "passed": true, "reason": "ok", "chars": 9131, "ts": "2026-12-10T01:33:20.170039+00:00"}
+{"id": "u100_062", "subtopic": "logical-replication-schema-fencing", "passed": true, "reason": "ok", "chars": 10867, "ts": "2026-12-10T01:33:20.229315+00:00"}
+{"id": "u100_035", "subtopic": "clickhouse-invalid-datetime-migration", "passed": false, "reason": "missing_all:parseDateTimeBestEffortOrNull", "chars": 9745, "ts": "2026-12-10T01:33:21.282318+00:00"}
+{"id": "u100_067", "subtopic": "analytics-view-version-pinning", "passed": true, "reason": "ok", "chars": 7900, "ts": "2026-12-10T01:47:58.990842+00:00"}
+{"id": "u100_061", "subtopic": "enum-schema-compatibility", "passed": true, "reason": "ok", "chars": 6643, "ts": "2026-12-10T01:48:00.272305+00:00"}
+{"id": "u100_071", "subtopic": "tenant-orderby-cutover-validation", "passed": true, "reason": "ok", "chars": 12714, "ts": "2026-12-10T01:48:08.213202+00:00"}
+{"id": "u100_072", "subtopic": "vacuum-xmin-block", "passed": false, "reason": "forbid:VACUUM FULL", "chars": 5335, "ts": "2026-12-10T01:48:24.995394+00:00"}
+{"id": "u100_069", "subtopic": "ingest-gateway-versioning", "passed": true, "reason": "ok", "chars": 8354, "ts": "2026-12-10T01:48:26.201615+00:00"}
+{"id": "u100_070", "subtopic": "snapshot-cdc-race-fencing", "passed": true, "reason": "ok", "chars": 4625, "ts": "2026-12-10T01:48:33.841969+00:00"}
+{"id": "u100_027", "subtopic": "clickhouse-json-overflow-duplicates", "passed": false, "reason": "missing_all:quarantine table", "chars": 7999, "ts": "2026-12-10T01:48:44.236771+00:00"}
+{"id": "u100_073", "subtopic": "clickhouse-mutation-stuck", "passed": true, "reason": "ok", "chars": 4588, "ts": "2026-12-10T01:48:45.257318+00:00"}
+{"id": "u100_068", "subtopic": "retention-ttl-contract", "passed": true, "reason": "ok", "chars": 8529, "ts": "2026-12-10T01:48:51.737000+00:00"}
+{"id": "u100_076", "subtopic": "generic-plan-flip", "passed": true, "reason": "ok", "chars": 5932, "ts": "2026-12-10T01:48:55.750309+00:00"}
+{"id": "u100_074", "subtopic": "hot-update-failure", "passed": false, "reason": "forbid:VACUUM FULL", "chars": 8157, "ts": "2026-12-10T01:48:56.928144+00:00"}
+{"id": "u100_075", "subtopic": "clickhouse-ttl-not-expired", "passed": false, "reason": "forbid:DROP PARTITION", "chars": 6235, "ts": "2026-12-10T01:49:00.425788+00:00"}
+{"id": "u100_077", "subtopic": "clickhouse-too-many-parts", "passed": false, "reason": "missing_all:max_insert_block_size", "chars": 3663, "ts": "2026-12-10T01:49:00.512990+00:00"}
+{"id": "u100_065", "subtopic": "backfill-tombstone-fencing", "passed": false, "reason": "missing_all:_version", "chars": 9437, "ts": "2026-12-10T01:49:01.119932+00:00"}
+{"id": "u100_029", "subtopic": "postgres-search-path-hijack", "passed": true, "reason": "ok", "chars": 11154, "ts": "2026-12-10T01:49:04.248650+00:00"}
+{"id": "u100_055", "subtopic": "ch-ttl-expiry-determinism", "passed": true, "reason": "ok", "chars": 11190, "ts": "2026-12-10T01:49:07.280175+00:00"}
+{"id": "u100_078", "subtopic": "standby-snapshot-conflict", "passed": true, "reason": "ok", "chars": 5150, "ts": "2026-12-10T01:49:13.535338+00:00"}
+{"id": "u100_054", "subtopic": "pg-migration-lock-budget", "passed": true, "reason": "ok", "chars": 12922, "ts": "2026-12-10T01:49:19.992656+00:00"}
+{"id": "u100_082", "subtopic": "pgbouncer-transaction-pooling", "passed": true, "reason": "ok", "chars": 4725, "ts": "2026-12-10T01:49:26.800313+00:00"}
+{"id": "u100_026", "subtopic": "postgres-copy-malformed-csv", "passed": false, "reason": "missing_all:all-text staging table", "chars": 9525, "ts": "2026-12-10T01:49:27.276716+00:00"}
+{"id": "u100_066", "subtopic": "refund-compensating-events", "passed": true, "reason": "ok", "chars": 13443, "ts": "2026-12-10T01:49:27.455960+00:00"}
+{"id": "u100_087", "subtopic": "correlated-stats-misestimate", "passed": true, "reason": "ok", "chars": 3419, "ts": "2026-12-10T01:49:31.079621+00:00"}
+{"id": "u100_080", "subtopic": "deadlock-lock-order", "passed": true, "reason": "ok", "chars": 3486, "ts": "2026-12-10T01:49:36.917703+00:00"}
+{"id": "u100_079", "subtopic": "clickhouse-key-pruning-miss", "passed": false, "reason": "missing_all:primary key prefix", "chars": 5357, "ts": "2026-12-10T01:49:43.180779+00:00"}
+{"id": "u100_081", "subtopic": "clickhouse-join-memory", "passed": true, "reason": "ok", "chars": 7198, "ts": "2026-12-10T01:49:55.513699+00:00"}
+{"id": "u100_086", "subtopic": "clickhouse-mv-mutation-gap", "passed": true, "reason": "ok", "chars": 6231, "ts": "2026-12-10T01:49:58.840380+00:00"}
+{"id": "u100_084", "subtopic": "xid-wraparound-freeze", "passed": false, "reason": "forbid:VACUUM FULL", "chars": 4554, "ts": "2026-12-10T01:49:59.482173+00:00"}
+{"id": "u100_091", "subtopic": "clickhouse-add-column-compat", "passed": true, "reason": "ok", "chars": 6536, "ts": "2026-12-10T01:50:15.433337+00:00"}
+{"id": "u100_083", "subtopic": "clickhouse-retry-dedupe", "passed": false, "reason": "missing_all:insert_dedupe", "chars": 8004, "ts": "2026-12-10T01:50:26.584006+00:00"}
+{"id": "u100_092", "subtopic": "clickhouse-mv-shadow-migration", "passed": true, "reason": "ok", "chars": 11951, "ts": "2026-12-10T01:50:28.544543+00:00"}
+{"id": "u100_085", "subtopic": "logical-replication-identity", "passed": true, "reason": "ok", "chars": 5571, "ts": "2026-12-10T01:50:28.641955+00:00"}
+{"id": "u100_089", "subtopic": "rename-column-backward-compat", "passed": true, "reason": "ok", "chars": 9673, "ts": "2026-12-10T01:50:29.781261+00:00"}
+{"id": "u100_090", "subtopic": "enum-addition-app-compat", "passed": true, "reason": "ok", "chars": 8592, "ts": "2026-12-10T01:50:31.830133+00:00"}
+{"id": "u100_097", "subtopic": "migration-negative-control-blast-radius", "passed": true, "reason": "ok", "chars": 6485, "ts": "2026-12-10T01:50:43.033501+00:00"}
+{"id": "u100_095", "subtopic": "unique-index-concurrent-enforcement", "passed": true, "reason": "ok", "chars": 13003, "ts": "2026-12-10T01:51:00.900021+00:00"}
+{"id": "u100_093", "subtopic": "drop-column-contract-gate", "passed": true, "reason": "ok", "chars": 13461, "ts": "2026-12-10T01:51:01.118066+00:00"}
+{"id": "u100_096", "subtopic": "pg-ch-dual-write-reconciliation", "passed": true, "reason": "ok", "chars": 14784, "ts": "2026-12-10T01:51:02.947427+00:00"}
+{"id": "u100_088", "subtopic": "expand-contract-not-null", "passed": true, "reason": "ok", "chars": 12265, "ts": "2026-12-10T01:52:21.041069+00:00"}
+{"id": "u100_099", "subtopic": "clickhouse-orderby-key-migration", "passed": true, "reason": "ok", "chars": 14342, "ts": "2026-12-10T01:53:10.321518+00:00"}
+{"id": "u100_094", "subtopic": "replacingmergetree-version-migration", "passed": true, "reason": "ok", "chars": 10419, "ts": "2026-12-10T01:53:58.241610+00:00"}
+{"id": "u100_100", "subtopic": "feature-flag-canary-schema-rollback", "passed": true, "reason": "ok", "chars": 10237, "ts": "2026-12-10T01:54:41.490796+00:00"}
+{"id": "u100_098", "subtopic": "int-to-bigint-expand-contract", "passed": true, "reason": "ok", "chars": 12570, "ts": "2026-12-10T01:56:24.384536+00:00"}

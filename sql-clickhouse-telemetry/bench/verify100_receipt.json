@@ -1,0 +1,17 @@
+{
+  "slug": "sql-clickhouse-telemetry",
+  "total_tested": 100,
+  "passed": 80,
+  "failed": 20,
+  "pass_rate": 0.8,
+  "pass_rate_pct": 80.0,
+  "effort": "max",
+  "ts": "2026-12-10T02:11:18.239567+00:00",
+  "receipt_sha256": "7436a115d882344cb1c7707c",
+  "pack_sha256": "4876529505f4a21f5477dac08681fd2d9588eab1901c8d3a3b4a35cde585a2ef",
+  "tasks_sha256": "6bcb34f04c1581a6f0c4952d4c33117d95912ff456a5b18c097b89791a54c212",
+  "results_sha256": "bf0a7190fabb919ad6d4f5a0012ee0c3859d2f23d3402bb63a25aa62cad59784",
+  "binding_method": "historical_snapshot",
+  "pack_source_commit": "29d4090805cea58e9c358e52c728c969d3f4fbd1",
+  "legacy_receipt_file_sha256": "1202f673851ffc4f79d003e0d31932f336b20a183980b385dd388a43478e6a7e"
+}

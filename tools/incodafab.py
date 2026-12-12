@@ -34,6 +34,8 @@ import urllib.error
 import urllib.request
 
 def _default_scratch_tmp_dir() -> str:
+    if os.environ.get("TMPDIR"):
+        return tempfile.gettempdir()
     candidate = "/data/tmp"
     if os.path.isdir(candidate) and os.access(candidate, os.W_OK | os.X_OK):
         return candidate
@@ -371,7 +373,7 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
     tok_est = est_tokens(text)
     actual_sha = sha256_bytes(raw_bytes)
 
-    if "\u2014" in text:
+    if chr(0x2014) in text:
         errs.append(f"{slug}: U+2014 em dash inside INCODA.md")
     # Host-specific leaked paths: actual workspace root, /root/, home paths.
     # The FORBIDDEN_DYNAMIC_RE below additionally bans /data/tmp/ in INCODA.md;
@@ -411,7 +413,7 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
     except UnicodeDecodeError as e:
         errs.append(f"{slug}: manifest.json is not valid UTF-8 ({e})")
         return errs, {}
-    if "\u2014" in man_raw:
+    if chr(0x2014) in man_raw:
         errs.append(f"{slug}: U+2014 em dash inside manifest.json")
     for _leak in _find_host_specific_leaks(man_raw, _ws_roots):
         errs.append(f"{slug}: host-specific leaked path in manifest.json ({_leak})")
@@ -500,7 +502,7 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
             except OSError as exc:
                 errs.append(f"{slug}: layers/{lf.name} unreadable ({exc})")
                 continue
-            if "\u2014" in ltxt:
+            if chr(0x2014) in ltxt:
                 errs.append(f"{slug}: U+2014 em dash in layers/{lf.name}")
             for _leak in _find_host_specific_leaks(ltxt, _ws_roots):
                 errs.append(f"{slug}: host-specific leaked path in layers/{lf.name} ({_leak})")
@@ -573,7 +575,7 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
         for idx, ln in enumerate(_bench_text.splitlines(), 1):
             if not ln.strip():
                 continue
-            if "\u2014" in ln:
+            if chr(0x2014) in ln:
                 errs.append(f"{slug}: U+2014 em dash in bench/{lbl}.jsonl:{idx}")
             _bleaks = _find_host_specific_leaks(ln, _ws_roots)
             if _bleaks:
@@ -606,6 +608,15 @@ def validate_pack(pack_dir: pathlib.Path, fix_hashes: bool = False) -> tuple[lis
             unseen_n = len(seen_ids)
         if len(seen_ids) < 2:
             errs.append(f"{slug}: bench/{lbl}.jsonl needs >=2 tasks (found {len(seen_ids)})")
+
+    # Keep unpacked, receipt-free packs self-contained. A present receipt
+    # requires the companion validator even for a standalone CLI copy.
+    if os.path.lexists(pack_dir / "bench" / "verify100_receipt.json"):
+        try:
+            from tools.verify100 import validate_verify100
+        except ModuleNotFoundError:
+            from verify100 import validate_verify100
+        errs.extend(f"{slug}: {error}" for error in validate_verify100(pack_dir))
 
     summary = {
         "slug": slug,
@@ -821,7 +832,7 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
         html = extract_code_block(response_text, ("html", ""))
         if not html or len(html) < 250:
             return False, "html_too_short"
-        if "\u2014" in html:
+        if chr(0x2014) in html:
             return False, "em_dash_present"
         low = html.lower()
         default_forbid = [
@@ -926,7 +937,7 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
         doc = extract_code_block(response_text, ("markdown", "md", ""))
         if not doc or len(doc.strip()) < 120:
             return False, "doc_too_short"
-        if "\u2014" in doc:
+        if chr(0x2014) in doc:
             return False, "em_dash_present_FEN057"
         low = doc.lower()
         for bad in ("todo", "tbd", "lorem ipsum", "coming soon", "seamless", "revolutionary", "industry-leading", "blazing fast"):
@@ -1050,7 +1061,7 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
 
     if kind == "structured_spec_oracle":
         raw = extract_code_block(response_text, ("json", ""))
-        if "\u2014" in raw:
+        if chr(0x2014) in raw:
             return False, "em_dash_present"
         try:
             obj = json.loads(raw)
@@ -1112,7 +1123,7 @@ def run_oracle(task: dict, response_text: str) -> tuple[bool, str]:
         text = response_text.strip()
         if text.startswith("```"):
             text = extract_code_block(text, ("markdown", "md", "text", "txt", ""))
-        if "\u2014" in text or "\u2013" in text:
+        if chr(0x2014) in text or "\u2013" in text:
             return False, "em_or_en_dash_present"
         if spec.get("forbid_markdown_chrome", True):
             for ln in text.splitlines():
@@ -1510,7 +1521,7 @@ def cmd_climb(args: argparse.Namespace) -> int:
             f"Current INCODA.md:\n{best_text}"
         )
         cand_raw, _ = call_ember_eval(None, prompt, args.slug, f"climb-r{rnd}", f"incoda-climb-{args.slug}")
-        if "\u2014" in cand_raw:
+        if chr(0x2014) in cand_raw:
             print(f"[climb] round {rnd} REFUSED candidate (U+2014 em dash present)", flush=True)
             continue
         s_i = cand_raw.find("[INCODA-PREFIX:")
@@ -1550,7 +1561,7 @@ def cmd_pack(args: argparse.Namespace) -> int:
     man_p = pack_dir / "manifest.json"
     man = json.loads(man_p.read_text(encoding="utf-8"))
     for lf in sorted(layers_dir.glob("*.md")):
-        if "\u2014" in lf.read_text(encoding="utf-8"):
+        if chr(0x2014) in lf.read_text(encoding="utf-8"):
             print(f"REFUSED: U+2014 em dash in {lf}", file=sys.stderr)
             return 2
     compiled_bytes, layer_names = compile_layers_bytes(pack_dir, man)
@@ -1575,7 +1586,7 @@ def validate_star_prefix(root: pathlib.Path) -> tuple[list[str], bytes]:
     if b"\r" in raw:
         errs.append("_star/STAR-INCODA-PREFIX.md: CRLF forbidden")
     txt = raw.decode("utf-8")
-    if "\u2014" in txt:
+    if chr(0x2014) in txt:
         errs.append("_star/STAR-INCODA-PREFIX.md: U+2014 em dash forbidden")
     for _leak in _find_host_specific_leaks(txt, [root]):
         errs.append(f"_star/STAR-INCODA-PREFIX.md: host-specific leaked path ({_leak})")

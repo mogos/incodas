@@ -1,0 +1,17 @@
+{
+  "slug": "postgres-clickhouse-ops",
+  "total_tested": 100,
+  "passed": 68,
+  "failed": 32,
+  "pass_rate": 0.68,
+  "pass_rate_pct": 68.0,
+  "effort": "max",
+  "ts": "2026-12-10T01:56:24.386624+00:00",
+  "receipt_sha256": "7436a115d882344cb1c7707c",
+  "pack_sha256": "b1df58fd4537fbf2da8c0a2b3d73c64ca70daacf392e54983a96850fe289a969",
+  "tasks_sha256": "0feca9f3bd629ed903b61b52e76c5b141d11097db719fbc461ffa382f634fcbb",
+  "results_sha256": "8817c44673231cea199f267d82b5338572bb806a2bbbbe8286a0401c3dcdee0d",
+  "binding_method": "historical_snapshot",
+  "pack_source_commit": "d09c95c337f5783009f0ce6ba33c161c0113ea56",
+  "legacy_receipt_file_sha256": "fd8a1d624184b62a47b4e037a6c0c6f80651ff0cc651ed7f4be27cb7651a8cf9"
+}

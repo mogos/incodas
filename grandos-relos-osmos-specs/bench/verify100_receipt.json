@@ -1,0 +1,18 @@
+{
+  "slug": "grandos-relos-osmos-specs",
+  "total_tested": 100,
+  "passed": 69,
+  "failed": 31,
+  "upstream_content_filter_count": 0,
+  "pass_rate": 0.69,
+  "pass_rate_pct": 69.0,
+  "effort": "max",
+  "ts": "2026-12-10T08:28:02.513578+00:00",
+  "receipt_sha256": "7436a115d882344cb1c7707c",
+  "pack_sha256": "0921487b871a177d3750e72de598b232072186e734c28325f410ec266f7d0c76",
+  "tasks_sha256": "b645cafd64a0fdbb24b608f2a1445993f6f2b4a2834481d6a7c680f38ed84161",
+  "results_sha256": "537f4ed4854630298818ae9b77638b11656e19144a8c77a97bdcc88c13283a49",
+  "binding_method": "historical_snapshot",
+  "pack_source_commit": "60baaaa976284f71f4be47c91e38d99ed1a28b38",
+  "legacy_receipt_file_sha256": "1a251281272abcb70f34d3b68e02f4d881de1090ef57d865412485a94326d58a"
+}

@@ -10,8 +10,8 @@ cd "$ROOT"
 # Fail fast on any shell syntax error in this script before running steps.
 bash -n "$ROOT/gate.sh"
 
-# Validate all packs (27 expected) and require CATALOG.json to be in sync.
-python3 tools/incodafab.py validate --root "$ROOT" --min-packs 27 --check-catalog
+# Validate all packs (46 expected) and require CATALOG.json to be in sync.
+python3 tools/incodafab.py validate --root "$ROOT" --min-packs 46 --check-catalog
 
 # Byte-level scans. The em-dash needle is built with chr(0x2014) so this
 # file never embeds the literal character. Leak rules mirror the precise

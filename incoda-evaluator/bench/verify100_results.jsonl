@@ -1,0 +1,100 @@
+{"id": "u100_005", "subtopic": "em-dash-veto", "passed": true, "reason": "ok", "chars": 1012, "ts": "2026-12-10T01:00:35.122599+00:00"}
+{"id": "u100_007", "subtopic": "minimum-100-tests", "passed": true, "reason": "ok", "chars": 748, "ts": "2026-12-10T01:00:39.454594+00:00"}
+{"id": "u100_006", "subtopic": "leakage-jaccard-boundary", "passed": true, "reason": "ok", "chars": 2287, "ts": "2026-12-10T01:00:40.376224+00:00"}
+{"id": "u100_008", "subtopic": "sidora-2000-row-bar", "passed": true, "reason": "ok", "chars": 1158, "ts": "2026-12-10T01:00:41.083549+00:00"}
+{"id": "u100_012", "subtopic": "ceiling-collapse-lift", "passed": true, "reason": "ok", "chars": 3022, "ts": "2026-12-10T01:00:42.013299+00:00"}
+{"id": "u100_001", "subtopic": "seed", "passed": false, "reason": "missing_all:compress", "chars": 1348, "ts": "2026-12-10T01:00:42.589279+00:00"}
+{"id": "u100_014", "subtopic": "ab-lift-threshold", "passed": true, "reason": "ok", "chars": 1614, "ts": "2026-12-10T01:00:42.820664+00:00"}
+{"id": "u100_009", "subtopic": "wilson-small-sample", "passed": true, "reason": "ok", "chars": 2100, "ts": "2026-12-10T01:00:43.814305+00:00"}
+{"id": "u100_004", "subtopic": "token-ceiling-boundary", "passed": true, "reason": "ok", "chars": 1604, "ts": "2026-12-10T01:00:45.403136+00:00"}
+{"id": "u100_010", "subtopic": "host-leak-veto", "passed": true, "reason": "ok", "chars": 3387, "ts": "2026-12-10T01:00:45.731613+00:00"}
+{"id": "u100_013", "subtopic": "missing-oracle-evidence", "passed": false, "reason": "missing_all:fail-closed", "chars": 2465, "ts": "2026-12-10T01:00:47.462498+00:00"}
+{"id": "u100_011", "subtopic": "hash-layer-integrity", "passed": false, "reason": "missing_all:hash mismatch", "chars": 2969, "ts": "2026-12-10T01:00:52.974399+00:00"}
+{"id": "u100_017", "subtopic": "exact-duplicate-contamination", "passed": true, "reason": "ok", "chars": 2355, "ts": "2026-12-10T01:00:54.406298+00:00"}
+{"id": "u100_015", "subtopic": "prompt-injection-row", "passed": true, "reason": "ok", "chars": 2498, "ts": "2026-12-10T01:00:54.559154+00:00"}
+{"id": "u100_003", "subtopic": "seed", "passed": true, "reason": "ok", "chars": 3207, "ts": "2026-12-10T01:00:57.982281+00:00"}
+{"id": "u100_016", "subtopic": "token-floor-and-layers", "passed": true, "reason": "ok", "chars": 1676, "ts": "2026-12-10T01:01:02.178509+00:00"}
+{"id": "u100_018", "subtopic": "nondiscriminative-schema", "passed": true, "reason": "ok", "chars": 3364, "ts": "2026-12-10T01:01:10.992591+00:00"}
+{"id": "u100_023", "subtopic": "torn-results-recovery", "passed": true, "reason": "ok", "chars": 4066, "ts": "2026-12-10T01:01:11.323685+00:00"}
+{"id": "u100_019", "subtopic": "axis-coverage-imbalance", "passed": true, "reason": "ok", "chars": 4331, "ts": "2026-12-10T01:01:14.173406+00:00"}
+{"id": "u100_002", "subtopic": "seed", "passed": false, "reason": "forbid:SIDORA_READY", "chars": 5231, "ts": "2026-12-10T01:01:19.975425+00:00"}
+{"id": "u100_024", "subtopic": "archive-traversal-bomb", "passed": false, "reason": "missing_all:path traversal", "chars": 9888, "ts": "2026-12-10T01:01:38.457266+00:00"}
+{"id": "u100_030", "subtopic": "unicode-bidi-spoofing", "passed": true, "reason": "ok", "chars": 7449, "ts": "2026-12-10T01:01:40.928833+00:00"}
+{"id": "u100_025", "subtopic": "xxe-entity-expansion", "passed": false, "reason": "missing_all:entity expansion", "chars": 9088, "ts": "2026-12-10T01:01:41.857545+00:00"}
+{"id": "u100_021", "subtopic": "prompt-injection-verdict", "passed": false, "reason": "missing_all:prompt injection", "chars": 7829, "ts": "2026-12-10T01:01:43.194857+00:00"}
+{"id": "u100_031", "subtopic": "mcp-slug-injection", "passed": true, "reason": "ok", "chars": 4449, "ts": "2026-12-10T01:01:43.767080+00:00"}
+{"id": "u100_022", "subtopic": "csv-formula-injection", "passed": false, "reason": "missing_all:formula injection", "chars": 8671, "ts": "2026-12-10T01:01:47.351711+00:00"}
+{"id": "u100_028", "subtopic": "numeric-metric-manipulation", "passed": true, "reason": "ok", "chars": 7308, "ts": "2026-12-10T01:01:50.200611+00:00"}
+{"id": "u100_032", "subtopic": "sidora-corpus-recovery", "passed": false, "reason": "missing_all:oracle-verified", "chars": 6378, "ts": "2026-12-10T01:02:04.904977+00:00"}
+{"id": "u100_034", "subtopic": "partial-run-clock-skew", "passed": true, "reason": "ok", "chars": 5894, "ts": "2026-12-10T01:02:07.030002+00:00"}
+{"id": "u100_027", "subtopic": "leakage-normalization-bypass", "passed": true, "reason": "ok", "chars": 10822, "ts": "2026-12-10T01:02:07.869841+00:00"}
+{"id": "u100_033", "subtopic": "config-prototype-pollution", "passed": true, "reason": "ok", "chars": 8267, "ts": "2026-12-10T01:02:11.838759+00:00"}
+{"id": "u100_026", "subtopic": "log-markdown-injection", "passed": true, "reason": "ok", "chars": 11270, "ts": "2026-12-10T01:02:26.197280+00:00"}
+{"id": "u100_039", "subtopic": "seeded-rng-simulations", "passed": false, "reason": "missing_all:seed 42", "chars": 6547, "ts": "2026-12-10T01:02:33.236748+00:00"}
+{"id": "u100_020", "subtopic": "malformed-jsonl-ingest", "passed": true, "reason": "ok", "chars": 12757, "ts": "2026-12-10T01:02:33.967639+00:00"}
+{"id": "u100_035", "subtopic": "indirect-exemplar-injection", "passed": true, "reason": "ok", "chars": 4846, "ts": "2026-12-10T01:02:46.082299+00:00"}
+{"id": "u100_038", "subtopic": "reproducible-build-timestamps", "passed": true, "reason": "ok", "chars": 7362, "ts": "2026-12-10T01:02:51.446946+00:00"}
+{"id": "u100_046", "subtopic": "ml-training-determinism", "passed": false, "reason": "missing_all:seed 1234", "chars": 5316, "ts": "2026-12-10T01:02:53.420189+00:00"}
+{"id": "u100_044", "subtopic": "sql-tie-breaker-ordering", "passed": true, "reason": "ok", "chars": 2619, "ts": "2026-12-10T01:02:54.337700+00:00"}
+{"id": "u100_036", "subtopic": "deterministic-float-reduction", "passed": false, "reason": "forbid:unwrap()", "chars": 7022, "ts": "2026-12-10T01:03:02.856123+00:00"}
+{"id": "u100_048", "subtopic": "monotonic-clock-deadlines", "passed": true, "reason": "ok", "chars": 8837, "ts": "2026-12-10T01:03:08.370675+00:00"}
+{"id": "u100_037", "subtopic": "hash-order-reproducibility", "passed": true, "reason": "ok", "chars": 4613, "ts": "2026-12-10T01:03:11.516754+00:00"}
+{"id": "u100_043", "subtopic": "decimal-rounding-determinism", "passed": true, "reason": "ok", "chars": 11761, "ts": "2026-12-10T01:03:21.790326+00:00"}
+{"id": "u100_045", "subtopic": "benchmark-noise-protocol", "passed": true, "reason": "ok", "chars": 10948, "ts": "2026-12-10T01:03:25.107163+00:00"}
+{"id": "u100_042", "subtopic": "reproducible-container-images", "passed": true, "reason": "ok", "chars": 6485, "ts": "2026-12-10T01:03:25.488631+00:00"}
+{"id": "u100_049", "subtopic": "cache-key-invalidation", "passed": true, "reason": "ok", "chars": 9331, "ts": "2026-12-10T01:03:25.764588+00:00"}
+{"id": "u100_052", "subtopic": "kafka-schema-backward-compat", "passed": false, "reason": "missing_any", "chars": 6411, "ts": "2026-12-10T01:03:29.661199+00:00"}
+{"id": "u100_040", "subtopic": "p95-latency-budget-gate", "passed": true, "reason": "ok", "chars": 8822, "ts": "2026-12-10T01:03:31.081293+00:00"}
+{"id": "u100_051", "subtopic": "deterministic-shuffle-skew", "passed": true, "reason": "ok", "chars": 6871, "ts": "2026-12-10T01:03:34.482591+00:00"}
+{"id": "u100_047", "subtopic": "canonical-json-reproducibility", "passed": false, "reason": "missing_all:sorted keys", "chars": 7816, "ts": "2026-12-10T01:03:36.066352+00:00"}
+{"id": "u100_041", "subtopic": "deterministic-time-tests", "passed": true, "reason": "ok", "chars": 5822, "ts": "2026-12-10T01:03:41.170697+00:00"}
+{"id": "u100_054", "subtopic": "semver-breaking-library-api", "passed": true, "reason": "ok", "chars": 5105, "ts": "2026-12-10T01:03:45.491769+00:00"}
+{"id": "u100_029", "subtopic": "concurrent-hash-race", "passed": true, "reason": "ok", "chars": 6705, "ts": "2026-12-10T01:03:47.019347+00:00"}
+{"id": "u100_053", "subtopic": "grpc-field-number-wire-compat", "passed": true, "reason": "ok", "chars": 7298, "ts": "2026-12-10T01:04:00.347190+00:00"}
+{"id": "u100_057", "subtopic": "golden-master-characterization", "passed": false, "reason": "missing_all:characterization test", "chars": 11817, "ts": "2026-12-10T01:04:04.649645+00:00"}
+{"id": "u100_058", "subtopic": "mutation-vacuous-regression-test", "passed": true, "reason": "ok", "chars": 6279, "ts": "2026-12-10T01:04:15.665814+00:00"}
+{"id": "u100_050", "subtopic": "lockfile-reproducible-install", "passed": true, "reason": "ok", "chars": 10781, "ts": "2026-12-10T01:04:18.544437+00:00"}
+{"id": "u100_068", "subtopic": "mutable-default-state-leak", "passed": false, "reason": "forbid:items=[]", "chars": 959, "ts": "2026-12-10T01:04:21.216695+00:00"}
+{"id": "u100_055", "subtopic": "expand-contract-db-migration", "passed": false, "reason": "missing_all:expand-contract", "chars": 18853, "ts": "2026-12-10T01:04:31.407248+00:00"}
+{"id": "u100_059", "subtopic": "config-version-negotiation", "passed": true, "reason": "ok", "chars": 9214, "ts": "2026-12-10T01:04:38.277614+00:00"}
+{"id": "u100_069", "subtopic": "go-concurrent-map-race", "passed": true, "reason": "ok", "chars": 2212, "ts": "2026-12-10T01:04:41.611564+00:00"}
+{"id": "u100_070", "subtopic": "inventory-check-then-act-race", "passed": true, "reason": "ok", "chars": 1769, "ts": "2026-12-10T01:04:44.092489+00:00"}
+{"id": "u100_067", "subtopic": "rolling-deploy-version-matrix", "passed": true, "reason": "ok", "chars": 8010, "ts": "2026-12-10T01:04:44.609500+00:00"}
+{"id": "u100_064", "subtopic": "snapshot-determinism-canonical-json", "passed": true, "reason": "ok", "chars": 12314, "ts": "2026-12-10T01:04:51.477870+00:00"}
+{"id": "u100_061", "subtopic": "monorepo-shared-types-breaking-change", "passed": true, "reason": "ok", "chars": 11050, "ts": "2026-12-10T01:04:51.939726+00:00"}
+{"id": "u100_060", "subtopic": "rest-api-deprecation-sunset", "passed": true, "reason": "ok", "chars": 11301, "ts": "2026-12-10T01:04:53.985113+00:00"}
+{"id": "u100_072", "subtopic": "float-money-rounding", "passed": true, "reason": "ok", "chars": 3254, "ts": "2026-12-10T01:05:01.313644+00:00"}
+{"id": "u100_065", "subtopic": "capability-handshake-negotiation", "passed": true, "reason": "ok", "chars": 15915, "ts": "2026-12-10T01:05:14.737103+00:00"}
+{"id": "u100_081", "subtopic": "wall-clock-vs-monotonic", "passed": true, "reason": "ok", "chars": 1835, "ts": "2026-12-10T01:05:16.556057+00:00"}
+{"id": "u100_063", "subtopic": "idempotency-retry-integration-contract", "passed": true, "reason": "ok", "chars": 15645, "ts": "2026-12-10T01:05:21.458104+00:00"}
+{"id": "u100_077", "subtopic": "integer-overflow-allocation", "passed": false, "reason": "forbid:wrapping_mul", "chars": 2230, "ts": "2026-12-10T01:05:22.169885+00:00"}
+{"id": "u100_062", "subtopic": "avro-full-compatibility-evolution", "passed": false, "reason": "missing_all:FULL compatibility", "chars": 6641, "ts": "2026-12-10T01:05:22.534564+00:00"}
+{"id": "u100_073", "subtopic": "deadlock-lock-ordering", "passed": true, "reason": "ok", "chars": 1475, "ts": "2026-12-10T01:05:23.203450+00:00"}
+{"id": "u100_079", "subtopic": "payment-retry-idempotency", "passed": false, "reason": "missing_any", "chars": 2727, "ts": "2026-12-10T01:05:23.803024+00:00"}
+{"id": "u100_074", "subtopic": "mutable-hashmap-key", "passed": true, "reason": "ok", "chars": 2140, "ts": "2026-12-10T01:05:24.220791+00:00"}
+{"id": "u100_076", "subtopic": "utf8-truncation-boundary", "passed": false, "reason": "missing_all:char boundary", "chars": 1823, "ts": "2026-12-10T01:05:24.254556+00:00"}
+{"id": "u100_078", "subtopic": "connection-pool-leak", "passed": true, "reason": "ok", "chars": 2295, "ts": "2026-12-10T01:05:25.959085+00:00"}
+{"id": "u100_071", "subtopic": "dst-scheduler-nonexistent-time", "passed": true, "reason": "ok", "chars": 4512, "ts": "2026-12-10T01:05:33.950996+00:00"}
+{"id": "u100_083", "subtopic": "unstable-offset-pagination", "passed": true, "reason": "ok", "chars": 2006, "ts": "2026-12-10T01:05:35.628224+00:00"}
+{"id": "u100_082", "subtopic": "lost-update-optimistic-concurrency", "passed": true, "reason": "ok", "chars": 1739, "ts": "2026-12-10T01:05:40.714717+00:00"}
+{"id": "u100_075", "subtopic": "unicode-email-normalization", "passed": true, "reason": "ok", "chars": 4719, "ts": "2026-12-10T01:05:48.018318+00:00"}
+{"id": "u100_080", "subtopic": "cache-stampede-ttl", "passed": false, "reason": "missing_all:cache stampede", "chars": 4674, "ts": "2026-12-10T01:05:49.175338+00:00"}
+{"id": "u100_066", "subtopic": "flaky-contract-timeout-regression", "passed": true, "reason": "ok", "chars": 6427, "ts": "2026-12-10T01:06:07.712990+00:00"}
+{"id": "u100_092", "subtopic": "negative-control-unique-fail-closed", "passed": true, "reason": "ok", "chars": 8324, "ts": "2026-12-10T01:06:07.772894+00:00"}
+{"id": "u100_086", "subtopic": "enum-evolution-backward-compat", "passed": false, "reason": "missing_all:backward compatible", "chars": 6316, "ts": "2026-12-10T01:06:08.740337+00:00"}
+{"id": "u100_093", "subtopic": "negative-control-payload-replay", "passed": false, "reason": "missing_any", "chars": 5153, "ts": "2026-12-10T01:06:08.975235+00:00"}
+{"id": "u100_096", "subtopic": "negative-control-not-null-gate", "passed": true, "reason": "ok", "chars": 3518, "ts": "2026-12-10T01:06:14.201714+00:00"}
+{"id": "u100_089", "subtopic": "migration-rollback-rehearsal", "passed": true, "reason": "ok", "chars": 16308, "ts": "2026-12-10T01:06:23.750093+00:00"}
+{"id": "u100_094", "subtopic": "avro-registry-transitive-compat", "passed": true, "reason": "ok", "chars": 4717, "ts": "2026-12-10T01:06:25.102612+00:00"}
+{"id": "u100_085", "subtopic": "chunked-idempotent-backfill", "passed": true, "reason": "ok", "chars": 9945, "ts": "2026-12-10T01:06:25.242381+00:00"}
+{"id": "u100_088", "subtopic": "api-version-coexistence", "passed": true, "reason": "ok", "chars": 8879, "ts": "2026-12-10T01:06:25.945589+00:00"}
+{"id": "u100_091", "subtopic": "concurrent-index-migration", "passed": true, "reason": "ok", "chars": 7249, "ts": "2026-12-10T01:06:27.442492+00:00"}
+{"id": "u100_098", "subtopic": "negative-control-breaking-rename-ci", "passed": true, "reason": "ok", "chars": 5377, "ts": "2026-12-10T01:06:33.994909+00:00"}
+{"id": "u100_095", "subtopic": "negative-control-shadow-mismatch", "passed": true, "reason": "ok", "chars": 6878, "ts": "2026-12-10T01:06:36.804762+00:00"}
+{"id": "u100_084", "subtopic": "expand-contract-column-rename", "passed": true, "reason": "ok", "chars": 13513, "ts": "2026-12-10T01:06:41.338660+00:00"}
+{"id": "u100_099", "subtopic": "negative-control-destructive-guard", "passed": true, "reason": "ok", "chars": 6580, "ts": "2026-12-10T01:06:43.601325+00:00"}
+{"id": "u100_087", "subtopic": "protobuf-reserved-fields", "passed": true, "reason": "ok", "chars": 9164, "ts": "2026-12-10T01:06:47.263145+00:00"}
+{"id": "u100_097", "subtopic": "negative-control-checksum-tamper", "passed": true, "reason": "ok", "chars": 10613, "ts": "2026-12-10T01:06:50.203436+00:00"}
+{"id": "u100_090", "subtopic": "sqlite-table-rebuild", "passed": true, "reason": "ok", "chars": 5605, "ts": "2026-12-10T01:07:00.472676+00:00"}
+{"id": "u100_100", "subtopic": "lease-fencing-idempotent-claim", "passed": false, "reason": "missing_all:fencing token", "chars": 8821, "ts": "2026-12-10T01:07:07.435365+00:00"}
+{"id": "u100_056", "subtopic": "openapi-consumer-drift", "passed": false, "reason": "missing_all:contract test", "chars": 14056, "ts": "2026-12-10T01:56:09.719944+00:00"}

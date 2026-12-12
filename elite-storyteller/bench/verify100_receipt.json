@@ -1,0 +1,18 @@
+{
+  "slug": "elite-storyteller",
+  "total_tested": 100,
+  "passed": 44,
+  "failed": 56,
+  "upstream_content_filter_count": 0,
+  "pass_rate": 0.44,
+  "pass_rate_pct": 44.0,
+  "effort": "max",
+  "ts": "2026-12-10T05:57:42.212729+00:00",
+  "receipt_sha256": "7436a115d882344cb1c7707c",
+  "pack_sha256": "f348939429091b9dfce9f08e2f53b645720c9d04cc6adeacc2e809806ac96ddf",
+  "tasks_sha256": "990489daafc34a59cc9479a77a8b5ab91ae37f220d9c7499b999ce5c007a10d1",
+  "results_sha256": "7f1ba08ae3a60db88e40648014aaa8c24efcc30663e41cd989074d44dbc52f4f",
+  "binding_method": "historical_snapshot",
+  "pack_source_commit": "e9f042240bf2ee9cc1e42c9699f286368d483edf",
+  "legacy_receipt_file_sha256": "4a79f2ca078a542dcac4fcd82bce62c4253d1ff3dfbe03576113026d6f3e1441"
+}

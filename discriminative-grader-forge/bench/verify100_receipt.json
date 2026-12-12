@@ -1,0 +1,18 @@
+{
+  "slug": "discriminative-grader-forge",
+  "total_tested": 100,
+  "passed": 77,
+  "failed": 23,
+  "upstream_content_filter_count": 1,
+  "pass_rate": 0.77,
+  "pass_rate_pct": 77.0,
+  "effort": "max",
+  "ts": "2026-12-10T06:26:45.383638+00:00",
+  "receipt_sha256": "7436a115d882344cb1c7707c",
+  "pack_sha256": "56fc542f748df0a5d92689f60cf98d5dc162f7720a4a20f67dec3865fb85c914",
+  "tasks_sha256": "c347c2d6c4e3d94fad11e59a9d78e8ec4f95a4a9f7044613982a0944aae1b213",
+  "results_sha256": "a3a10fa67c2b655da6fb6b78077d69255b9846f22d0120a4787a2e92d7f0cfa7",
+  "binding_method": "historical_snapshot",
+  "pack_source_commit": "d09c95c337f5783009f0ce6ba33c161c0113ea56",
+  "legacy_receipt_file_sha256": "48bc3ec9ddd11c7f7aa2c1c82fce8dc435e8a6b5197365fbbcce3f748ecf1131"
+}

@@ -1,0 +1,18 @@
+{
+  "slug": "cloudflare-workers-edge-ops",
+  "total_tested": 100,
+  "passed": 85,
+  "failed": 15,
+  "upstream_content_filter_count": 0,
+  "pass_rate": 0.85,
+  "pass_rate_pct": 85.0,
+  "effort": "max",
+  "ts": "2026-12-10T08:41:21.522610+00:00",
+  "receipt_sha256": "7436a115d882344cb1c7707c",
+  "pack_sha256": "c5d40cad9d2e3e01d08055afaabf33801c4d702652e5ed7fbe5e1d67cd40e16c",
+  "tasks_sha256": "48b0238caf75b0e733c1ae78c422287d46dc30869dc1b366f304d2f492faa90e",
+  "results_sha256": "ba350474f773c99fcc179c2fe7f2ae296cbe40fd67fec181fc127c0691c56f13",
+  "binding_method": "historical_snapshot",
+  "pack_source_commit": "60baaaa976284f71f4be47c91e38d99ed1a28b38",
+  "legacy_receipt_file_sha256": "d7ae05579f9f737e52a36ade56d581e58559b5cde43aec84ef9c91245be5f3ed"
+}

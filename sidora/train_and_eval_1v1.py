@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Train SiDoRA (mogos.sidora/1) adapters for all InCoDa packs on ink2mini and cpm5-15
+"""Train SiDoRA (mogos.sidora/1) adapters for Core InCoDa packs on ink2mini and cpm5-15
 and evaluate 1:1 against Ember 1.1 + InCoDa on identical bench/unseen.jsonl oracles.
 
 Determinism contract: pack discovery is sorted, explicit slug lists are
@@ -10,14 +10,24 @@ to seed the stdlib and torch RNGs (adapter init and dropout) when torch is
 available, so identical inputs and seed reproduce identical ordering.
 No step relies on hash iteration order or wall-clock ordering.
 
+Training budget is strict: --epochs defaults to 1 and must be 1..3, and
+--min-steps defaults to 0 and is never met by forcing extra epochs (a pack
+whose requested epochs cannot reach --min-steps is rejected before GPU
+use). Only explicitly eligible packs with no train/unseen overlap pass
+preflight. Evaluation is three isolated arms on identical tasks and
+seeds: base with no adapter and no pack instructions, the same base with
+an adapter and no pack instructions, and that same adapter with pack
+instructions. Receipts and the scoreboard contain no wall-clock or
+duration fields; receipts carry SHA-256 hashes of their inputs.
+
 Run on RTX 4090 / RTX 5090 / RTX PRO 6000:
   python3 sidora/train_and_eval_1v1.py \
     --base-model cpm5-15 --model-path openbmb/MiniCPM5-15B-A2.5B \
-    --slugs all --epochs 5 --rank 16 --use-dora --resume
+    --slugs all --epochs 3 --rank 16 --use-dora --resume
 
   python3 sidora/train_and_eval_1v1.py \
     --base-model ink2mini --model-path thinkingmachines/Inkling-2-Mini \
-    --slugs all --epochs 5 --rank 16 --use-dora --resume
+    --slugs all --epochs 3 --rank 16 --use-dora --resume
 
 Use --scoreboard-only on CPU (nl-5) to aggregate existing Ember InCoDa unseen baselines
 and any completed SiDoRA 1:1 receipts into one canonical comparison matrix, optionally
@@ -26,19 +36,22 @@ re-scoring saved raw responses with local binaries (--rescore-local).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import pathlib
 import random
 import re
 import sys
-import time
-from datetime import datetime, timezone
+import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DEFAULT_ROOT = ROOT
 DEFAULT_CORPUS_DIR = ROOT / "sidora" / "corpus"
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "sidora"))
+from holdout_index import HoldoutIndex
+from text_overlap import normalize_prompt
 try:
     import incodafab  # noqa: E402
 except ImportError:  # --help and --scoreboard-only must work without the oracle module
@@ -47,6 +60,12 @@ except ImportError:  # --help and --scoreboard-only must work without the oracle
 _ABS_PATH_RE = re.compile(r"(?<![\w.:/-])/[^\s'\"():,\]]+")
 
 DEFAULT_SEED = 0
+
+MAX_EPOCHS = 3
+DEFAULT_EPOCHS = 1
+DEFAULT_MIN_STEPS = 0
+
+ARM_NAMES = ("base", "adapted", "adapted_pack")
 
 
 def _seed_value_ok(value) -> bool:
@@ -67,16 +86,13 @@ def apply_seed(seed: int) -> int:
     random.seed(seed)
     _np = sys.modules.get("numpy")
     if _np is not None:
-        try:
-            _np.random.seed(seed % (2**32))
-        except Exception:
-            pass
+        _np.random.seed(seed % (2**32))
     return seed
 
 
 def _dump_json_sorted(obj: object, indent: int = 2) -> str:
     """Serialize JSON with sorted keys and a stable trailing newline."""
-    return json.dumps(obj, indent=indent, sort_keys=True, ensure_ascii=False) + "\n"
+    return json.dumps(obj, indent=indent, allow_nan=False, sort_keys=True, ensure_ascii=False) + "\n"
 
 
 def _write_json_sorted(path: pathlib.Path, obj: object) -> None:
@@ -86,16 +102,14 @@ def _write_json_sorted(path: pathlib.Path, obj: object) -> None:
     """
     path = pathlib.Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp")
-    try:
-        tmp.write_text(_dump_json_sorted(obj), encoding="utf-8")
-        tmp.replace(path)
-    except BaseException:
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+        tmp = pathlib.Path(handle.name)
         try:
-            tmp.unlink()
-        except OSError:
-            pass
-        raise
+            handle.write(_dump_json_sorted(obj).encode("utf-8"))
+            handle.close()
+            tmp.replace(path)
+        finally:
+            tmp.unlink(missing_ok=True)
 
 
 def _resolve_root(value) -> pathlib.Path:
@@ -157,17 +171,132 @@ def resolve_slugs(root: pathlib.Path, slugs_arg: str) -> list[str]:
         raise ValueError("--slugs must be a non-empty string: use 'all' or a comma-separated slug list")
     root_path = pathlib.Path(root)
     if slugs_arg.strip() == "all":
-        return sorted(p.parent.name for p in root_path.glob("*/manifest.json"))
+        # A missing or malformed eligibility flag is refused by preflight.
+        return sorted(p.parent.name for p in root_path.glob("*/manifest.json")
+                      if json.loads(p.read_bytes()).get("sidora_eligible") is not False)
     slugs: list[str] = []
     seen: set[str] = set()
     for raw in slugs_arg.split(","):
         slug = raw.strip()
+        if slug and not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", slug):
+            raise ValueError("invalid pack slug")
         if slug and slug not in seen:
             seen.add(slug)
             slugs.append(slug)
     if not slugs:
         raise ValueError("--slugs must name at least one pack slug (or 'all')")
     return slugs
+
+
+def validate_epochs_min_steps(epochs, min_steps, train_rows_count: int) -> None:
+    """Enforce the strict deterministic budget for one pack.
+
+    ``epochs`` must be an integer in 1..MAX_EPOCHS (bool rejected).
+    ``min_steps`` must be a non-negative integer (bool rejected). The
+    effective step count is exactly ``epochs * train_rows_count``: this
+    helper never raises epochs to reach ``min_steps``. When
+    ``train_rows_count`` is known (positive) and
+    ``epochs * train_rows_count < min_steps`` it raises ValueError, so
+    e.g. 12 epochs, or min_steps=60 on a tiny set, fail before GPU use.
+    ``train_rows_count`` of 0/None means "unknown yet" and only the
+    scalar budget is checked.
+    """
+    if isinstance(epochs, bool) or not isinstance(epochs, int):
+        raise ValueError(f"--epochs must be an integer between 1 and {MAX_EPOCHS}")
+    if epochs < 1 or epochs > MAX_EPOCHS:
+        raise ValueError(f"--epochs must be an integer between 1 and {MAX_EPOCHS}")
+    if isinstance(min_steps, bool) or not isinstance(min_steps, int):
+        raise ValueError("--min-steps must be a non-negative integer")
+    if min_steps < 0:
+        raise ValueError("--min-steps must be a non-negative integer")
+    if train_rows_count:
+        if isinstance(train_rows_count, bool) or not isinstance(train_rows_count, int):
+            raise ValueError("train_rows_count must be a non-negative integer")
+        if train_rows_count < 0:
+            raise ValueError("train_rows_count must be a non-negative integer")
+        if epochs * train_rows_count < min_steps:
+            raise ValueError(
+                "--min-steps cannot be met within --epochs on this train set "
+                f"(epochs={epochs} x train_rows={train_rows_count} < min_steps={min_steps}); "
+                "refusing to force extra epochs"
+            )
+
+
+def _normalized_prompt(value) -> str:
+    return normalize_prompt(str(value or ""))
+
+
+def prompt_overlap(train_rows, unseen_tasks) -> list[str]:
+    """Return sorted unseen ids whose normalized prompt appears in train.
+
+    Pure function used by preflight and tests. Train prompts are taken
+    from row message content (all messages) and a top-level prompt/id
+    field when present; unseen prompts from task prompt fields. Exact
+    normalized overlap is a hard leak: the pack is rejected.
+    """
+    train_prompts: set[str] = set()
+    for row in train_rows or []:
+        if not isinstance(row, dict):
+            continue
+        for key in ("prompt", "user", "input"):
+            if isinstance(row.get(key), str) and row[key].strip():
+                train_prompts.add(_normalized_prompt(row[key]))
+        for msg in (row.get("messages") if isinstance(row.get("messages"), list) else []):
+            if isinstance(msg, dict) and isinstance(msg.get("content"), str):
+                train_prompts.add(_normalized_prompt(msg["content"]))
+    hits: list[str] = []
+    for task in unseen_tasks or []:
+        if not isinstance(task, dict):
+            continue
+        prompt = task.get("prompt") or task.get("input") or task.get("user") or ""
+        if _normalized_prompt(prompt) in train_prompts:
+            hits.append(str(task.get("id") or prompt)[:80])
+    return sorted(hits)
+
+
+def sha256_hex(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def rows_sha256(rows) -> str:
+    """SHA-256 of canonical sorted JSON for rows (deterministic, reusable)."""
+    canonical = json.dumps(rows, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return sha256_hex(canonical.encode("utf-8"))
+
+
+def file_sha256(path: pathlib.Path) -> str:
+    return sha256_hex(pathlib.Path(path).read_bytes())
+
+
+def pack_is_eligible(manifest, slug: str) -> tuple[bool, str]:
+    """Core membership is explicit and independent of release status."""
+    if not isinstance(manifest, dict):
+        return False, "missing manifest"
+    if str(manifest.get("slug") or "") != str(slug):
+        return False, "manifest slug mismatch"
+    if manifest.get("sidora_eligible") is not True:
+        return False, "pack is not eligible for SiDoRA"
+    return True, "eligible"
+
+
+def build_arm_plan(slug: str, seed: int) -> list[dict]:
+    """The three isolated evaluation arms, in fixed order, sharing tasks/seed.
+
+    * base: no adapter, no pack instructions
+    * adapted: same adapted model, no pack instructions
+    * adapted_pack: same adapted model, with pack instructions
+
+    ``pack_instructions`` is a boolean flag only; adapters are never
+    carried between packs (each pack builds a fresh adapter from the
+    frozen base and unloads it before the next pack).
+    """
+    if not _seed_value_ok(seed):
+        raise ValueError("seed must be an integer")
+    return [
+        {"arm": "base", "slug": slug, "seed": seed, "adapter": False, "pack_instructions": False},
+        {"arm": "adapted", "slug": slug, "seed": seed, "adapter": True, "pack_instructions": False},
+        {"arm": "adapted_pack", "slug": slug, "seed": seed, "adapter": True, "pack_instructions": True},
+    ]
 
 
 def validate_args(args: argparse.Namespace) -> None:
@@ -179,39 +308,24 @@ def validate_args(args: argparse.Namespace) -> None:
     """
     if not _seed_value_ok(getattr(args, "seed", DEFAULT_SEED)):
         raise ValueError("--seed must be an integer")
-    # Defaults mirror the parser defaults so a partial namespace (tests,
-    # embeddings) validates the same way the CLI does; present-but-invalid
-    # values always fail.  Bools are rejected explicitly (bool is an
-    # ``int`` subclass and would otherwise pass ``int(True) == 1``).
-    for _name, _default, _low in (
-        ("rank", 16, 1),
-        ("epochs", 12, 1),
-        ("min_steps", 60, 0),
-        ("max_seq_len", 4096, 1),
-        ("max_new_tokens", 4096, 1),
+    validate_epochs_min_steps(getattr(args, "epochs", DEFAULT_EPOCHS),
+                              getattr(args, "min_steps", DEFAULT_MIN_STEPS), 0)
+    for name, default, low, high in (
+        ("rank", 16, 1, 64),
+        ("max_seq_len", 4096, 128, 8192),
+        ("max_new_tokens", 4096, 1, 8192),
     ):
-        _val = getattr(args, _name, _default)
-        _label = f"--{_name.replace('_', '-')}"
-        _requirement = "positive integer" if _low else "non-negative integer"
-        if isinstance(_val, bool):
-            raise ValueError(f"{_label} must be a {_requirement}")
-        try:
-            _num = int(_val)
-        except (TypeError, ValueError):
-            raise ValueError(f"{_label} must be a {_requirement}") from None
-        if _num < _low:
-            raise ValueError(f"{_label} must be a {_requirement}")
-    _lr = getattr(args, "lr", 3e-4)
-    if isinstance(_lr, bool):
-        raise ValueError("--lr must be a positive number")
-    try:
-        _lr_num = float(_lr)
-    except (TypeError, ValueError):
-        raise ValueError("--lr must be a positive number") from None
-    if _lr_num <= 0:
-        raise ValueError("--lr must be a positive number")
+        value = getattr(args, name, default)
+        if type(value) is not int or not low <= value <= high:
+            raise ValueError(f"--{name.replace('_', '-')} must be an integer in {low}..{high}")
+    lr = getattr(args, "lr", 3e-4)
+    if type(lr) not in (int, float) or not 0 < lr <= 1e-3:
+        raise ValueError("--lr must be finite and in (0, 0.001]")
     if not str(getattr(args, "model_path", "openbmb/MiniCPM5-15B-A2.5B") or "").strip():
         raise ValueError("--model-path must be a non-empty model id or local path")
+    if (getattr(args, "base_model", None) == "ink2mini" and not args.scoreboard_only
+            and args.model_path == "openbmb/MiniCPM5-15B-A2.5B"):
+        raise ValueError("supply the matching --model-path for --base-model ink2mini")
     if not str(getattr(args, "slugs", "all") or "").strip():
         raise ValueError("--slugs must be a non-empty string: use 'all' or a comma-separated slug list")
     # Missing/empty root or corpus-dir fall back to script-anchored
@@ -262,6 +376,231 @@ def _sanitize_message(text: str) -> str:
     return " ".join(msg.split())
 
 
+def pack_instructions(pack_dir, manifest):
+    raw = (pack_dir / "INCODA.md").read_bytes()
+    if not raw.strip() or sha256_hex(raw) != manifest.get("byte0_sha256"):
+        raise ValueError("missing or stale INCODA.md content hash")
+    return raw.decode("utf-8")
+
+
+def arm_messages(slug, prompt, instructions=""):
+    system = f"You are a specialist for MOGOS domain: {slug}."
+    if instructions:
+        system += "\n\n" + instructions
+    return [{"role": "system", "content": system}, {"role": "user", "content": prompt}]
+
+
+def preflight_pack(root, corpus_dir, slug, epochs, min_steps, train_rows=None, unseen_tasks=None,
+                   holdouts=None):
+    """Pure preflight for one pack; returns (eligible, reasons, detail).
+
+    Checks, without touching GPU or model files: manifest exists, names
+    this slug and is explicitly eligible; train and unseen files load;
+    at least one train row and one unseen task; strict epoch/min-steps
+    budget against the real train row count; and exact normalized
+    train/unseen prompt disjointness. Rows/tasks may be passed in
+    (tests) or loaded from disk under ``root``/``corpus_dir``.
+    """
+    root_p = pathlib.Path(root)
+    corpus_p = pathlib.Path(corpus_dir)
+    reasons: list[str] = []
+    manifest = None
+    manifest_path = root_p / slug / "manifest.json"
+    if manifest_path.is_file():
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            reasons.append("manifest unreadable")
+    eligible, why = pack_is_eligible(manifest, slug)
+    if not eligible:
+        reasons.append(why)
+    else:
+        try:
+            pack_instructions(root_p / slug, manifest)
+        except (ValueError, OSError):
+            reasons.append("missing or stale INCODA.md instructions")
+    if train_rows is None:
+        train_path = corpus_p / f"{slug}.train.jsonl"
+        if not train_path.is_file():
+            reasons.append("missing train corpus")
+            train_rows = []
+        else:
+            try:
+                train_rows = load_jsonl_rows(train_path)
+            except ValueError as exc:
+                reasons.append(_sanitize_message(str(exc)))
+                train_rows = []
+    if unseen_tasks is None:
+        unseen_path = root_p / slug / "bench" / "unseen.jsonl"
+        if not unseen_path.is_file():
+            reasons.append("missing unseen tasks")
+            unseen_tasks = []
+        else:
+            try:
+                unseen_tasks = load_jsonl_rows(unseen_path)
+            except ValueError as exc:
+                reasons.append(_sanitize_message(str(exc)))
+                unseen_tasks = []
+    if train_rows is not None and len(train_rows) == 0:
+        reasons.append("empty train corpus")
+    if unseen_tasks is not None and len(unseen_tasks) == 0:
+        reasons.append("empty unseen tasks")
+    try:
+        validate_epochs_min_steps(epochs, min_steps, len(train_rows or []))
+    except ValueError as exc:
+        reasons.append(str(exc))
+    ids, prompts = set(), set()
+    for task in unseen_tasks:
+        tid, prompt = task.get("id"), task.get("prompt")
+        if (not isinstance(tid, str) or not tid.strip() or tid in ids or
+                not isinstance(prompt, str) or not prompt.strip() or normalize_prompt(prompt) in prompts):
+            reasons.append("invalid or duplicate unseen task")
+            break
+        ids.add(tid)
+        prompts.add(normalize_prompt(prompt))
+    if holdouts is None and unseen_tasks:
+        try:
+            holdouts = HoldoutIndex.from_root(root_p)
+        except ValueError as exc:
+            reasons.append(_sanitize_message(str(exc)))
+    for index, row in enumerate(train_rows):
+        messages = row.get("messages")
+        if (row.get("slug", slug) != slug or not isinstance(messages, list)
+                or len(messages) < 2 or not all(isinstance(m, dict) and
+                    isinstance(m.get("content"), str) and m["content"].strip() for m in messages)
+                or [m.get("role") for m in messages[-2:]] != ["user", "assistant"]):
+            reasons.append(f"invalid train row {index + 1}")
+            break
+        if holdouts is not None and any(holdouts.overlaps(m["content"]) for m in messages):
+            reasons.append(f"holdout overlap at train row {index + 1}")
+            break
+    hits = prompt_overlap(train_rows or [], unseen_tasks or [])
+    if hits:
+        reasons.append("train/unseen prompt overlap: " + ", ".join(hits[:5]))
+    detail = {
+        "slug": slug,
+        "manifest": manifest if isinstance(manifest, dict) else {},
+        "train_rows": len(train_rows or []),
+        "unseen_tasks": len(unseen_tasks or []),
+        "overlap_ids": hits,
+        "train_sha256": rows_sha256(train_rows or []),
+        "unseen_sha256": rows_sha256(unseen_tasks or []),
+    }
+    return (not reasons), reasons, detail
+
+
+def preflight_packs(root, corpus_dir, slugs, epochs, min_steps) -> list[dict]:
+    """Preflight every resolved slug, in order, before any GPU use."""
+    if not slugs:
+        raise ValueError("no eligible packs")
+    holdouts = HoldoutIndex.from_root(pathlib.Path(root))
+    results = []
+    for slug in slugs:
+        ok, reasons, detail = preflight_pack(root, corpus_dir, slug, epochs, min_steps, holdouts=holdouts)
+        results.append({"slug": slug, "ok": ok, "reasons": reasons, **detail})
+    return results
+
+
+def receipt_digest(receipt):
+    payload = {k: v for k, v in receipt.items() if k != "receipt_sha256"}
+    return rows_sha256(payload)
+
+
+def plan_digest(args, entry):
+    return rows_sha256({
+        "args": {k: getattr(args, k) for k in (
+            "base_model", "model_path", "seed", "epochs", "min_steps", "lr", "rank",
+            "max_seq_len", "max_new_tokens", "use_dora", "no_4bit")},
+        "slug": entry["slug"],
+        "train": entry["train_sha256"],
+        "unseen": entry["unseen_sha256"],
+        "pack": entry["manifest"]["byte0_sha256"],
+        "arms": ARM_NAMES,
+    })
+
+
+def make_receipt(*, slug, base_model, model_path, decomposition, rank, seed,
+                 epochs, min_steps, lr, train_rows, unseen_tasks, arm_results,
+                 pack_sha256, plan_sha256, final_loss, steps_done, gpu=""):
+    """Build the deterministic EVAL-1V1 receipt (no wall-clock/durations).
+
+    ``arm_results`` maps arm name to {"passed": int, "total": int,
+    "details": [...]} for the three arms in ``build_arm_plan``. Legacy
+    ``base_pass``/``sidora_pass`` fields are preserved alongside the
+    explicit three-arm fields; ``sidora_pass`` is the adapted-without-
+    instructions arm for backward compatibility.
+    """
+    total = len(unseen_tasks or [])
+    if not total or not train_rows or set(arm_results) != set(ARM_NAMES):
+        raise ValueError("all three arms, train rows and unseen tasks are required")
+    validate_epochs_min_steps(epochs, min_steps, len(train_rows))
+    task_ids = [t["id"] for t in unseen_tasks]
+    if len(set(task_ids)) != total:
+        raise ValueError("duplicate task IDs")
+    if not math.isfinite(final_loss) or not 0 < steps_done <= epochs * len(train_rows):
+        raise ValueError("invalid observed loss or optimizer step count")
+    arms = {}
+    for name in ARM_NAMES:
+        res = arm_results[name]
+        details = res.get("details") or []
+        if ([d.get("id") for d in details] != task_ids or
+                any(type(d.get("passed")) is not bool or not isinstance(d.get("response"), str)
+                    for d in details)):
+            raise ValueError(f"unpaired results in {name}")
+        passed = sum(d["passed"] for d in details)
+        if type(res.get("passed")) is not int or res["passed"] != passed:
+            raise ValueError(f"incorrect passed count in {name}")
+        arms[name] = {
+            "passed": passed,
+            "total": total,
+            "pass": f"{passed}/{total}",
+            "wilson_95": wilson_ci(passed, total),
+            "details": res.get("details") or [],
+        }
+    base_pass = arms["base"]["passed"]
+    adapted_pass = arms["adapted"]["passed"]
+    pack_pass = arms["adapted_pack"]["passed"]
+    n = max(1, total)
+    receipt = {
+        "schema": "mogos.sidora-eval-1v1/1",
+        "slug": slug,
+        "base_model": base_model,
+        "model_path": _display_token(model_path),
+        "gpu": str(gpu or ""),
+        "decomposition": decomposition,
+        "rank": rank,
+        "seed": seed,
+        "epochs": epochs,
+        "min_steps": min_steps,
+        "lr": lr,
+        "train_examples": len(train_rows or []),
+        "unseen_tasks": total,
+        "train_sha256": rows_sha256(train_rows),
+        "unseen_sha256": rows_sha256(unseen_tasks),
+        "pack_sha256": pack_sha256,
+        "plan_sha256": plan_sha256,
+        "final_loss": round(final_loss, 4),
+        "steps_done": steps_done,
+        "arms": {name: {"pass": arms[name]["pass"], "wilson_95": arms[name]["wilson_95"]} for name in ARM_NAMES},
+        "base_pass": arms["base"]["pass"],
+        "sidora_pass": arms["adapted"]["pass"],
+        "adapted_pass": arms["adapted"]["pass"],
+        "adapted_pack_pass": arms["adapted_pack"]["pass"],
+        "base_wilson_95": arms["base"]["wilson_95"],
+        "sidora_wilson_95": arms["adapted"]["wilson_95"],
+        "adapted_pack_wilson_95": arms["adapted_pack"]["wilson_95"],
+        "lift_pp": round(((adapted_pass - base_pass) / n) * 100.0, 2),
+        "adapted_pack_lift_pp": round(((pack_pass - base_pass) / n) * 100.0, 2),
+        "verdict": "VERIFIED" if adapted_pass > base_pass else "CANDIDATE",
+        "base_details": arms["base"]["details"],
+        "sidora_details": arms["adapted"]["details"],
+        "adapted_details": arms["adapted"]["details"],
+        "adapted_pack_details": arms["adapted_pack"]["details"],
+    }
+    receipt["receipt_sha256"] = receipt_digest(receipt)
+    return receipt
+
+
 def _require_incodafab():
     if incodafab is None:
         raise RuntimeError(
@@ -281,54 +620,71 @@ def wilson_ci(k: int, n: int, z: float = 1.96) -> list[float]:
     return [round(max(0.0, center - half) * 100.0, 2), round(min(1.0, center + half) * 100.0, 2)]
 
 
+def checked_receipt(root, path, plan_sha256=None):
+    """Refuse stale or partially paired scores before resume, aggregation or replay."""
+    rec = json.loads(path.read_bytes())
+    slug = path.parent.parent.name
+    manifest = json.loads((root / slug / "manifest.json").read_bytes())
+    tasks = load_jsonl_rows(root / slug / "bench" / "unseen.jsonl")
+    if (not pack_is_eligible(manifest, slug)[0] or rec.get("slug") != slug
+            or rec.get("base_model") != path.parent.name
+            or rec.get("receipt_sha256") != receipt_digest(rec)
+            or rec.get("unseen_sha256") != rows_sha256(tasks)
+            or rec.get("pack_sha256") != manifest.get("byte0_sha256")
+            or (plan_sha256 is not None and rec.get("plan_sha256") != plan_sha256)
+            or set(rec.get("arms", {})) != set(ARM_NAMES)):
+        raise ValueError(f"invalid or stale receipt for {slug}")
+    pack_instructions(root / slug, manifest)
+    ids = [t["id"] for t in tasks]
+    for name in ARM_NAMES:
+        details = rec.get(name + "_details") or []
+        if ([d.get("id") for d in details] != ids or not ids or
+                any(type(d.get("passed")) is not bool or not isinstance(d.get("response"), str)
+                    for d in details)):
+            raise ValueError(f"unpaired results for {slug} {name}")
+        expected = f"{sum(d['passed'] for d in details)}/{len(ids)}"
+        if not rec.get(name + "_pass") == rec["arms"][name]["pass"] == expected:
+            raise ValueError(f"inconsistent pass counts for {slug} {name}")
+    if (rec["sidora_details"] != rec["adapted_details"] or
+            rec["sidora_pass"] != rec["adapted_pass"]):
+        raise ValueError(f"inconsistent adapted scores for {slug}")
+    return rec, tasks
+
+
+def score_response(oracle, task, response):
+    ok, detail = oracle.run_oracle(task, response)
+    if detail.startswith(("deferred_remote_binary_missing:", "unsupported_oracle:", "oracle_err:")):
+        raise ValueError(f"oracle unavailable for {task['id']}")
+    return bool(ok), detail
+
+
 def rescore_saved_receipts(root: pathlib.Path) -> int:
-    """Re-run mechanical oracles on saved raw responses (e.g. for unic/dune packs on nl-5)."""
+    """Re-run each arm against the original ordered tasks and refresh all aliases."""
     oracle = _require_incodafab()
     updated = 0
-    for rec_path in sorted(root.glob("sidora/adapters/*/*/EVAL-1V1-unseen.json")):
-        rec = json.loads(rec_path.read_text(encoding="utf-8"))
-        slug = rec.get("slug") or rec_path.parent.parent.name
-        unseen_path = root / slug / "bench" / "unseen.jsonl"
-        if not unseen_path.exists():
-            continue
-        tasks_by_id = {
-            t["id"]: t
-            for t in (
-                json.loads(line)
-                for line in unseen_path.read_text(encoding="utf-8").splitlines()
-                if line.strip()
-            )
-        }
-        changed = False
-        for arm_key, count_key, ci_key in (
-            ("base_details", "base_pass", "base_wilson_95"),
-            ("sidora_details", "sidora_pass", "sidora_wilson_95"),
-        ):
-            details = rec.get(arm_key) or []
-            if not details or not any("response" in d for d in details):
-                continue
-            passed = 0
-            for d in details:
-                task = tasks_by_id.get(d.get("id"))
-                if task is not None and isinstance(d.get("response"), str):
-                    ok, info = oracle.run_oracle(task, d["response"])
-                    if bool(d.get("passed")) != bool(ok) or d.get("detail") != info:
-                        d["passed"] = bool(ok)
-                        d["detail"] = info
-                        changed = True
-                passed += int(bool(d.get("passed")))
-            n = len(details)
-            rec[count_key] = f"{passed}/{n}"
-            rec[ci_key] = wilson_ci(passed, n)
-
-        if changed:
-            bp = int(str(rec["base_pass"]).split("/")[0])
-            sp = int(str(rec["sidora_pass"]).split("/")[0])
-            n = max(1, int(str(rec["sidora_pass"]).split("/")[1]))
-            rec["lift_pp"] = round(((sp - bp) / n) * 100.0, 2)
-            rec["verdict"] = "VERIFIED" if sp > bp else "CANDIDATE"
-            rec["rescored_local_at"] = datetime.now(timezone.utc).isoformat()
-            _write_json_sorted(rec_path, rec)
+    for path in sorted(root.glob("sidora/adapters/*/*/EVAL-1V1-unseen.json")):
+        rec, tasks = checked_receipt(root, path)
+        counts = {}
+        n = len(tasks)
+        for name in ARM_NAMES:
+            details = rec[name + "_details"]
+            for task, row in zip(tasks, details, strict=True):
+                row["passed"], row["detail"] = score_response(oracle, task, row["response"])
+            counts[name] = sum(row["passed"] for row in details)
+            count = f"{counts[name]}/{n}"
+            ci = wilson_ci(counts[name], n)
+            rec[name + "_pass"] = count
+            rec[("sidora" if name == "adapted" else name) + "_wilson_95"] = ci
+            rec["arms"][name] = {"pass": count, "wilson_95": ci}
+        rec["sidora_pass"] = rec["adapted_pass"]
+        rec["sidora_details"] = rec["adapted_details"]
+        for name, key in (("adapted", "lift_pp"), ("adapted_pack", "adapted_pack_lift_pp")):
+            rec[key] = round(((counts[name] - counts["base"]) / n) * 100.0, 2)
+        rec["verdict"] = "VERIFIED" if counts["adapted"] > counts["base"] else "CANDIDATE"
+        digest = receipt_digest(rec)
+        if digest != rec["receipt_sha256"]:
+            rec["receipt_sha256"] = digest
+            _write_json_sorted(path, rec)
             updated += 1
     return updated
 
@@ -349,17 +705,24 @@ def load_ember_baseline_matrix(root: pathlib.Path) -> list[dict]:
         adap_ok = rec.get("adapted", {}).get("passed")
         total = rec.get("task_count") or rec.get("baseline", {}).get("total") or 0
 
+        pending = "not_eligible" if m.get("sidora_eligible") is False else "pending_gpu_run"
         sidora_arms = {}
         for bm in ("cpm5-15", "ink2mini"):
             sp = root / "sidora" / "adapters" / slug / bm / "EVAL-1V1-unseen.json"
             if sp.exists():
-                sd = json.loads(sp.read_text(encoding="utf-8"))
+                sd, _ = checked_receipt(root, sp)
                 sidora_arms[bm] = {
                     "base_pass": sd.get("base_pass"),
                     "sidora_pass": sd.get("sidora_pass"),
+                    "adapted_pass": sd.get("adapted_pass") or sd.get("sidora_pass"),
+                    "adapted_pack_pass": sd.get("adapted_pack_pass"),
                     "lift_pp": sd.get("lift_pp"),
+                    "adapted_pack_lift_pp": sd.get("adapted_pack_lift_pp"),
                     "decomposition": sd.get("decomposition"),
-                    "train_s": sd.get("train_s"),
+                    "receipt_sha256": sd.get("receipt_sha256"),
+                    "train_sha256": sd.get("train_sha256"),
+                    "unseen_sha256": sd.get("unseen_sha256"),
+                    "epochs": sd.get("epochs"),
                     "verdict": sd.get("verdict"),
                 }
 
@@ -367,13 +730,13 @@ def load_ember_baseline_matrix(root: pathlib.Path) -> list[dict]:
             {
                 "slug": slug,
                 "status": m.get("status", "candidate"),
-                "incoda_tokens": m.get("est_tokens") or m.get("token_estimate") or 0,
+                "incoda_tokens": m.get("actual_tokens_est") or m.get("est_tokens") or m.get("token_estimate") or 0,
                 "ember_split": split_used,
                 "ember_baseline_pass": f"{base_ok}/{total}" if base_ok is not None else "pending",
                 "ember_incoda_pass": f"{adap_ok}/{total}" if adap_ok is not None else "pending",
                 "ember_lift_pp": rec.get("lift_pp"),
-                "sidora_ink2mini": sidora_arms.get("ink2mini", "pending_gpu_run"),
-                "sidora_cpm5_15": sidora_arms.get("cpm5-15", "pending_gpu_run"),
+                "sidora_ink2mini": sidora_arms.get("ink2mini", pending),
+                "sidora_cpm5_15": sidora_arms.get("cpm5-15", pending),
             }
         )
     return rows
@@ -460,12 +823,48 @@ def build_supervised_tokens(tok, messages: list[dict], max_seq_len: int):
     prompt_ids = tok(prompt_txt, return_tensors="pt", truncation=True, max_length=max_seq_len)["input_ids"]
 
     labels = full_ids.clone()
-    p_len = min(prompt_ids.shape[1], max(0, full_ids.shape[1] - 8))
+    p_len = prompt_ids.shape[1]
+    if p_len >= full_ids.shape[1] or not full_ids[:, :p_len].equal(prompt_ids):
+        raise ValueError("assistant completion truncated or chat template prefix mismatch")
     labels[:, :p_len] = -100
     return full_ids, labels
 
 
 def train_and_eval_gpu(args: argparse.Namespace) -> int:
+    # Pure preflight BEFORE any GPU/model load: strict budget, explicit
+    # eligibility, non-empty data, and no train/unseen overlap per pack.
+    # Any ineligible or over-budget pack aborts the whole run untouched.
+    root = _resolve_root(getattr(args, "root", ""))
+    corpus_dir = _resolve_corpus_dir(getattr(args, "corpus_dir", ""))
+    try:
+        validate_epochs_min_steps(args.epochs, args.min_steps, 0)
+    except (AttributeError, ValueError) as exc:
+        print(f"[SiDoRA] error: {_sanitize_message(str(exc))}", file=sys.stderr, flush=True)
+        return 2
+    slugs = resolve_slugs(root, args.slugs)
+    preflight = preflight_packs(root, corpus_dir, slugs, args.epochs, args.min_steps)
+    rejected = [p for p in preflight if not p["ok"]]
+    for entry in preflight:
+        for reason in entry["reasons"]:
+            print(f"[SiDoRA] preflight reject {entry['slug']}: {_sanitize_message(reason)}", flush=True)
+    if rejected:
+        print(
+            f"[SiDoRA] error: preflight rejected {len(rejected)} pack(s); no GPU training started",
+            file=sys.stderr,
+            flush=True,
+        )
+        return 2
+    if args.resume:
+        for entry in preflight:
+            path = root / "sidora" / "adapters" / entry["slug"] / args.base_model / "EVAL-1V1-unseen.json"
+            if path.exists():
+                checked_receipt(root, path, plan_digest(args, entry))
+    if args.preflight_only:
+        for entry in preflight:
+            print(f"SIDORA_PLAN model={args.base_model} slug={entry['slug']} "
+                  f"train={entry['train_rows']} tasks={entry['unseen_tasks']} "
+                  f"arms={','.join(ARM_NAMES)} sha256={plan_digest(args, entry)}")
+        return 0
     try:
         import torch
     except ImportError as exc:
@@ -524,30 +923,35 @@ def train_and_eval_gpu(args: argparse.Namespace) -> int:
         torch.cuda.manual_seed_all(args.seed)
     root = _resolve_root(getattr(args, "root", ""))
     corpus_dir = _resolve_corpus_dir(getattr(args, "corpus_dir", ""))
-    slugs = resolve_slugs(root, args.slugs)
     print(f"[SiDoRA] Loaded {args.base_model} ({getattr(cfg, 'model_type', '?')}). Target slugs: {len(slugs)}", flush=True)
 
     for idx, slug in enumerate(slugs, 1):
         out_dir = root / "sidora" / "adapters" / slug / args.base_model
         rec_path = out_dir / "EVAL-1V1-unseen.json"
+        entry = preflight[idx - 1]
+        plan_hash = plan_digest(args, entry)
         if args.resume and rec_path.exists():
-            print(f"[SiDoRA] [{idx}/{len(slugs)}] resume-skip {slug} (receipt exists)", flush=True)
+            checked_receipt(root, rec_path, plan_hash)
+            print(f"[SiDoRA] [{idx}/{len(slugs)}] resume-skip {slug} (plan verified)", flush=True)
             continue
 
         train_path = corpus_dir / f"{slug}.train.jsonl"
         unseen_path = root / slug / "bench" / "unseen.jsonl"
-        if not train_path.exists() or not unseen_path.exists():
-            print(f"[SiDoRA] [{idx}/{len(slugs)}] skip {slug}: missing train or unseen.jsonl", flush=True)
-            continue
-
         unseen_tasks = load_jsonl_rows(unseen_path)
         train_rows = load_jsonl_rows(train_path)
+        if (rows_sha256(train_rows) != entry["train_sha256"] or
+                rows_sha256(unseen_tasks) != entry["unseen_sha256"]):
+            raise ValueError(f"inputs changed after preflight for {slug}")
+        # Fresh adapter per pack from the frozen base; never carried over.
+        apply_seed(args.seed)
+        torch.manual_seed(args.seed)
+        if torch.cuda.is_available():
+            torch.cuda.manual_seed_all(args.seed)
+        arm_plan = build_arm_plan(slug, args.seed)
+        pack_instruction = pack_instructions(root / slug, entry["manifest"])
 
-        def generate_one(model, prompt: str) -> str:
-            msgs = [
-                {"role": "system", "content": f"You are a specialist for MOGOS domain: {slug}."},
-                {"role": "user", "content": prompt},
-            ]
+        def generate_one(model, prompt: str, with_pack: bool = False) -> str:
+            msgs = arm_messages(slug, prompt, pack_instruction if with_pack else "")
             text = apply_template_safe(tok, msgs, add_generation_prompt=True)
             inputs = tok(text, return_tensors="pt").to(model.device)
             with torch.no_grad():
@@ -560,19 +964,22 @@ def train_and_eval_gpu(args: argparse.Namespace) -> int:
             gen = out[0][inputs["input_ids"].shape[1] :]
             return clean_decoded_response(tok, gen)
 
-        # Arm 1: Base model (adapter OFF)
-        t_eval0 = time.time()
-        base_model.eval()
-        base_pass = 0
-        base_details = []
-        for task in unseen_tasks:
-            resp = generate_one(base_model, task["prompt"])
-            ok, detail = incodafab.run_oracle(task, resp)
-            base_pass += int(ok)
-            base_details.append({"id": task["id"], "passed": bool(ok), "detail": detail, "response": resp})
-        base_eval_s = round(time.time() - t_eval0, 2)
+        def run_arm(model, with_pack: bool):
+            passed = 0
+            details = []
+            model.eval()
+            for task in unseen_tasks:
+                resp = generate_one(model, task["prompt"], with_pack=with_pack)
+                ok, detail = score_response(oracle, task, resp)
+                passed += int(ok)
+                details.append({"id": task["id"], "passed": bool(ok), "detail": detail, "response": resp})
+            return {"passed": passed, "details": details}
 
-        # Arm 2: Train SiDoRA adapter on dev-only corpus
+        # Arm 1: base with NO adapter and NO pack instructions.
+        print(f"[SiDoRA] [{idx}/{len(slugs)}] {slug} arm=base adapter=off pack=off", flush=True)
+        arm_results = {"base": run_arm(base_model, with_pack=False)}
+
+        # Train one fresh SiDoRA adapter for this pack only.
         decomp = "dora" if args.use_dora else "lora"
         try:
             lcfg = LoraConfig(
@@ -604,11 +1011,9 @@ def train_and_eval_gpu(args: argparse.Namespace) -> int:
         peft_model.train()
         if hasattr(peft_model.config, "use_cache"):
             peft_model.config.use_cache = False
-        t0 = time.time()
         last_loss = 0.0
-        eff_epochs = max(args.epochs, math.ceil(args.min_steps / max(1, len(train_rows))))
         steps_done = 0
-        for _ep in range(eff_epochs):
+        for _ep in range(args.epochs):
             ep_loss = 0.0
             for row in train_rows:
                 input_ids, labels = build_supervised_tokens(tok, row["messages"], args.max_seq_len)
@@ -616,6 +1021,8 @@ def train_and_eval_gpu(args: argparse.Namespace) -> int:
                 labels = labels.to(peft_model.device)
                 out = peft_model(input_ids=input_ids, labels=labels)
                 loss = out.loss
+                if not torch.isfinite(loss).item():
+                    raise ValueError(f"nonfinite training loss for {slug}")
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(trainable_params, 1.0)
                 opt.step()
@@ -627,62 +1034,36 @@ def train_and_eval_gpu(args: argparse.Namespace) -> int:
             mean_ep_loss = ep_loss / max(1, len(train_rows))
             if steps_done >= 20 and mean_ep_loss < 0.08:
                 break
-        train_s = round(time.time() - t0, 2)
         peft_model.eval()
         if hasattr(peft_model.config, "use_cache"):
             peft_model.config.use_cache = True
 
-        # Arm 2 Eval: SiDoRA adapter ON (zero InCoDa prompt tokens!)
-        t_eval1 = time.time()
-        sidora_pass = 0
-        sidora_details = []
-        for task in unseen_tasks:
-            resp = generate_one(peft_model, task["prompt"])
-            ok, detail = incodafab.run_oracle(task, resp)
-            sidora_pass += int(ok)
-            sidora_details.append({"id": task["id"], "passed": bool(ok), "detail": detail, "response": resp})
-        sidora_eval_s = round(time.time() - t_eval1, 2)
+        # Arms 2 and 3: same adapted model, differing only in pack
+        # instructions. Identical unseen tasks and seed for every arm.
+        print(f"[SiDoRA] [{idx}/{len(slugs)}] {slug} arm=adapted adapter=on pack=off", flush=True)
+        arm_results["adapted"] = run_arm(peft_model, with_pack=False)
+        print(f"[SiDoRA] [{idx}/{len(slugs)}] {slug} arm=adapted_pack adapter=on pack=on", flush=True)
+        arm_results["adapted_pack"] = run_arm(peft_model, with_pack=True)
 
-        n = max(1, len(unseen_tasks))
-        lift_pp = round(((sidora_pass - base_pass) / n) * 100.0, 2)
         out_dir.mkdir(parents=True, exist_ok=True)
         peft_model.save_pretrained(str(out_dir))
-
-        receipt = {
-            "schema": "mogos.sidora-eval-1v1/1",
-            "ts": datetime.now(timezone.utc).isoformat(),
-            "slug": slug,
-            "base_model": args.base_model,
-            "model_path": args.model_path,
-            "gpu": gpu_name,
-            "decomposition": decomp,
-            "rank": args.rank,
-            "seed": args.seed,
-            "epochs": args.epochs,
-            "lr": args.lr,
-            "train_examples": len(train_rows),
-            "final_loss": round(last_loss, 4),
-            "train_s": train_s,
-            "base_eval_s": base_eval_s,
-            "sidora_eval_s": sidora_eval_s,
-            "unseen_tasks": len(unseen_tasks),
-            "base_pass": f"{base_pass}/{len(unseen_tasks)}",
-            "sidora_pass": f"{sidora_pass}/{len(unseen_tasks)}",
-            "base_wilson_95": wilson_ci(base_pass, len(unseen_tasks)),
-            "sidora_wilson_95": wilson_ci(sidora_pass, len(unseen_tasks)),
-            "lift_pp": lift_pp,
-            "verdict": "VERIFIED" if sidora_pass > base_pass else "CANDIDATE",
-            "base_details": base_details,
-            "sidora_details": sidora_details,
-        }
+        receipt = make_receipt(
+            slug=slug, base_model=args.base_model, model_path=args.model_path,
+            decomposition=decomp, rank=args.rank, seed=args.seed,
+            epochs=args.epochs, min_steps=args.min_steps, lr=args.lr,
+            train_rows=train_rows, unseen_tasks=unseen_tasks, arm_results=arm_results,
+            pack_sha256=entry["manifest"]["byte0_sha256"], plan_sha256=plan_hash,
+            final_loss=last_loss, steps_done=steps_done, gpu=gpu_name,
+        )
         _write_json_sorted(rec_path, receipt)
         print(
             f"[SiDoRA] [{idx}/{len(slugs)}] {slug} ({args.base_model}/{decomp}): "
-            f"{base_pass}/{n} -> {sidora_pass}/{n} ({lift_pp:+.2f}pp) loss={last_loss:.3f} train={train_s}s",
+            f"base={receipt['base_pass']} adapted={receipt['adapted_pass']} "
+            f"adapted_pack={receipt['adapted_pack_pass']} arms={[a['arm'] for a in arm_plan]} loss={last_loss:.3f}",
             flush=True,
         )
 
-        # Unload adapter cleanly before next slug
+        # Unload this pack adapter; next pack starts from the frozen base.
         base_model = peft_model.unload()
         del peft_model, opt
         torch.cuda.empty_cache()
@@ -698,8 +1079,8 @@ def main() -> int:
     ap.add_argument("--model-path", default="openbmb/MiniCPM5-15B-A2.5B")
     ap.add_argument("--slugs", default="all")
     ap.add_argument("--rank", type=int, default=16)
-    ap.add_argument("--epochs", type=int, default=12)
-    ap.add_argument("--min-steps", type=int, default=60)
+    ap.add_argument("--epochs", type=int, default=DEFAULT_EPOCHS)
+    ap.add_argument("--min-steps", type=int, default=DEFAULT_MIN_STEPS)
     ap.add_argument("--lr", type=float, default=3e-4)
     ap.add_argument("--max-seq-len", type=int, default=4096)
     ap.add_argument("--max-new-tokens", type=int, default=4096)
@@ -708,7 +1089,10 @@ def main() -> int:
     ap.add_argument("--no-4bit", action="store_true", default=False)
     ap.add_argument("--resume", action="store_true", default=False)
     ap.add_argument("--rescore-local", action="store_true", default=False)
-    ap.add_argument("--scoreboard-only", action="store_true")
+    modes = ap.add_mutually_exclusive_group()
+    modes.add_argument("--scoreboard-only", action="store_true")
+    modes.add_argument("--preflight-only", action="store_true",
+                       help="Validate the requested plans and print hashes without GPU access or writes.")
     ap.add_argument(
         "--seed",
         type=int,
@@ -737,23 +1121,33 @@ def main() -> int:
         ap.error(_sanitize_message(str(exc)))
 
     if not args.scoreboard_only:
-        rc = train_and_eval_gpu(args)
-        if rc != 0:
+        try:
+            rc = train_and_eval_gpu(args)
+        except (OSError, ValueError) as exc:
+            ap.error(_sanitize_message(str(exc)))
+        if args.preflight_only or rc != 0:
             return rc
 
     root = _resolve_root(getattr(args, "root", ""))
-    if args.rescore_local:
-        upd = rescore_saved_receipts(root)
-        print(f"SIDORA_RESCORED_LOCAL updated={upd}", flush=True)
-
-    matrix = load_ember_baseline_matrix(root)
+    try:
+        if args.rescore_local:
+            upd = rescore_saved_receipts(root)
+            print(f"SIDORA_RESCORED_LOCAL updated={upd}", flush=True)
+        matrix = load_ember_baseline_matrix(root)
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        ap.error(_sanitize_message(str(exc)))
     out = {
         "schema": "mogos.sidora-vs-incoda-scoreboard/1",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
         "seed": args.seed,
+        "epochs": args.epochs,
+        "min_steps": args.min_steps,
         "total_packs": len(matrix),
         "matrix": matrix,
     }
+    # Atomic SHA-256 receipt digest over the scoreboard content.
+    out["scoreboard_sha256"] = sha256_hex(
+        json.dumps(out, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    )
     out_path = root / "sidora" / "SCOREBOARD-1V1.json"
     _write_json_sorted(out_path, out)
     print(f"SIDORA_SCOREBOARD_WRITTEN packs={len(matrix)} path={_display_token(str(out_path))}", flush=True)

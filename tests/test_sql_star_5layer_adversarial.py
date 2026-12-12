@@ -138,6 +138,7 @@ def copy_tool_mirror(tmp_root):
     tools_dir.mkdir(parents=True, exist_ok=True)
     dest = tools_dir / "incodafab.py"
     shutil.copyfile(TOOL, dest)
+    shutil.copyfile(TOOL.with_name("verify100.py"), tools_dir / "verify100.py")
     return dest
 
 

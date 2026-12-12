@@ -529,7 +529,12 @@ def main(argv: list[str] | None = None) -> int:
         pack_entries: list[tuple[pathlib.Path, str]] = []
         seen_slugs: set[str] = set()
         for item in pack_manifests:
-            manifest_slug = _read_manifest(item).get("slug")
+            manifest = _read_manifest(item)
+            if manifest.get("sidora_eligible") is False:
+                continue
+            if "sidora_eligible" in manifest and manifest["sidora_eligible"] is not True:
+                raise ValueError(f"invalid sidora_eligible at {_safe_display(item)}")
+            manifest_slug = manifest.get("slug")
             if not isinstance(manifest_slug, str) or not manifest_slug:
                 raise ValueError(
                     f"manifest at {_safe_display(item)} must define a non-empty string 'slug'"
@@ -538,6 +543,8 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError(f"duplicate pack slug {manifest_slug!r} in pack manifests")
             seen_slugs.add(manifest_slug)
             pack_entries.append((item, manifest_slug))
+        if not pack_entries:
+            raise ValueError("no eligible training packs")
         generated_at = _resolve_generated_at(args.generated_at)
         # Build every pack before writing anything, so a malformed pack
         # cannot leave a partial corpus behind.

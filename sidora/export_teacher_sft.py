@@ -14,14 +14,20 @@ arithmetic always holds (in == dropped + leaked + deduped + out):
    Passing outcomes mirror sidora/eval_teacher_corpus.py: boolean
    True, pass words such as "passed"/"pass"/"ok", or dict verdicts.
    Records with no usable instruction or response are also dropped.
+   Contradictory provenance (for example a passing verdict beside a
+   failing verdict, or a held-out split) fails closed as
+   ``dropped``; malformed provenance hashes fail the export.
 2. Leakage fence: drop records whose prompt text overlaps any unseen
-   bench prompt (``leaked``). Overlap means normalized exact match or
-   character trigram Jaccard similarity >= 0.70, mirroring
-   sidora/build_sft_corpus.py.
+   bench prompt (``leaked``). Overlap means Unicode-normalized exact
+   match, shared exact 13-word contiguous window, or character
+   trigram Jaccard similarity >= 0.70, mirroring
+   sidora/build_sft_corpus.py. Assistant content containing a full
+   unseen prompt or an unseen 13-word window is also leaked.
 3. Dedup: drop later records sharing the SHA-256 of the normalized
-   instruction plus response (``deduped``). The winner is chosen by
-   sorting on (dedup hash, canonical JSON of the source record), so
-   the survivor never depends on input order.
+   instruction plus response (``deduped``). Dedup is global across
+   packs. The winner is chosen by sorting on (dedup hash, canonical
+   JSON of the source record), so the survivor never depends on
+   input order.
 
 Survivors are shuffled with ``random.Random(seed)`` (default seed 42)
 applied to the hash-sorted list, which makes the final order
@@ -51,6 +57,14 @@ import pathlib
 import random
 import re
 import sys
+import unicodedata
+from collections import Counter
+
+if __package__:
+    from .holdout_index import HoldoutIndex
+else:
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    from holdout_index import HoldoutIndex
 
 
 def _repo_root() -> pathlib.Path:
@@ -60,6 +74,7 @@ def _repo_root() -> pathlib.Path:
 DEFAULT_SEED = 42
 DEFAULT_SYSTEM_PROMPT = "You are an expert assistant. Follow the instruction precisely and answer correctly."
 LEAKAGE_JACCARD_THRESHOLD = 0.70
+WINDOWS_SIZE = 13
 
 _PASS_WORDS = {"pass", "passed", "ok", "success", "succeeded", "true", "1", "yes"}
 _INSTRUCTION_KEYS = ("prompt", "instruction", "user", "input", "question", "text")
@@ -72,8 +87,18 @@ def canonical_json(obj: object) -> str:
 
 
 def normalize_text(text: str) -> str:
-    """Normalize text for hashing/leakage: casefold, collapsed whitespace."""
-    return re.sub(r"\s+", " ", text.strip().casefold())
+    """Normalize text for hashing/leakage: Unicode NFKC, casefold, collapsed whitespace."""
+    normalized = unicodedata.normalize("NFKC", text).casefold()
+    normalized = unicodedata.normalize("NFKC", normalized)
+    return re.sub(r"\s+", " ", normalized.strip())
+
+
+def word_windows(text: str, size: int = WINDOWS_SIZE) -> set[tuple[str, ...]]:
+    """Exact contiguous word windows of ``size`` from normalized text."""
+    words = normalize_text(text).split()
+    if len(words) < size:
+        return set()
+    return {tuple(words[i : i + size]) for i in range(len(words) - size + 1)}
 
 
 def dedup_hash(instruction: str, response: str) -> str:
@@ -110,11 +135,74 @@ def _oracle_passed(value: object) -> bool:
     return False
 
 
+def _provenance_contradictory(row: dict) -> bool:
+    """True when row provenance fields contradict a trustworthy pass."""
+    if "trajectory_hash" in row:
+        core = {k: v for k, v in row.items() if k != "trajectory_hash"}
+        if row["trajectory_hash"] != hashlib.sha256(canonical_json(core).encode("utf-8")).hexdigest():
+            return True
+    verdicts: list[bool] = []
+    for key in ("oracle_outcome", "oracle_verdict", "oracle_result", "oracle_passed", "passed", "pass"):
+        if key in row and row[key] is not None:
+            verdicts.append(_oracle_passed(row[key]))
+    if any(verdicts) and not all(verdicts):
+        return True
+    outcome = row.get("oracle_outcome")
+    if outcome is not None and isinstance(outcome, str) and outcome.strip().casefold() in {
+        "failed", "failure", "fail", "error", "infra_error", "unverified", "pending"
+    }:
+        return True
+    verdict = row.get("oracle_verdict")
+    if verdict is not None and isinstance(verdict, str) and verdict.strip().casefold() in {
+        "failed", "failure", "fail", "error", "infra_error", "unverified", "pending"
+    }:
+        return True
+    split = row.get("split")
+    if split is not None:
+        if not isinstance(split, str):
+            return True
+        if split.strip().casefold() not in ("dev", "train"):
+            return True
+    if "sidora_eligible" in row and row["sidora_eligible"] is not True:
+        return True
+    if "eligible" in row and row["eligible"] is not True:
+        return True
+    if "eligible_for_training" in row and row["eligible_for_training"] is not True:
+        return True
+    if "training_eligible" in row and row["training_eligible"] is not True:
+        return True
+    if row.get("infra_error") is True:
+        return True
+    return False
+
+
+def _validate_provenance_hashes(row: dict) -> None:
+    """Fail closed on malformed provenance hashes."""
+    for key in ("source_hash", "trajectory_hash", "pack_context_hash"):
+        if key in row and row[key] is not None:
+            value = row[key]
+            if not isinstance(value, str) or len(value.strip()) != 64:
+                raise ValueError(f"malformed provenance hash '{key}'")
+            lowered = value.strip().casefold()
+            if any(ch not in "0123456789abcdef" for ch in lowered):
+                raise ValueError(f"malformed provenance hash '{key}'")
+
+
 def is_oracle_pass(row: dict) -> bool:
-    """True only when the row carries a recognizable oracle pass."""
+    """True only when the row carries a recognizable oracle pass.
+
+    Contradictory provenance (mixed pass/fail verdicts, a failing
+    outcome beside a pass, a held-out split, or explicit training
+    ineligibility) is never a pass.
+    """
     if not isinstance(row, dict):
         return False
+    if _provenance_contradictory(row):
+        return False
     for key in ("oracle_outcome", "oracle_passed", "oracle_result", "passed", "pass"):
+        if key in row and row[key] is not None:
+            return _oracle_passed(row[key])
+    for key in ("oracle_verdict",):
         if key in row and row[key] is not None:
             return _oracle_passed(row[key])
     return False
@@ -189,7 +277,11 @@ def load_jsonl(path: pathlib.Path) -> list[dict]:
 
 
 def load_unseen_prompts(paths) -> list[str]:
-    """Load unseen bench prompts from JSONL files (or plain text lines)."""
+    """Load unseen bench prompts from JSONL files (or plain text lines).
+
+    Malformed JSON lines and objects without a usable prompt fail
+    closed instead of being silently treated as plain text.
+    """
     prompts: list[str] = []
     for raw_path in paths or []:
         p = pathlib.Path(raw_path)
@@ -201,16 +293,17 @@ def load_unseen_prompts(paths) -> list[str]:
             raise ValueError(f"input at {p.name} is not valid UTF-8: {exc.reason}") from exc
         except OSError as exc:
             raise ValueError(f"cannot read input at {p.name} ({exc.strerror or 'I/O error'})") from exc
-        for line in text.splitlines():
+        for lineno, line in enumerate(text.splitlines(), 1):
             stripped = line.strip()
             if not stripped:
                 continue
-            prompt = ""
-            try:
-                parsed = json.loads(stripped)
-            except json.JSONDecodeError:
-                prompt = stripped
-            else:
+            loc = f"{p.name}:{lineno}"
+            if stripped.startswith("{") or stripped.startswith("["):
+                try:
+                    parsed = json.loads(stripped)
+                except json.JSONDecodeError as exc:
+                    raise ValueError(f"malformed JSONL at {loc}: {exc.msg}") from exc
+                prompt = ""
                 if isinstance(parsed, dict):
                     for key in _UNSEEN_KEYS:
                         value = parsed.get(key)
@@ -219,22 +312,28 @@ def load_unseen_prompts(paths) -> list[str]:
                             break
                 elif isinstance(parsed, str) and parsed.strip():
                     prompt = parsed
-            if prompt.strip():
+                if not prompt.strip():
+                    raise ValueError(f"expected a non-empty unseen prompt at {loc}")
                 prompts.append(prompt)
+            else:
+                prompts.append(stripped)
     return prompts
 
 
 def overlaps_unseen(prompt: str, unseen_prompts) -> bool:
-    """True on normalized exact match or trigram Jaccard >= 0.70."""
+    """True on normalized exact match, 13-word window, or trigram Jaccard >= 0.70."""
     normalized = normalize_text(prompt)
     if not normalized:
         return False
     prompt_trigrams = trigrams(normalized)
+    prompt_windows = word_windows(normalized)
     for unseen in unseen_prompts:
         unseen_norm = normalize_text(unseen)
         if not unseen_norm:
             continue
         if normalized == unseen_norm:
+            return True
+        if prompt_windows & word_windows(unseen_norm):
             return True
         if jaccard(prompt_trigrams, trigrams(unseen_norm)) >= LEAKAGE_JACCARD_THRESHOLD:
             return True
@@ -257,7 +356,8 @@ def build_sft_row(row: dict, instruction: str, response: str, hash_value: str, s
     return out
 
 
-def convert_records(records, unseen_prompts=(), *, seed: int = DEFAULT_SEED, system_prompt: str = DEFAULT_SYSTEM_PROMPT):
+def convert_records(records, unseen_prompts=(), *, seed: int = DEFAULT_SEED,
+                    system_prompt: str = DEFAULT_SYSTEM_PROMPT, root_index=None):
     """Convert teacher records to SFT rows plus a stats dict.
 
     Returns ``(rows, stats)`` where stats has in/dropped/leaked/
@@ -267,25 +367,57 @@ def convert_records(records, unseen_prompts=(), *, seed: int = DEFAULT_SEED, sys
         raise ValueError("seed must be an integer")
     records = list(records)
     unseen_prompts = list(unseen_prompts)
-    # Precompute unseen normalized/trigram forms once for the fence.
-    unseen_forms = [(normalize_text(u), trigrams(u)) for u in unseen_prompts if normalize_text(u)]
+    indices = [root_index] if root_index is not None else []
+    if any(unseen_prompts):
+        indices.append(HoldoutIndex(unseen_prompts))
+    # Precompute unseen normalized, trigram, and 13-word window forms once.
+    unseen_forms = [
+        (normalize_text(u), trigrams(u), word_windows(u))
+        for u in unseen_prompts
+        if isinstance(u, str) and normalize_text(u)
+    ]
+    unseen_normalized = [form[0] for form in unseen_forms]
+    unseen_window_set: set[tuple[str, ...]] = set()
+    for _norm, _tris, wins in unseen_forms:
+        unseen_window_set.update(wins)
 
     def leaked(prompt: str) -> bool:
         normalized = normalize_text(prompt)
         prompt_trigrams = trigrams(normalized)
-        for unseen_norm, unseen_trigrams in unseen_forms:
+        prompt_windows = word_windows(normalized)
+        for unseen_norm, unseen_trigrams, unseen_windows in unseen_forms:
             if normalized == unseen_norm:
                 return True
+            if prompt_windows & unseen_windows:
+                return True
+            # The smaller set bounds intersection and the larger bounds union.
+            smaller, larger = sorted((len(prompt_trigrams), len(unseen_trigrams)))
+            if smaller < LEAKAGE_JACCARD_THRESHOLD * larger:
+                continue
             if jaccard(prompt_trigrams, unseen_trigrams) >= LEAKAGE_JACCARD_THRESHOLD:
                 return True
         return False
+
+    def response_leaked(response: str) -> bool:
+        if not unseen_forms:
+            return False
+        normalized = normalize_text(response)
+        if not normalized:
+            return False
+        if word_windows(response) & unseen_window_set:
+            return True
+        return any(needle and needle in normalized for needle in unseen_normalized)
 
     dropped = 0
     leaked_count = 0
     deduped = 0
     candidates = []
     for row in records:
-        if not isinstance(row, dict) or not is_oracle_pass(row):
+        if not isinstance(row, dict):
+            dropped += 1
+            continue
+        _validate_provenance_hashes(row)
+        if not is_oracle_pass(row):
             dropped += 1
             continue
         instruction = extract_instruction(row)
@@ -293,7 +425,9 @@ def convert_records(records, unseen_prompts=(), *, seed: int = DEFAULT_SEED, sys
         if not instruction.strip() or not response.strip():
             dropped += 1
             continue
-        if leaked(instruction):
+        if (leaked(instruction) or response_leaked(response) or any(
+                index.overlaps(text) for index in indices for text in
+                (instruction, response, extract_system_prompt(row, system_prompt)))):
             leaked_count += 1
             continue
         h = dedup_hash(instruction, response)
@@ -353,19 +487,26 @@ def default_manifest_path(out_file: pathlib.Path) -> pathlib.Path:
 def discover_unseen_under_root(root: pathlib.Path) -> list[pathlib.Path]:
     root_p = pathlib.Path(root)
     if not root_p.is_dir():
-        return []
-    found = sorted(root_p.glob("*/bench/unseen.jsonl"), key=lambda p: p.as_posix())
-    return [p for p in found if p.is_file()]
+        raise ValueError("--root does not exist")
+    found = sorted(root_p.glob("*/bench/unseen*.jsonl"))
+    sealed = root_p / "sealed_holdouts_text.jsonl"
+    if sealed.exists():
+        found.append(sealed)
+    return found
 
 
 def export_teacher_sft(input_path, out_path, unseen_paths=(), *, seed: int = DEFAULT_SEED,
-                       system_prompt: str = DEFAULT_SYSTEM_PROMPT, manifest_path=None) -> dict:
+                       system_prompt: str = DEFAULT_SYSTEM_PROMPT, manifest_path=None, root_index=None) -> dict:
     """Run the full export and return the stats manifest dict."""
     input_p = pathlib.Path(input_path)
     out_p = pathlib.Path(out_path)
+    unseen_paths = tuple(pathlib.Path(p) for p in (unseen_paths or ()))
+    counts = Counter(p.name for p in unseen_paths)
+    names = sorted(p.name if counts[p.name] == 1 else f"{p.parent.parent.name}-{p.name}"
+                   for p in unseen_paths)
     records = load_jsonl(input_p)
     unseen_prompts = load_unseen_prompts(unseen_paths)
-    rows, stats = convert_records(records, unseen_prompts, seed=seed, system_prompt=system_prompt)
+    rows, stats = convert_records(records, unseen_prompts, seed=seed, system_prompt=system_prompt, root_index=root_index)
     data = render_sft_jsonl(rows)
     output_sha256 = hashlib.sha256(data).hexdigest()
     manifest = {
@@ -378,7 +519,7 @@ def export_teacher_sft(input_path, out_path, unseen_paths=(), *, seed: int = DEF
         "counts": dict(stats),
         "output_file": out_p.name,
         "input_file": input_p.name,
-        "unseen_files": sorted(pathlib.Path(p).name for p in (unseen_paths or [])),
+        "unseen_files": names,
         "output_sha256": output_sha256,
     }
     manifest_p = pathlib.Path(manifest_path) if manifest_path else default_manifest_path(out_p)
@@ -404,11 +545,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument(
         "--unseen", dest="unseen", action="append", default=[],
-        help="Unseen bench JSONL whose prompts fence the export; repeatable. Pair with --root to auto-discover */bench/unseen.jsonl when omitted.",
+        help="Unseen bench JSONL whose prompts fence the export; repeatable. Pair with --root to include every */bench/unseen*.jsonl and sealed holdout text.",
     )
     ap.add_argument(
         "--root", dest="root", default=None,
-        help="Incodas root used only to auto-discover unseen bench files when --unseen is omitted.",
+        help="Incodas root used only to auto-discover unseen bench files alongside explicit --unseen inputs.",
     )
     ap.add_argument(
         "--seed", type=int, default=DEFAULT_SEED,
@@ -426,8 +567,11 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         unseen_paths = list(args.unseen)
-        if not unseen_paths and args.root:
-            unseen_paths = discover_unseen_under_root(pathlib.Path(args.root))
+        root_index = None
+        if args.root:
+            root = pathlib.Path(args.root)
+            root_index = HoldoutIndex.from_root(root)
+            unseen_paths = sorted(set(map(pathlib.Path, unseen_paths)) | set(discover_unseen_under_root(root)))
         manifest = export_teacher_sft(
             pathlib.Path(args.input),
             pathlib.Path(args.out),
@@ -435,6 +579,7 @@ def main(argv: list[str] | None = None) -> int:
             seed=args.seed,
             system_prompt=args.system_prompt,
             manifest_path=pathlib.Path(args.manifest_out) if args.manifest_out else None,
+            root_index=root_index,
         )
     except (ValueError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)

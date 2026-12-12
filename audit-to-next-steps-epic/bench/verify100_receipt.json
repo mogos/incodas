@@ -1,0 +1,18 @@
+{
+  "slug": "audit-to-next-steps-epic",
+  "total_tested": 100,
+  "passed": 60,
+  "failed": 40,
+  "upstream_content_filter_count": 2,
+  "pass_rate": 0.6,
+  "pass_rate_pct": 60.0,
+  "effort": "max",
+  "ts": "2026-12-10T08:30:39.261935+00:00",
+  "receipt_sha256": "7436a115d882344cb1c7707c",
+  "pack_sha256": "a258287645f2d6576f6e3b8386f291ec07fb855be60a773840d7ba83b54a5057",
+  "tasks_sha256": "b0dc92f3d0794f6efef5625dda63c382f759e5afd9b7c10728684f27d0d9ba05",
+  "results_sha256": "753e38be31a9039e550022487310b0208011ae69edef01437969d7c770f7a662",
+  "binding_method": "historical_snapshot",
+  "pack_source_commit": "60baaaa976284f71f4be47c91e38d99ed1a28b38",
+  "legacy_receipt_file_sha256": "462af4f2fb319a1405971cb6ebc1cf1021a7056612c10124f3ab8b294c74825d"
+}

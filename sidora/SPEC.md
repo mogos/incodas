@@ -32,12 +32,15 @@ sidora/
 | `cpm5-15` | `openbmb/MiniCPM5-15B-A2.5B` | 15B (`2.5B` active MoE) | SiQuant NVFP4 / 4-bit NF4 + BF16 SiDoRA | `r=16`, `alpha=32` | `q_proj,k_proj,v_proj,o_proj` (shared attention + router-safe) |
 
 ## 4. Strict 1:1 Evaluation & Anti-Leakage Contract
-1. **Zero Unseen Leakage:** `build_sft_corpus.py` computes SHA-256 of every normalized prompt in `<slug>/bench/unseen.jsonl` and hard-refuses any training row whose prompt hash matches `unseen.jsonl` or whose Jaccard trigram similarity exceeds `0.70`.
-2. **Exact Shared Oracle:** `train_and_eval_1v1.py` imports `tools/incodafab.py:run_oracle` directly. Every arm is scored by the exact same deterministic compiler/verifier/oracle on `<slug>/bench/unseen.jsonl`:
-   - Arm A: `ember-1.1` baseline (from `EVAL-RECEIPT-unseen.json`)
-   - Arm B: `ember-1.1 + InCoDa` (from `EVAL-RECEIPT-unseen.json`)
-   - Arm C: `ink2mini` base (zero adapter, zero InCoDa)
-   - Arm D: `ink2mini + SiDoRA` (weight-space adapter ON, zero InCoDa prompt tax!)
-   - Arm E: `cpm5-15` base
-   - Arm F: `cpm5-15 + SiDoRA`
+1. **Training boundary.** Only manifests with `sidora_eligible: true` enter
+   training. Preflight checks all messages against all `*/bench/unseen*.jsonl`
+   files and optional root `sealed_holdouts_text.jsonl`. An exact normalized
+   match or a shared 13-word window stops training. The budget is 1 to 3
+   epochs. A minimum step count can never extend that budget.
+2. **Paired comparison.** On each of `ink2mini` and `cpm5-15`, run
+   `tools/incodafab.py:run_oracle` against the same ordered unseen tasks.
+   The three arms are the frozen base, that base plus a fresh SiDoRA adapter,
+   and the same adapter plus the hash-checked `INCODA.md` instructions.
+   The scoreboard shows existing Ember results separately, with the split
+   named. The three-arm receipts bind the plan, pack, train and unseen inputs.
 3. **Promotion Bar:** A `SiDoRA` adapter is promoted to `status: verified` ONLY when `pass_rate(base + SiDoRA) > pass_rate(base)` on `bench/unseen.jsonl` with `0` infra errors and `leakage_hits == 0`. It earns **`PARITY_WITH_EMBER_INCODA`** when `pass_rate(base + SiDoRA) >= pass_rate(ember + InCoDa) - 5.0pp` at `< 20%` of the prompt token footprint!

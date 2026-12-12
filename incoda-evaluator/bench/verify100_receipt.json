@@ -1,0 +1,17 @@
+{
+  "slug": "incoda-evaluator",
+  "total_tested": 100,
+  "passed": 74,
+  "failed": 26,
+  "pass_rate": 0.74,
+  "pass_rate_pct": 74.0,
+  "effort": "max",
+  "ts": "2026-12-10T01:56:09.720423+00:00",
+  "receipt_sha256": "7436a115d882344cb1c7707c",
+  "pack_sha256": "36d599eb4b729001f89eb79cb54b6cc1799ffd1f94bbf28ac7d7abbc103f3497",
+  "tasks_sha256": "7a13a70d2dd40ab8e825f28a3e1d77604db445813a1560f6bf3adcc55b0d302a",
+  "results_sha256": "40fd82ed4c04cc80497eccf8b058cf7cc080f5fb8d857031f7d3af0c8fa81bc8",
+  "binding_method": "historical_snapshot",
+  "pack_source_commit": "d09c95c337f5783009f0ce6ba33c161c0113ea56",
+  "legacy_receipt_file_sha256": "c6384219615971742b6286d4153c75533830678d2782ed0a1e5abba3e15b2486"
+}

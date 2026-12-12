@@ -1,0 +1,18 @@
+{
+  "slug": "rust-async-concurrency-safety",
+  "total_tested": 100,
+  "passed": 66,
+  "failed": 34,
+  "upstream_content_filter_count": 1,
+  "pass_rate": 0.66,
+  "pass_rate_pct": 66.0,
+  "effort": "max",
+  "ts": "2026-12-10T06:37:15.869927+00:00",
+  "receipt_sha256": "7436a115d882344cb1c7707c",
+  "pack_sha256": "0f76c01d0be22d04fef8e91a6b5e1acc39c6ab6a57f9e98eb85e9fea1b9cbe08",
+  "tasks_sha256": "4b27fe0f275eda9d6cc167051eb47ea901acf1b4301a81967bc67bacf105ecae",
+  "results_sha256": "553701a46582609c0e23bb93c9836b814ac0c423e047cdf93072ec5b1635cfe6",
+  "binding_method": "historical_snapshot",
+  "pack_source_commit": "e9f042240bf2ee9cc1e42c9699f286368d483edf",
+  "legacy_receipt_file_sha256": "9074c378b143b82316fd6e12f879d8f150ea5693d16878808740f1e9fef6de42"
+}

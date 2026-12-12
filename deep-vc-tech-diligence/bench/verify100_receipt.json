@@ -1,0 +1,17 @@
+{
+  "slug": "deep-vc-tech-diligence",
+  "total_tested": 100,
+  "passed": 89,
+  "failed": 11,
+  "pass_rate": 0.89,
+  "pass_rate_pct": 89.0,
+  "effort": "max",
+  "ts": "2026-12-10T01:36:44.822997+00:00",
+  "receipt_sha256": "7436a115d882344cb1c7707c",
+  "pack_sha256": "96e50b958cc3d62faa8bc28c8257312301b979e6686c6b7333b497df9dfe0557",
+  "tasks_sha256": "fcf4687d22fc5760b133a08b4467cf56572813be528775b172e0f21ad728b74e",
+  "results_sha256": "15b164352227cad40b7a40c84e636c8e8687fd9196dc8ed8a0b5f156bcdc5868",
+  "binding_method": "historical_snapshot",
+  "pack_source_commit": "d09c95c337f5783009f0ce6ba33c161c0113ea56",
+  "legacy_receipt_file_sha256": "e3ed1847f05f27ec5d321e9dd136025ceb518bcb5c13e93793b65f97c9fc964e"
+}

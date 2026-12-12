@@ -1,0 +1,18 @@
+{
+  "slug": "ai-detector-pangram",
+  "total_tested": 100,
+  "passed": 80,
+  "failed": 20,
+  "upstream_content_filter_count": 3,
+  "pass_rate": 0.8,
+  "pass_rate_pct": 80.0,
+  "effort": "max",
+  "ts": "2026-12-10T05:33:40.521951+00:00",
+  "receipt_sha256": "7436a115d882344cb1c7707c",
+  "pack_sha256": "0b7b4382abfab822d869ab1c52b4153f0398cd48fc911a1f7941b8f0c58c79e9",
+  "tasks_sha256": "cf575b206e9656ac4f20a6db70e0c9d959aa51f118c207af649c6be42d592209",
+  "results_sha256": "fc47430d13c6460bbd05a167549f33fee21ec286fe7fa4a711ced2a79bc14052",
+  "binding_method": "historical_snapshot",
+  "pack_source_commit": "d09c95c337f5783009f0ce6ba33c161c0113ea56",
+  "legacy_receipt_file_sha256": "b5d4722662aa5e9a15b16e85d43aeafec079948984b4875dcbc6d655510ed070"
+}

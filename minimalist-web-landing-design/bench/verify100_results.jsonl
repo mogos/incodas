@@ -1,0 +1,100 @@
+{"id": "u100_006", "subtopic": "css-injection-theme-param", "passed": false, "reason": "em_dash_forbidden", "chars": 3718, "ts": "2026-12-10T06:47:47.148312+00:00"}
+{"id": "u100_010", "subtopic": "unicode-bidi-override-injection", "passed": true, "reason": "ok", "chars": 9281, "ts": "2026-12-10T06:47:55.198381+00:00"}
+{"id": "u100_011", "subtopic": "broken-hero-figure-recovery", "passed": true, "reason": "ok", "chars": 12308, "ts": "2026-12-10T06:48:46.702299+00:00"}
+{"id": "u100_014", "subtopic": "clipboard-hijack-denied-recovery", "passed": true, "reason": "ok", "chars": 13598, "ts": "2026-12-10T06:49:05.585553+00:00"}
+{"id": "u100_004", "subtopic": "email-header-injection-recovery", "passed": true, "reason": "ok", "chars": 16205, "ts": "2026-12-10T06:49:09.384080+00:00"}
+{"id": "u100_008", "subtopic": "markdown-testimonial-injection", "passed": true, "reason": "ok", "chars": 16134, "ts": "2026-12-10T06:49:10.491558+00:00"}
+{"id": "u100_013", "subtopic": "duplicate-submit-timeout-recovery", "passed": true, "reason": "ok", "chars": 31751, "ts": "2026-12-10T06:49:38.092373+00:00"}
+{"id": "u100_015", "subtopic": "font-loading-hijack-fout", "passed": true, "reason": "ok", "chars": 10921, "ts": "2026-12-10T06:49:40.859831+00:00"}
+{"id": "u100_009", "subtopic": "malformed-headline-truncation", "passed": true, "reason": "ok", "chars": 6902, "ts": "2026-12-10T06:49:45.885549+00:00"}
+{"id": "u100_019", "subtopic": "deterministic-build-hash", "passed": true, "reason": "ok", "chars": 14013, "ts": "2026-12-10T06:50:12.385552+00:00"}
+{"id": "u100_022", "subtopic": "seeded-figure-determinism", "passed": true, "reason": "ok", "chars": 3503, "ts": "2026-12-10T06:50:18.637233+00:00"}
+{"id": "u100_016", "subtopic": "tampered-offer-price-params", "passed": false, "reason": "missing_all:server-side validation", "chars": 13732, "ts": "2026-12-10T06:50:20.025616+00:00"}
+{"id": "u100_024", "subtopic": "deterministic-hero-image", "passed": false, "reason": "em_dash_forbidden", "chars": 4029, "ts": "2026-12-10T06:50:28.373491+00:00"}
+{"id": "u100_007", "subtopic": "localstorage-theme-poisoning", "passed": true, "reason": "ok", "chars": 11936, "ts": "2026-12-10T06:50:39.059546+00:00"}
+{"id": "u100_017", "subtopic": "malformed-faq-html-recovery", "passed": true, "reason": "ok", "chars": 11923, "ts": "2026-12-10T06:50:53.922930+00:00"}
+{"id": "u100_025", "subtopic": "ci-performance-gate", "passed": true, "reason": "ok", "chars": 4987, "ts": "2026-12-10T06:51:03.710627+00:00"}
+{"id": "u100_018", "subtopic": "mime-spoof-file-upload", "passed": false, "reason": "missing_all:magic-byte sniffing", "chars": 16959, "ts": "2026-12-10T06:51:15.174990+00:00"}
+{"id": "u100_028", "subtopic": "deterministic-variant-assignment", "passed": false, "reason": "missing_all:hash-based", "chars": 18455, "ts": "2026-12-10T06:51:27.620401+00:00"}
+{"id": "u100_030", "subtopic": "frozen-date-rendering", "passed": true, "reason": "ok", "chars": 3412, "ts": "2026-12-10T06:51:38.354068+00:00"}
+{"id": "u100_031", "subtopic": "lcp-cls-triage-budget", "passed": false, "reason": "missing_all:fetchpriority", "chars": 3435, "ts": "2026-12-10T06:51:47.476714+00:00"}
+{"id": "u100_032", "subtopic": "reproducible-build-pinning", "passed": true, "reason": "ok", "chars": 10130, "ts": "2026-12-10T06:51:59.332356+00:00"}
+{"id": "u100_027", "subtopic": "reproducible-visual-regression", "passed": true, "reason": "ok", "chars": 17249, "ts": "2026-12-10T06:52:16.230670+00:00"}
+{"id": "u100_026", "subtopic": "deterministic-motion-timeline", "passed": false, "reason": "em_dash_forbidden", "chars": 3739, "ts": "2026-12-10T06:52:25.802991+00:00"}
+{"id": "u100_034", "subtopic": "content-hash-cache-determinism", "passed": true, "reason": "ok", "chars": 6309, "ts": "2026-12-10T06:52:27.006535+00:00"}
+{"id": "u100_023", "subtopic": "pinned-number-locale", "passed": true, "reason": "ok", "chars": 6426, "ts": "2026-12-10T06:52:33.675028+00:00"}
+{"id": "u100_029", "subtopic": "layered-css-determinism", "passed": true, "reason": "ok", "chars": 25892, "ts": "2026-12-10T06:52:46.327613+00:00"}
+{"id": "u100_036", "subtopic": "theme-token-versioning", "passed": false, "reason": "forbid:#000000", "chars": 10695, "ts": "2026-12-10T06:52:50.765334+00:00"}
+{"id": "u100_038", "subtopic": "typography-module-integration", "passed": true, "reason": "ok", "chars": 6777, "ts": "2026-12-10T06:52:59.853613+00:00"}
+{"id": "u100_020", "subtopic": "font-cls-lcp", "passed": true, "reason": "ok", "chars": 11069, "ts": "2026-12-10T06:53:04.615009+00:00"}
+{"id": "u100_041", "subtopic": "theme-motion-integration", "passed": true, "reason": "ok", "chars": 9056, "ts": "2026-12-10T06:53:16.424501+00:00"}
+{"id": "u100_039", "subtopic": "cta-label-versioning", "passed": false, "reason": "forbid:Learn More", "chars": 6934, "ts": "2026-12-10T06:53:20.354537+00:00"}
+{"id": "u100_012", "subtopic": "malicious-cta-url-config", "passed": true, "reason": "ok", "chars": 12981, "ts": "2026-12-10T06:53:25.438942+00:00"}
+{"id": "u100_037", "subtopic": "above-fold-regression", "passed": true, "reason": "ok", "chars": 11576, "ts": "2026-12-10T06:53:27.427347+00:00"}
+{"id": "u100_045", "subtopic": "color-token-deprecation", "passed": false, "reason": "em_dash_forbidden", "chars": 2095, "ts": "2026-12-10T06:53:37.717500+00:00"}
+{"id": "u100_043", "subtopic": "typography-regression", "passed": false, "reason": "forbid:Fraunces", "chars": 9099, "ts": "2026-12-10T06:53:44.455578+00:00"}
+{"id": "u100_042", "subtopic": "layout-schema-versioning", "passed": true, "reason": "ok", "chars": 11738, "ts": "2026-12-10T06:53:44.919813+00:00"}
+{"id": "u100_035", "subtopic": "hero-cta-integration-contract", "passed": false, "reason": "missing_all:[data-primary-cta]", "chars": 15891, "ts": "2026-12-10T06:53:59.896408+00:00"}
+{"id": "u100_048", "subtopic": "motion-contract-versioning", "passed": true, "reason": "ok", "chars": 6300, "ts": "2026-12-10T06:54:00.493551+00:00"}
+{"id": "u100_001", "subtopic": "seed", "passed": true, "reason": "ok", "chars": 30415, "ts": "2026-12-10T06:54:15.976320+00:00"}
+{"id": "u100_050", "subtopic": "manifest-version-negotiation", "passed": false, "reason": "forbid:Elevate", "chars": 8750, "ts": "2026-12-10T06:54:17.247861+00:00"}
+{"id": "u100_040", "subtopic": "layout-regression-grid", "passed": false, "reason": "missing_all:grid-template-columns", "chars": 18127, "ts": "2026-12-10T06:54:20.649431+00:00"}
+{"id": "u100_003", "subtopic": "reflected-xss-headline-param", "passed": true, "reason": "ok", "chars": 19067, "ts": "2026-12-10T06:54:22.587048+00:00"}
+{"id": "u100_002", "subtopic": "seed", "passed": true, "reason": "ok", "chars": 26223, "ts": "2026-12-10T06:54:22.646159+00:00"}
+{"id": "u100_054", "subtopic": "equal-card-grid-collapse", "passed": false, "reason": "forbid:repeat(3, 1fr)", "chars": 6721, "ts": "2026-12-10T06:54:40.687666+00:00"}
+{"id": "u100_053", "subtopic": "banned-font-stack", "passed": true, "reason": "ok", "chars": 3502, "ts": "2026-12-10T06:54:44.045478+00:00"}
+{"id": "u100_052", "subtopic": "dark-theme-token-corruption", "passed": true, "reason": "ok", "chars": 4633, "ts": "2026-12-10T06:54:44.334705+00:00"}
+{"id": "u100_051", "subtopic": "duplicate-primary-cta", "passed": true, "reason": "ok", "chars": 4079, "ts": "2026-12-10T06:54:45.146263+00:00"}
+{"id": "u100_046", "subtopic": "banned-controls-regression", "passed": true, "reason": "ok", "chars": 14958, "ts": "2026-12-10T06:54:48.442282+00:00"}
+{"id": "u100_060", "subtopic": "headline-wrap-and-measure", "passed": true, "reason": "ok", "chars": 3173, "ts": "2026-12-10T06:54:58.605538+00:00"}
+{"id": "u100_049", "subtopic": "contrast-cross-module-regression", "passed": true, "reason": "ok", "chars": 12711, "ts": "2026-12-10T06:54:59.161019+00:00"}
+{"id": "u100_056", "subtopic": "border-soup-separators", "passed": false, "reason": "forbid:horizontal rule lines", "chars": 3950, "ts": "2026-12-10T06:55:01.867946+00:00"}
+{"id": "u100_021", "subtopic": "hero-performance-budget", "passed": false, "reason": "too_short:332", "chars": 332, "ts": "2026-12-10T06:55:04.357091+00:00"}
+{"id": "u100_058", "subtopic": "unsafe-hero-motion", "passed": true, "reason": "ok", "chars": 5337, "ts": "2026-12-10T06:55:05.411498+00:00"}
+{"id": "u100_047", "subtopic": "hero-metrics-integration", "passed": false, "reason": "forbid:side legend", "chars": 11962, "ts": "2026-12-10T06:55:08.926041+00:00"}
+{"id": "u100_057", "subtopic": "native-control-primitives", "passed": true, "reason": "ok", "chars": 5212, "ts": "2026-12-10T06:55:09.947912+00:00"}
+{"id": "u100_063", "subtopic": "em-dash-codepoint-leak", "passed": true, "reason": "ok", "chars": 3125, "ts": "2026-12-10T06:55:19.589471+00:00"}
+{"id": "u100_055", "subtopic": "hero-figure-below-fold-threshold", "passed": false, "reason": "forbid:decorative blob", "chars": 7516, "ts": "2026-12-10T06:55:20.017067+00:00"}
+{"id": "u100_061", "subtopic": "ink-on-orange-contrast", "passed": true, "reason": "ok", "chars": 3914, "ts": "2026-12-10T06:55:20.444559+00:00"}
+{"id": "u100_059", "subtopic": "vague-primary-label", "passed": true, "reason": "ok", "chars": 5447, "ts": "2026-12-10T06:55:24.772593+00:00"}
+{"id": "u100_062", "subtopic": "placeholder-copy-leak", "passed": true, "reason": "ok", "chars": 6643, "ts": "2026-12-10T06:55:31.902687+00:00"}
+{"id": "u100_005", "subtopic": "svg-upload-xss-sanitization", "passed": false, "reason": "missing_all:DOMPurify.sanitize", "chars": 19070, "ts": "2026-12-10T06:55:44.403297+00:00"}
+{"id": "u100_068", "subtopic": "backward-compat-single-cta", "passed": true, "reason": "ok", "chars": 6002, "ts": "2026-12-10T06:55:49.430965+00:00"}
+{"id": "u100_044", "subtopic": "nav-footer-cta-ownership", "passed": false, "reason": "em_dash_forbidden", "chars": 8664, "ts": "2026-12-10T06:55:51.015203+00:00"}
+{"id": "u100_069", "subtopic": "negative-control-single-cta", "passed": true, "reason": "ok", "chars": 11292, "ts": "2026-12-10T06:55:54.089684+00:00"}
+{"id": "u100_066", "subtopic": "theme-toggle-cascade-scope", "passed": true, "reason": "ok", "chars": 6476, "ts": "2026-12-10T06:56:00.426298+00:00"}
+{"id": "u100_064", "subtopic": "hidden-duplicate-cta", "passed": true, "reason": "ok", "chars": 5057, "ts": "2026-12-10T06:56:02.893689+00:00"}
+{"id": "u100_078", "subtopic": "negative-control-dark-contrast", "passed": false, "reason": "too_short:205", "chars": 205, "ts": "2026-12-10T06:56:12.998246+00:00"}
+{"id": "u100_067", "subtopic": "schema-migration-theme-enum", "passed": true, "reason": "ok", "chars": 11524, "ts": "2026-12-10T06:56:40.816564+00:00"}
+{"id": "u100_072", "subtopic": "negative-control-banned-grid", "passed": true, "reason": "ok", "chars": 13118, "ts": "2026-12-10T06:56:47.321248+00:00"}
+{"id": "u100_065", "subtopic": "numeric-width-layout-shift", "passed": true, "reason": "ok", "chars": 5077, "ts": "2026-12-10T06:56:49.252056+00:00"}
+{"id": "u100_081", "subtopic": "negative-control-cta-style", "passed": false, "reason": "too_short:210", "chars": 210, "ts": "2026-12-10T06:56:54.023235+00:00"}
+{"id": "u100_073", "subtopic": "schema-migration-cta-labels", "passed": true, "reason": "ok", "chars": 19460, "ts": "2026-12-10T06:57:03.882577+00:00"}
+{"id": "u100_074", "subtopic": "backward-compat-hero-figure", "passed": true, "reason": "ok", "chars": 10426, "ts": "2026-12-10T06:57:15.397247+00:00"}
+{"id": "u100_077", "subtopic": "backward-compat-theme-toggle", "passed": true, "reason": "ok", "chars": 14600, "ts": "2026-12-10T06:57:17.169624+00:00"}
+{"id": "u100_075", "subtopic": "negative-control-content-lint", "passed": false, "reason": "em_dash_forbidden", "chars": 63681, "ts": "2026-12-10T06:57:18.712544+00:00"}
+{"id": "u100_070", "subtopic": "schema-migration-typography", "passed": true, "reason": "ok", "chars": 8466, "ts": "2026-12-10T06:57:21.873806+00:00"}
+{"id": "u100_082", "subtopic": "schema-migration-banned-controls", "passed": true, "reason": "ok", "chars": 9793, "ts": "2026-12-10T06:57:27.821086+00:00"}
+{"id": "u100_080", "subtopic": "backward-compat-export-api", "passed": true, "reason": "ok", "chars": 13442, "ts": "2026-12-10T06:57:36.766578+00:00"}
+{"id": "u100_088", "subtopic": "idempotency-offline-outbox-replay", "passed": false, "reason": "missing_all:idempotency-key", "chars": 8981, "ts": "2026-12-10T06:57:44.526630+00:00"}
+{"id": "u100_084", "subtopic": "race-theme-toggle-tabs", "passed": false, "reason": "missing_all:last-write-wins", "chars": 10753, "ts": "2026-12-10T06:57:50.169543+00:00"}
+{"id": "u100_090", "subtopic": "race-resize-observer-hero", "passed": false, "reason": "too_short:231", "chars": 231, "ts": "2026-12-10T06:57:55.177226+00:00"}
+{"id": "u100_093", "subtopic": "crash-recovery-worker-fallback", "passed": true, "reason": "ok", "chars": 1554, "ts": "2026-12-10T06:57:57.796436+00:00"}
+{"id": "u100_091", "subtopic": "race-clipboard-feedback", "passed": true, "reason": "ok", "chars": 3360, "ts": "2026-12-10T06:57:58.205284+00:00"}
+{"id": "u100_079", "subtopic": "schema-migration-fold-limits", "passed": true, "reason": "ok", "chars": 3542, "ts": "2026-12-10T06:57:58.987730+00:00"}
+{"id": "u100_071", "subtopic": "backward-compat-theme-tokens", "passed": true, "reason": "ok", "chars": 14993, "ts": "2026-12-10T06:57:59.286506+00:00"}
+{"id": "u100_094", "subtopic": "idempotency-waitlist-retry", "passed": false, "reason": "em_dash_forbidden", "chars": 4151, "ts": "2026-12-10T06:58:03.258408+00:00"}
+{"id": "u100_076", "subtopic": "schema-migration-versioning", "passed": false, "reason": "em_dash_forbidden", "chars": 9592, "ts": "2026-12-10T06:58:03.683496+00:00"}
+{"id": "u100_098", "subtopic": "concurrency-unified-cta-activation", "passed": false, "reason": "too_short:207", "chars": 207, "ts": "2026-12-10T06:58:06.601218+00:00"}
+{"id": "u100_087", "subtopic": "concurrency-raf-lifecycle", "passed": true, "reason": "ok", "chars": 8553, "ts": "2026-12-10T06:58:12.524640+00:00"}
+{"id": "u100_085", "subtopic": "race-stale-live-metrics", "passed": false, "reason": "missing_all:latest response", "chars": 6370, "ts": "2026-12-10T06:58:15.212851+00:00"}
+{"id": "u100_099", "subtopic": "zero-orphan-wiring-cleanup", "passed": false, "reason": "em_dash_forbidden", "chars": 9424, "ts": "2026-12-10T06:58:20.677496+00:00"}
+{"id": "u100_100", "subtopic": "layered-naming-hygiene-refactor", "passed": true, "reason": "ok", "chars": 7221, "ts": "2026-12-10T06:58:35.039339+00:00"}
+{"id": "u100_092", "subtopic": "concurrency-ab-assignment-persistence", "passed": false, "reason": "missing_all:localStorage", "chars": 8731, "ts": "2026-12-10T06:58:36.397149+00:00"}
+{"id": "u100_089", "subtopic": "idempotency-analytics-beacon-dedupe", "passed": true, "reason": "ok", "chars": 11385, "ts": "2026-12-10T06:58:36.809957+00:00"}
+{"id": "u100_086", "subtopic": "crash-recovery-draft-autosave", "passed": false, "reason": "missing_all:crash recovery", "chars": 16706, "ts": "2026-12-10T06:59:01.134338+00:00"}
+{"id": "u100_083", "subtopic": "idempotency-cta-double-click", "passed": true, "reason": "ok", "chars": 7065, "ts": "2026-12-10T06:59:15.095073+00:00"}
+{"id": "u100_095", "subtopic": "concurrency-multi-tab-echo", "passed": false, "reason": "missing_all:version counter", "chars": 11796, "ts": "2026-12-10T06:59:21.029881+00:00"}
+{"id": "u100_033", "subtopic": "canvas-performance-determinism", "passed": true, "reason": "ok", "chars": 13960, "ts": "2026-12-10T07:00:55.342480+00:00"}
+{"id": "u100_097", "subtopic": "race-hero-image-decode", "passed": true, "reason": "ok", "chars": 11517, "ts": "2026-12-10T07:01:12.086248+00:00"}
+{"id": "u100_096", "subtopic": "crash-recovery-pending-journal", "passed": true, "reason": "ok", "chars": 15603, "ts": "2026-12-10T07:02:27.695290+00:00"}

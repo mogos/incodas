@@ -1,0 +1,17 @@
+{
+  "slug": "star-unified-design",
+  "total_tested": 100,
+  "passed": 81,
+  "failed": 19,
+  "pass_rate": 0.81,
+  "pass_rate_pct": 81.0,
+  "effort": "max",
+  "ts": "2026-12-10T02:20:33.807329+00:00",
+  "receipt_sha256": "7436a115d882344cb1c7707c",
+  "pack_sha256": "f9208ffdbb872f944649f86686e94cc244b435f3e535865c76467dcd0de563e4",
+  "tasks_sha256": "ff90ca41eedd33a2c61931ec89625203e699d7a18d0f77f3542662e537cdc740",
+  "results_sha256": "0871177836f82fd6de8d92777ba2ad18e29cd48f789a30392054b310dd669f7e",
+  "binding_method": "historical_snapshot",
+  "pack_source_commit": "29d4090805cea58e9c358e52c728c969d3f4fbd1",
+  "legacy_receipt_file_sha256": "6b9e4f6b0b76509b2b06703ea77f1f54400d92769cbb90b8a2137f6d3887c112"
+}

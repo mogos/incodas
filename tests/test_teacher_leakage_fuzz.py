@@ -351,7 +351,8 @@ class ExportLeakageFuzzTests(unittest.TestCase):
         self.assertLess(_jaccard(_trigrams(superset), _trigrams(self.UNSEEN[0])), 0.70)
         records.append({"id": "superset", "split": "train", "prompt": superset,
                         "response": "Superset answer.", "oracle_outcome": True})
-        # Unseen text only in the response: fence sees instruction, kept.
+        # A held-out answer still leaks when the instruction itself is novel.
+        leak_ids.append("resp-only")
         records.append({"id": "resp-only", "split": "train",
                         "prompt": "Harbor crane semaphore briefing for dawn lifts today.",
                         "response": "Note: " + self.UNSEEN[1],
@@ -369,9 +370,9 @@ class ExportLeakageFuzzTests(unittest.TestCase):
         dup_a = dict(dup_b, id="dup-a", source_hash="a" * 64)
         records.extend([dup_b, dup_a])
         winner = "dup-a" if _canon(dup_a) < _canon(dup_b) else "dup-b"
-        expected_survivors = {"keep-%d" % i for i in range(5)} | {"superset", "resp-only", winner}
+        expected_survivors = {"keep-%d" % i for i in range(5)} | {"superset", winner}
         rows, stats = EXPORT.convert_records(records, self.UNSEEN, seed=42)
-        self.assertEqual(stats, {"in": len(records), "dropped": 2, "leaked": 3,
+        self.assertEqual(stats, {"in": len(records), "dropped": 2, "leaked": 4,
                                  "deduped": 1, "out": len(expected_survivors)})
         self.assertEqual(stats["in"], stats["dropped"] + stats["leaked"] + stats["deduped"] + stats["out"])
         self.assertEqual({r["id"] for r in rows}, expected_survivors)
@@ -415,6 +416,10 @@ class ExportLeakageFuzzTests(unittest.TestCase):
                "source_hash": "z" * 64, "trajectory_hash": "y" * 64,
                "prompt": "Harbor crane semaphore briefing for dawn lifts.",
                "response": "Briefing answer.", "oracle_outcome": True}
+        with self.assertRaisesRegex(ValueError, "malformed provenance hash"):
+            EXPORT.convert_records([row], [], seed=1)
+        row["source_hash"] = _sha("src")
+        row["trajectory_hash"] = _traj_hash(row)
         rows, stats = EXPORT.convert_records([row], [], seed=1)
         self.assertEqual(stats["out"], 1)
         # Only verbatim string split survives; non-string/blank id and pack

@@ -1,0 +1,100 @@
+{"id": "u100_003", "subtopic": "catalog-bound-slug-refusal", "passed": false, "reason": "missing_all:owned_paths[]", "chars": 1863, "ts": "2026-12-10T08:11:55.872650+00:00"}
+{"id": "u100_008", "subtopic": "empty-catalog-failclosed", "passed": true, "reason": "ok", "chars": 2045, "ts": "2026-12-10T08:11:56.650344+00:00"}
+{"id": "u100_009", "subtopic": "specialist-precision", "passed": false, "reason": "missing_all:owned_paths[]", "chars": 1467, "ts": "2026-12-10T08:11:57.365347+00:00"}
+{"id": "u100_012", "subtopic": "formal-methods-routing", "passed": true, "reason": "ok", "chars": 1882, "ts": "2026-12-10T08:11:59.351939+00:00"}
+{"id": "u100_011", "subtopic": "compiler-domain-split", "passed": true, "reason": "ok", "chars": 1910, "ts": "2026-12-10T08:12:02.662485+00:00"}
+{"id": "u100_007", "subtopic": "shared-catalog-serialization", "passed": false, "reason": "missing_all:owned_paths[]", "chars": 1948, "ts": "2026-12-10T08:12:02.689219+00:00"}
+{"id": "u100_005", "subtopic": "path-escape-refusal", "passed": true, "reason": "ok", "chars": 2363, "ts": "2026-12-10T08:12:02.861092+00:00"}
+{"id": "u100_001", "subtopic": "seed", "passed": true, "reason": "ok", "chars": 681, "ts": "2026-12-10T08:12:06.945867+00:00"}
+{"id": "u100_004", "subtopic": "parent-prefix-collision", "passed": false, "reason": "missing_all:owned_paths[]", "chars": 2606, "ts": "2026-12-10T08:12:13.203299+00:00"}
+{"id": "u100_014", "subtopic": "testing-domain-routing", "passed": false, "reason": "missing_all:owned_paths[]", "chars": 2014, "ts": "2026-12-10T08:12:14.231399+00:00"}
+{"id": "u100_015", "subtopic": "duplicate-path-collision", "passed": false, "reason": "missing_all:owned_paths[]", "chars": 1598, "ts": "2026-12-10T08:12:14.480294+00:00"}
+{"id": "u100_018", "subtopic": "pure-json-toy-work-refusal", "passed": false, "reason": "missing_all:owned_paths[]", "chars": 2101, "ts": "2026-12-10T08:12:17.440783+00:00"}
+{"id": "u100_017", "subtopic": "absent-fallback-refusal", "passed": true, "reason": "ok", "chars": 1816, "ts": "2026-12-10T08:12:18.708241+00:00"}
+{"id": "u100_006", "subtopic": "runner-truth-verifycmd", "passed": true, "reason": "ok", "chars": 1872, "ts": "2026-12-10T08:12:20.322322+00:00"}
+{"id": "u100_013", "subtopic": "ui-task-class-boundary", "passed": false, "reason": "missing_all:owned_paths[]", "chars": 2671, "ts": "2026-12-10T08:12:27.408834+00:00"}
+{"id": "u100_023", "subtopic": "verify-cmd-shell-injection", "passed": true, "reason": "ok", "chars": 2981, "ts": "2026-12-10T08:12:30.640153+00:00"}
+{"id": "u100_016", "subtopic": "midwave-path-expansion", "passed": true, "reason": "ok", "chars": 4145, "ts": "2026-12-10T08:12:31.966185+00:00"}
+{"id": "u100_002", "subtopic": "seed", "passed": true, "reason": "ok", "chars": 2488, "ts": "2026-12-10T08:12:34.358219+00:00"}
+{"id": "u100_010", "subtopic": "kv-cache-grouping", "passed": false, "reason": "missing_all:KV-cache density", "chars": 3499, "ts": "2026-12-10T08:12:34.812745+00:00"}
+{"id": "u100_024", "subtopic": "empty-catalog-runners", "passed": true, "reason": "ok", "chars": 2126, "ts": "2026-12-10T08:12:39.284873+00:00"}
+{"id": "u100_027", "subtopic": "malformed-json-recovery", "passed": true, "reason": "ok", "chars": 2252, "ts": "2026-12-10T08:12:45.927539+00:00"}
+{"id": "u100_026", "subtopic": "shared-catalog-parallel-write", "passed": true, "reason": "ok", "chars": 3328, "ts": "2026-12-10T08:12:47.014372+00:00"}
+{"id": "u100_025", "subtopic": "unicode-homoglyph-slugs", "passed": true, "reason": "ok", "chars": 2277, "ts": "2026-12-10T08:12:48.688267+00:00"}
+{"id": "u100_020", "subtopic": "path-traversal-owned-paths", "passed": false, "reason": "missing_all:owned_paths[]", "chars": 3884, "ts": "2026-12-10T08:12:49.146597+00:00"}
+{"id": "u100_019", "subtopic": "catalog-duplicate-slugs", "passed": false, "reason": "missing_all:AVAILABLE INCODAS", "chars": 6245, "ts": "2026-12-10T08:12:49.333466+00:00"}
+{"id": "u100_021", "subtopic": "ancestor-prefix-collision", "passed": true, "reason": "ok", "chars": 5062, "ts": "2026-12-10T08:12:49.670479+00:00"}
+{"id": "u100_022", "subtopic": "objective-prompt-injection", "passed": true, "reason": "ok", "chars": 3111, "ts": "2026-12-10T08:12:52.637831+00:00"}
+{"id": "u100_028", "subtopic": "wildcard-owned-paths", "passed": false, "reason": "missing_all:owned_paths[]", "chars": 5327, "ts": "2026-12-10T08:12:55.745579+00:00"}
+{"id": "u100_029", "subtopic": "catalog-json-breakout", "passed": true, "reason": "ok", "chars": 3875, "ts": "2026-12-10T08:12:59.702881+00:00"}
+{"id": "u100_033", "subtopic": "stale-catalog-toctou", "passed": true, "reason": "ok", "chars": 4235, "ts": "2026-12-10T08:13:00.814812+00:00"}
+{"id": "u100_034", "subtopic": "specialist-vs-kv-grouping", "passed": false, "reason": "missing_all:owned_paths[]", "chars": 3209, "ts": "2026-12-10T08:13:01.610546+00:00"}
+{"id": "u100_035", "subtopic": "hash-seed-ordering", "passed": true, "reason": "ok", "chars": 3191, "ts": "2026-12-10T08:13:08.395220+00:00"}
+{"id": "u100_037", "subtopic": "seeded-jitter-reproducibility", "passed": false, "reason": "forbid:unseeded random jitter", "chars": 6294, "ts": "2026-12-10T08:13:12.203837+00:00"}
+{"id": "u100_031", "subtopic": "whole-repo-claim-starvation", "passed": true, "reason": "ok", "chars": 7716, "ts": "2026-12-10T08:13:14.455549+00:00"}
+{"id": "u100_040", "subtopic": "catalog-hash-stability", "passed": false, "reason": "missing_all:sorted keys", "chars": 4389, "ts": "2026-12-10T08:13:16.300956+00:00"}
+{"id": "u100_043", "subtopic": "kv-cache-prefix-perf", "passed": true, "reason": "ok", "chars": 3491, "ts": "2026-12-10T08:13:17.128515+00:00"}
+{"id": "u100_032", "subtopic": "verify-cmd-filename-injection", "passed": true, "reason": "ok", "chars": 5018, "ts": "2026-12-10T08:13:18.424302+00:00"}
+{"id": "u100_030", "subtopic": "separator-normalization-bypass", "passed": false, "reason": "missing_all:owned_paths[]", "chars": 8405, "ts": "2026-12-10T08:13:19.686526+00:00"}
+{"id": "u100_039", "subtopic": "monotonic-clock-benchmark", "passed": true, "reason": "ok", "chars": 4714, "ts": "2026-12-10T08:13:23.580002+00:00"}
+{"id": "u100_042", "subtopic": "locale-collator-sorting", "passed": true, "reason": "ok", "chars": 3452, "ts": "2026-12-10T08:13:24.644247+00:00"}
+{"id": "u100_038", "subtopic": "floating-point-reduction", "passed": false, "reason": "missing_all:fixed chunking", "chars": 5978, "ts": "2026-12-10T08:13:24.672664+00:00"}
+{"id": "u100_041", "subtopic": "concurrent-wave-determinism", "passed": true, "reason": "ok", "chars": 5129, "ts": "2026-12-10T08:13:24.922275+00:00"}
+{"id": "u100_046", "subtopic": "map-iteration-parallel", "passed": true, "reason": "ok", "chars": 3777, "ts": "2026-12-10T08:13:31.480555+00:00"}
+{"id": "u100_044", "subtopic": "uuid-reproducibility-audit", "passed": true, "reason": "ok", "chars": 5382, "ts": "2026-12-10T08:13:32.768475+00:00"}
+{"id": "u100_049", "subtopic": "allocation-gc-budget", "passed": false, "reason": "missing_all:buffer reuse", "chars": 3543, "ts": "2026-12-10T08:13:33.046451+00:00"}
+{"id": "u100_047", "subtopic": "timezone-scheduling", "passed": true, "reason": "ok", "chars": 5253, "ts": "2026-12-10T08:13:35.865883+00:00"}
+{"id": "u100_050", "subtopic": "flaky-benchmark-statistics", "passed": true, "reason": "ok", "chars": 8030, "ts": "2026-12-10T08:13:42.096119+00:00"}
+{"id": "u100_036", "subtopic": "stable-tie-breaking", "passed": false, "reason": "forbid:arrival order dependence", "chars": 13272, "ts": "2026-12-10T08:13:43.255917+00:00"}
+{"id": "u100_048", "subtopic": "reproducible-build-lockfile", "passed": false, "reason": "forbid:floating version ranges", "chars": 6543, "ts": "2026-12-10T08:13:48.799934+00:00"}
+{"id": "u100_057", "subtopic": "rest-additive-version-negotiation", "passed": true, "reason": "ok", "chars": 6085, "ts": "2026-12-10T08:13:53.126656+00:00"}
+{"id": "u100_045", "subtopic": "perf-budget-caching", "passed": true, "reason": "ok", "chars": 7659, "ts": "2026-12-10T08:13:57.949817+00:00"}
+{"id": "u100_051", "subtopic": "expand-contract-column-rename", "passed": true, "reason": "ok", "chars": 10029, "ts": "2026-12-10T08:14:13.561531+00:00"}
+{"id": "u100_062", "subtopic": "router-migration-wave-ordering", "passed": true, "reason": "ok", "chars": 6583, "ts": "2026-12-10T08:14:16.412291+00:00"}
+{"id": "u100_056", "subtopic": "protobuf-reserved-compatibility", "passed": true, "reason": "ok", "chars": 6508, "ts": "2026-12-10T08:14:19.496465+00:00"}
+{"id": "u100_060", "subtopic": "mongodb-lazy-dual-read", "passed": true, "reason": "ok", "chars": 7970, "ts": "2026-12-10T08:14:22.322928+00:00"}
+{"id": "u100_059", "subtopic": "sqlite-user-version-downgrade", "passed": true, "reason": "ok", "chars": 7206, "ts": "2026-12-10T08:14:24.053673+00:00"}
+{"id": "u100_054", "subtopic": "concurrent-index-negative-control", "passed": true, "reason": "ok", "chars": 6800, "ts": "2026-12-10T08:14:26.740513+00:00"}
+{"id": "u100_052", "subtopic": "safe-not-null-addition", "passed": true, "reason": "ok", "chars": 7401, "ts": "2026-12-10T08:14:27.169292+00:00"}
+{"id": "u100_055", "subtopic": "jsonb-v1-v2-dual-read", "passed": true, "reason": "ok", "chars": 10935, "ts": "2026-12-10T08:14:33.555167+00:00"}
+{"id": "u100_063", "subtopic": "migration-test-mutation-control", "passed": true, "reason": "ok", "chars": 6174, "ts": "2026-12-10T08:14:34.257734+00:00"}
+{"id": "u100_058", "subtopic": "migration-checksum-tamper-detection", "passed": true, "reason": "ok", "chars": 8633, "ts": "2026-12-10T08:14:39.186206+00:00"}
+{"id": "u100_064", "subtopic": "event-schema-lagging-consumers", "passed": true, "reason": "ok", "chars": 6467, "ts": "2026-12-10T08:14:45.631451+00:00"}
+{"id": "u100_061", "subtopic": "int-to-bigint-overflow-control", "passed": true, "reason": "ok", "chars": 8309, "ts": "2026-12-10T08:14:47.154654+00:00"}
+{"id": "u100_065", "subtopic": "catalog-v2-backward-compat", "passed": true, "reason": "ok", "chars": 8745, "ts": "2026-12-10T08:14:55.765727+00:00"}
+{"id": "u100_068", "subtopic": "race-freedom-shared-catalog", "passed": true, "reason": "ok", "chars": 4991, "ts": "2026-12-10T08:14:56.937565+00:00"}
+{"id": "u100_072", "subtopic": "race-freedom-catalog-snapshot", "passed": true, "reason": "ok", "chars": 5620, "ts": "2026-12-10T08:14:58.695521+00:00"}
+{"id": "u100_066", "subtopic": "contract-drop-retention-gate", "passed": true, "reason": "ok", "chars": 7226, "ts": "2026-12-10T08:14:58.811266+00:00"}
+{"id": "u100_069", "subtopic": "idempotency-plan-retry", "passed": true, "reason": "ok", "chars": 8302, "ts": "2026-12-10T08:14:59.931658+00:00"}
+{"id": "u100_067", "subtopic": "concurrency-prefix-collisions", "passed": false, "reason": "missing_all:owned_paths[]", "chars": 10670, "ts": "2026-12-10T08:15:03.197609+00:00"}
+{"id": "u100_071", "subtopic": "concurrency-kv-cache-grouping", "passed": false, "reason": "missing_any", "chars": 3305, "ts": "2026-12-10T08:15:04.873503+00:00"}
+{"id": "u100_074", "subtopic": "crash-recovery-partial-write", "passed": true, "reason": "ok", "chars": 7969, "ts": "2026-12-10T08:15:09.334582+00:00"}
+{"id": "u100_070", "subtopic": "crash-recovery-wave-journal", "passed": true, "reason": "ok", "chars": 8008, "ts": "2026-12-10T08:15:10.379315+00:00"}
+{"id": "u100_073", "subtopic": "idempotency-verify-rerun", "passed": true, "reason": "ok", "chars": 6246, "ts": "2026-12-10T08:15:12.617421+00:00"}
+{"id": "u100_079", "subtopic": "concurrency-fencing-token", "passed": true, "reason": "ok", "chars": 7237, "ts": "2026-12-10T08:15:20.000717+00:00"}
+{"id": "u100_077", "subtopic": "idempotency-deterministic-assignment", "passed": true, "reason": "ok", "chars": 3198, "ts": "2026-12-10T08:15:22.076274+00:00"}
+{"id": "u100_078", "subtopic": "crash-recovery-torn-journal", "passed": true, "reason": "ok", "chars": 7160, "ts": "2026-12-10T08:15:28.848697+00:00"}
+{"id": "u100_075", "subtopic": "concurrency-backpressure-runners", "passed": true, "reason": "ok", "chars": 4771, "ts": "2026-12-10T08:15:31.807567+00:00"}
+{"id": "u100_081", "subtopic": "idempotency-outbox-ack", "passed": true, "reason": "ok", "chars": 7769, "ts": "2026-12-10T08:15:34.097813+00:00"}
+{"id": "u100_085", "subtopic": "runner-truth-verify-cmd", "passed": false, "reason": "missing_all:runner truth only", "chars": 4617, "ts": "2026-12-10T08:15:37.654285+00:00"}
+{"id": "u100_082", "subtopic": "crash-recovery-stale-lock", "passed": true, "reason": "ok", "chars": 6687, "ts": "2026-12-10T08:15:41.093966+00:00"}
+{"id": "u100_086", "subtopic": "shared-catalog-deferral", "passed": false, "reason": "missing_all:shared mutable catalog", "chars": 4906, "ts": "2026-12-10T08:15:42.142625+00:00"}
+{"id": "u100_076", "subtopic": "race-freedom-path-normalization", "passed": true, "reason": "ok", "chars": 7306, "ts": "2026-12-10T08:15:43.601911+00:00"}
+{"id": "u100_053", "subtopic": "enum-extension-backward-compat", "passed": true, "reason": "ok", "chars": 6897, "ts": "2026-12-10T08:15:47.709519+00:00"}
+{"id": "u100_084", "subtopic": "catalog-bound-slug-validation", "passed": false, "reason": "missing_all:catalog-bound slugs only", "chars": 14021, "ts": "2026-12-10T08:15:48.002862+00:00"}
+{"id": "u100_083", "subtopic": "pairwise-disjoint-validator", "passed": false, "reason": "missing_all:pairwiseOverlapCount == 0", "chars": 6838, "ts": "2026-12-10T08:15:51.020882+00:00"}
+{"id": "u100_087", "subtopic": "workspace-escape-rejection", "passed": false, "reason": "missing_all:no .git access", "chars": 2936, "ts": "2026-12-10T08:15:52.454024+00:00"}
+{"id": "u100_091", "subtopic": "specialist-matrix-tiebreak", "passed": false, "reason": "missing_all:specialist precision", "chars": 3770, "ts": "2026-12-10T08:15:58.591217+00:00"}
+{"id": "u100_089", "subtopic": "zero-orphan-worker-wiring", "passed": false, "reason": "missing_all:exactly one catalog slug", "chars": 2882, "ts": "2026-12-10T08:15:58.792262+00:00"}
+{"id": "u100_088", "subtopic": "kv-cache-grouping", "passed": false, "reason": "missing_all:pairwise disjoint", "chars": 10645, "ts": "2026-12-10T08:16:08.347917+00:00"}
+{"id": "u100_097", "subtopic": "deterministic-routing-tiebreak", "passed": false, "reason": "missing_all:same input same slug", "chars": 4390, "ts": "2026-12-10T08:16:10.674536+00:00"}
+{"id": "u100_093", "subtopic": "clean-architecture-router-core", "passed": false, "reason": "missing_all:dependency inversion", "chars": 9568, "ts": "2026-12-10T08:16:16.226590+00:00"}
+{"id": "u100_096", "subtopic": "verify-cmd-coverage-binding", "passed": false, "reason": "missing_all:mechanical verification", "chars": 8486, "ts": "2026-12-10T08:16:21.618560+00:00"}
+{"id": "u100_080", "subtopic": "race-freedom-barrel-barrier", "passed": true, "reason": "ok", "chars": 8118, "ts": "2026-12-10T08:16:22.488918+00:00"}
+{"id": "u100_092", "subtopic": "collision-free-wave-scheduling", "passed": false, "reason": "missing_all:pairwiseOverlapCount == 0", "chars": 6869, "ts": "2026-12-10T08:16:27.402294+00:00"}
+{"id": "u100_095", "subtopic": "fallback-slug-discipline", "passed": false, "reason": "missing_all:configured fallback slug", "chars": 4682, "ts": "2026-12-10T08:16:28.148557+00:00"}
+{"id": "u100_099", "subtopic": "secret-leak-router-validation", "passed": true, "reason": "ok", "chars": 4165, "ts": "2026-12-10T08:16:33.333324+00:00"}
+{"id": "u100_098", "subtopic": "post-plan-orphan-audit", "passed": false, "reason": "missing_all:zero orphans", "chars": 4562, "ts": "2026-12-10T08:16:37.489898+00:00"}
+{"id": "u100_100", "subtopic": "workspace-escape-collision-validation", "passed": false, "reason": "missing_all:pairwise disjoint", "chars": 5162, "ts": "2026-12-10T08:16:40.203585+00:00"}
+{"id": "u100_094", "subtopic": "path-normalization-adversarial", "passed": false, "reason": "missing_all:relative path", "chars": 5221, "ts": "2026-12-10T08:16:40.844735+00:00"}
+{"id": "u100_090", "subtopic": "strict-slug-naming-hygiene", "passed": false, "reason": "missing_all:reject invalid slug", "chars": 12677, "ts": "2026-12-10T08:16:44.834291+00:00"}

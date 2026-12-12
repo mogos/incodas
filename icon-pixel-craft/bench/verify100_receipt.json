@@ -1,0 +1,17 @@
+{
+  "slug": "icon-pixel-craft",
+  "total_tested": 100,
+  "passed": 64,
+  "failed": 36,
+  "pass_rate": 0.64,
+  "pass_rate_pct": 64.0,
+  "effort": "max",
+  "ts": "2026-12-10T03:54:24.761701+00:00",
+  "receipt_sha256": "7436a115d882344cb1c7707c",
+  "pack_sha256": "e96fcab9cac2c48556753e65f83204fc1c75745db4e1693b631edd1a7b622046",
+  "tasks_sha256": "1f11ddec8bf7875d696851a788f68db342fa7a11f3ed4aa3df9c7cd4e6cb30d8",
+  "results_sha256": "24c792974aa8be32d653d8a737c13810425c6d7805fb3b376b5ea0c58139773b",
+  "binding_method": "historical_snapshot",
+  "pack_source_commit": "d09c95c337f5783009f0ce6ba33c161c0113ea56",
+  "legacy_receipt_file_sha256": "77fb8bd7332f25a52e1c7c62b467682406d406514de6abb1a38b56406f1671f5"
+}

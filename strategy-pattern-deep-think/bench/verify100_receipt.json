@@ -1,0 +1,18 @@
+{
+  "slug": "strategy-pattern-deep-think",
+  "total_tested": 100,
+  "passed": 80,
+  "failed": 20,
+  "upstream_content_filter_count": 3,
+  "pass_rate": 0.8,
+  "pass_rate_pct": 80.0,
+  "effort": "max",
+  "ts": "2026-12-10T05:50:52.244068+00:00",
+  "receipt_sha256": "7436a115d882344cb1c7707c",
+  "pack_sha256": "486f7f08ab7cd3967ad3c654e5e49649a3043d27ada4ddb0a9922a2941794d2a",
+  "tasks_sha256": "7aff0f3a6d56d9796d647daecb3c3699520e97f99cf34bac990358ee53e5e016",
+  "results_sha256": "4122cd912c28d6d9b3ee51011dba3da80840ecab871063c6309523be089cf352",
+  "binding_method": "historical_snapshot",
+  "pack_source_commit": "29d4090805cea58e9c358e52c728c969d3f4fbd1",
+  "legacy_receipt_file_sha256": "cdb86beb118f7ef41f565510328801ba019b6044d1b6621716c6c74c616a0385"
+}

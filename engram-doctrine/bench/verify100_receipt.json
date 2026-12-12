@@ -1,0 +1,18 @@
+{
+  "slug": "engram-doctrine",
+  "total_tested": 100,
+  "passed": 53,
+  "failed": 47,
+  "upstream_content_filter_count": 0,
+  "pass_rate": 0.53,
+  "pass_rate_pct": 53.0,
+  "effort": "max",
+  "ts": "2026-12-10T13:17:47.532806+00:00",
+  "receipt_sha256": "7436a115d882344cb1c7707c",
+  "pack_sha256": "e8ee917ea444836018aa5b42a5f4b99d3c4ef51525a734b9ce3bdff53d742b1d",
+  "tasks_sha256": "9c2780cee36d1577c31ba8fe16a21560d0bb03e94ebf9be5e75c094bb1c9760e",
+  "results_sha256": "39343ccece94b6e476e1512b86486fa0f949c2d5f3f7b0ff5668083ce046dde6",
+  "binding_method": "historical_snapshot",
+  "pack_source_commit": "e318a0c3a8207c4ebdbdcda02d8995b3d4a91b43",
+  "legacy_receipt_file_sha256": "a2bc4000d0c4586b58465cdda2b2f897ec66768b8af14b4500c27dc3128765d6"
+}

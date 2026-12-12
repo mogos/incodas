@@ -1,6 +1,6 @@
 # SiDoRA Scripts
 
-This directory holds the two operational scripts for `mogos.sidora/1`, the
+This directory holds the operational scripts for `mogos.sidora/1`, the
 weight-space adaptation format paired 1:1 with the context-space InCoDa packs.
 See `SPEC.md` in this directory for the format specification. This README is
 only about running the scripts: their inputs, outputs, command-line flags,
@@ -30,7 +30,7 @@ it only generates against them for evaluation.
 
 ### Purpose
 
-Compile one `<slug>.train.jsonl` corpus per pack from exactly two sources:
+Compile one `<slug>.train.jsonl` corpus per eligible pack from exactly two sources:
 
 1. Distilled rules, skills, tools, and exemplars from the pack's `layers/`
    directory (`*.md` files), or from `INCODA.md` when there is no `layers/`
@@ -118,7 +118,7 @@ datetime). No GPU, no network, no third-party packages.
 
 ```bash
 python3 sidora/build_sft_corpus.py --help
-python3 sidora/build_sft_corpus.py --out-dir /tmp/sidora-corpus-smoke
+python3 sidora/build_sft_corpus.py --out-dir sidora/corpus
 ```
 
 The second command reads the real packs and writes only to the directory
@@ -155,18 +155,24 @@ counted in `leaked_blocked`.
 
 ### Purpose
 
-Two modes:
+Use `--preflight-only` on CPU to validate a training request and print
+one plan digest per eligible pack. The check loads neither models nor GPU
+libraries and writes no adapters or scores. All messages are compared with
+all `*/bench/unseen*.jsonl` prompts and references and optional
+`sealed_holdouts_text.jsonl` at the root. The check uses Unicode NFKC,
+case folding, collapsed whitespace and exact windows of 13 ASCII alphanumeric
+tokens. A missing or mismatched pack hash stops the run.
 
-1. GPU mode (default): for each resolved slug, evaluate the base model
-   (adapter off) on `bench/unseen.jsonl`, train a SiDoRA adapter on the
-   matching `<slug>.train.jsonl` corpus file, evaluate again with the
-   adapter on, and write the adapter plus a per-slug receipt. The mechanical
-   oracle is `tools/incodafab.py:run_oracle`, imported from the repository's
-   `tools/` directory next to the pack roots.
-2. `--scoreboard-only` mode (CPU-safe): skip training entirely, optionally
-   re-score saved raw responses (`--rescore-local`), then aggregate the
-   Ember baseline receipts and any completed SiDoRA receipts into
-   `sidora/SCOREBOARD-1V1.json`.
+GPU mode scores the base, trains a fresh adapter, then scores the adapter
+with and without the pack instructions. All three arms use the same tasks,
+order and mechanical oracles. `--scoreboard-only` aggregates saved results.
+The scoreboard marks prompt-only packs as `not_eligible`.
+
+For teacher data, `build_teacher_corpus_v2.py` selects eligible packs.
+Pass `--root .` to `export_teacher_sft.py` to include all public holdouts.
+Use `prepare_sidora_v2_config.py --exact-byte-hashes` to bind the input card
+and stats manifest to their original bytes. Config generation accepts
+`min_steps=0` only.
 
 ### Inputs
 
@@ -192,14 +198,14 @@ Two modes:
   `"<passed>/<total>"` strings, Wilson 95% intervals in percent, `lift_pp`,
   `verdict` (`VERIFIED` only when the SiDoRA pass count strictly exceeds the
   base count, otherwise `CANDIDATE`), and per-task `base_details` /
-  `sidora_details` (id, passed, detail, raw response) in unseen file order.
+  `sidora_details` / `adapted_pack_details` in unseen file order.
 - Both modes rewrite `sidora/SCOREBOARD-1V1.json` (schema
-  `mogos.sidora-vs-incoda-scoreboard/1`) with `generated_at`, `seed`,
+  `mogos.sidora-vs-incoda-scoreboard/1`) with `scoreboard_sha256`, `seed`,
   `total_packs`, and a `matrix` row per slug in sorted manifest order, and
   print a `SIDORA_SCOREBOARD_WRITTEN` line. Missing receipts render as
   `pending` / `pending_gpu_run` placeholders rather than errors.
 - `--rescore-local` additionally rewrites changed saved receipts in place
-  (recomputed counts, Wilson intervals, lift, verdict, `rescored_local_at`)
+  (recomputed counts, Wilson intervals, lift, verdict and content digest)
   and prints `SIDORA_RESCORED_LOCAL updated=<n>`.
 - Exit codes: `0` on success; `2` when the GPU stack or CUDA is unavailable
   in GPU mode; argparse exits `2` on validation errors.
@@ -211,31 +217,28 @@ Every flag defined by the argument parser, with its default:
 | Flag | Type | Default | Effect |
 |---|---|---|---|
 | `--root` | path | Repository root (parent of this script's directory) | Pack tree root and scoreboard output anchor. |
-| `--corpus-dir` | path | `/data/tmp/emberfab/sidora-corpus` | Directory of `<slug>.train.jsonl` files. Must exist in GPU mode; point it at the `build_sft_corpus.py` output directory. |
+| `--corpus-dir` | path | `sidora/corpus` | Directory of `<slug>.train.jsonl` files. Must exist in GPU mode; point it at the `build_sft_corpus.py` output directory. |
 | `--base-model` | choice | `cpm5-15` | Short id used in output paths; one of `ink2mini`, `cpm5-15`. |
 | `--model-path` | string | `openbmb/MiniCPM5-15B-A2.5B` | Hub id or local path of the base model. Must be non-empty. |
-| `--slugs` | string | `all` | `all` discovers every `*/manifest.json` slug in sorted order; otherwise a comma-separated slug list. |
-| `--rank` | int | `16` | LoRA/DoRA rank; also sets `lora_alpha` to `rank * 2`. Must be at least 1. |
-| `--epochs` | int | `12` | Minimum training epochs; see effective-epoch rule below. Must be at least 1. |
-| `--min-steps` | int | `60` | Floor on optimizer steps; effective epochs can exceed `--epochs` to reach it. Must be at least 0. |
-| `--lr` | float | `3e-4` | AdamW learning rate (`weight_decay=0.01`). Must be positive. |
-| `--max-seq-len` | int | `4096` | Tokenization truncation length for training rows. Must be at least 1. |
-| `--max-new-tokens` | int | `4096` | Greedy generation cap when evaluating both arms. Must be at least 1. |
+| `--slugs` | string | `all` | `all` selects Core slugs in sorted order; otherwise a comma-separated slug list. |
+| `--rank` | int | `16` | LoRA/DoRA rank; also sets `lora_alpha` to `rank * 2`. Range 1 to 64. |
+| `--epochs` | int | `1` | Training cap in the range 1 to 3. |
+| `--min-steps` | int | `0` | A request above the epoch budget fails before model loading. |
+| `--lr` | float | `3e-4` | AdamW learning rate (`weight_decay=0.01`). Range (0, 0.001]. |
+| `--max-seq-len` | int | `4096` | Training length in the range 128 to 8192. |
+| `--max-new-tokens` | int | `4096` | Greedy generation cap for all arms in the range 1 to 8192. |
 | `--use-dora` | flag | `true` (on by default) | Request DoRA decomposition; falls back to plain LoRA per slug if DoRA construction fails. |
 | `--no-dora` | flag | off | Same destination as `--use-dora`; forces plain LoRA (`use_dora=False`). |
 | `--no-4bit` | flag | off | Load the base in BF16 instead of 4-bit NF4 (when the model has no prequantization config). |
-| `--resume` | flag | off | Skip a slug when its `EVAL-1V1-unseen.json` receipt already exists. |
+| `--resume` | flag | off | Skip only a validated three-arm receipt matching the exact plan. |
 | `--rescore-local` | flag | off | Re-run the local oracle over saved raw responses in existing receipts before (or instead of, with `--scoreboard-only`) training. |
+| `--preflight-only` | flag | off | Validate inputs on CPU and print the plan hashes. |
 | `--scoreboard-only` | flag | off | CPU-safe aggregation mode: no model load, no training. |
 | `--seed` | int | `0` | Validated (booleans rejected), recorded in receipts and the scoreboard, and used to seed the stdlib and torch RNGs (adapter init and dropout). |
 
-Training constants not exposed as flags: target modules
-`q_proj, k_proj, v_proj, o_proj`, `lora_dropout=0.05`, `bias="none"`,
-gradient clipping at norm `1.0`, an early stop when at least 20 steps are
-done and the mean epoch loss drops below `0.08`, and effective epochs of
-`max(--epochs, ceil(--min-steps / max(1, train_rows)))`. A VLM or
-conditional-generation architecture loads via the image-text-to-text class;
-other models load as causal LM.
+Training uses `q_proj, k_proj, v_proj, o_proj`, dropout 0.05, no bias
+and gradient clipping at norm 1.0. Training can stop early after 20 steps
+if the mean epoch loss falls below 0.08.
 
 ### Determinism contract
 
@@ -246,25 +249,21 @@ other models load as causal LM.
   The validated seed is recorded in every per-slug receipt and in the
   scoreboard, so a receipt always states which seed produced it.
 - Slug resolution is sorted or stable: `all` returns
-  `sorted(parent name for each */manifest.json)`. An explicit comma list is
+  Core slugs in sorted order. An explicit comma list is
   split on commas, stripped, empty entries dropped, and deduplicated in
   first-seen order (a companion `seen` set is used only for membership; the
   output list preserves first-seen order and never depends on set iteration).
 - Training rows are consumed in corpus file order for every epoch and are
-  never shuffled. Evaluation iterates unseen tasks in file order for both
-  arms, and generation is greedy (`do_sample=False`), so identical inputs
-  and seed reproduce identical ordering and outputs apart from the wall-clock
-  fields noted below.
+  never shuffled. Every arm consumes unseen tasks in the same order with
+  greedy decoding. Identical inputs pin the order. GPU results can vary
+  between hardware and runtime combinations.
 - The scoreboard matrix is built from `sorted(root.glob("*/manifest.json"))`,
   and re-scoring visits receipts in sorted glob order; detail lists keep
   their stored order. Tie-breaking is explicit: `verdict` is `VERIFIED` only
   on a strict pass-count increase, and Wilson intervals use the fixed
   `z=1.96` formula rounded to 2 decimals.
-- No step relies on hash iteration order or wall-clock ordering. Note the
-  boundary of the guarantee, unlike `build_sft_corpus.py`: receipts and the
-  scoreboard embed wall-clock fields (`ts`, `generated_at`, measured
-  durations such as `train_s`), so their bytes vary run to run even though
-  ordering, counts, and tie-breaking are deterministic.
+- Receipts and scoreboards use canonical SHA-256 digests and atomic writes.
+  Serialization excludes wall-clock timestamps and durations.
 - Log and receipt text is sanitized: absolute repository paths become
   repo-relative, other absolute paths reduce to their basename, and error
   messages collapse to a single path-free line.
@@ -287,15 +286,12 @@ other models load as causal LM.
 ```bash
 python3 sidora/train_and_eval_1v1.py --help
 
-# CPU-safe smoke: aggregate existing receipts in a scratch root.
-mkdir -p /tmp/sidora-scoreboard-smoke
-python3 sidora/train_and_eval_1v1.py --scoreboard-only --root /tmp/sidora-scoreboard-smoke
-
-# Full GPU run (after building the corpus, 1x RTX 4090/5090):
+# CPU checks on the public data
 python3 sidora/build_sft_corpus.py --out-dir sidora/corpus
-python3 sidora/train_and_eval_1v1.py \
-  --base-model cpm5-15 --model-path openbmb/MiniCPM5-15B-A2.5B \
-  --corpus-dir sidora/corpus --slugs all --epochs 5 --rank 16 --use-dora --resume
+python3 sidora/train_and_eval_1v1.py --preflight-only --base-model cpm5-15
+python3 sidora/train_and_eval_1v1.py --preflight-only --base-model ink2mini \
+  --model-path thinkingmachines/Inkling-2-Mini
+python3 sidora/train_and_eval_1v1.py --scoreboard-only
 ```
 
 ### Common failure modes
@@ -313,10 +309,8 @@ python3 sidora/train_and_eval_1v1.py \
 - Missing `tools/incodafab.py`: GPU mode and `--rescore-local` fail with a
   clear `RuntimeError`; `--help` and plain `--scoreboard-only` still work
   because the import is guarded.
-- Per-slug skips (not failures): a slug is skipped with a log line when its
-  train file or `bench/unseen.jsonl` is missing, or, with `--resume`, when
-  its receipt already exists. A run can therefore exit `0` having trained
-  fewer slugs than `--slugs` requested; check the `[i/n]` log lines.
+- Missing or empty train and unseen files, bad instructions and stale
+  resume receipts abort the run. Review the failing pack before retrying.
 - DoRA unavailable on a given base model: training falls back to plain LoRA
   for that slug and the receipt records `decomposition: "lora"`.
 - Model load problems (unknown hub id, no network for an uncached hub id,

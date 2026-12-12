@@ -8,22 +8,24 @@ An InCoDa compiles 5 modular layers (`00-persona.md` -> `01-rules.md` -> `02-ski
 
 See [SPEC.md](SPEC.md) for the complete `mogos.incoda/2.1` specification and [docs/audits/carbon-high-audit-v2.md](docs/audits/carbon-high-audit-v2.md) for the independent Carbon High audit.
 
-## Registry Status (verified)
+## Registry checks
 
-Pack discovery is dynamic: the validator scans top-level directories that contain a `manifest.json` (skipping `tools/`, `docs/`, `_star/`, `sidora/`, `evals/`, dot directories, and other entries in the tool's skip list). Do not hardcode the pack count in tests or docs; the count below is the discovered count at this revision.
+Run `bash gate.sh` for dynamic pack discovery, layer compilation, catalog
+consistency and tests. At this revision 46 packs validate. The 26 with
+`sidora_eligible: true` supply training data. The remaining 20 are prompt-only.
+See [SiDoRA](sidora/README.md) for a CPU check of both target families.
 
-`python3 tools/incodafab.py validate` exits 0. At this revision its output is:
+When `bench/verify100_receipt.json` exists, `tools/incodafab.py validate`
+checks SHA-256 over the exact bytes of `INCODA.md`, `bench/unseen_100.jsonl`
+and `bench/verify100_results.jsonl`. Each set needs 100 distinct normalized
+prompts, 100 distinct matching IDs and boolean outcomes that reproduce the
+counts and rates. A missing optional receipt provides no verification score.
 
-```text
-VALIDATED 28 Incoda packs cleanly (28 5-layer compiled, 0 errors, all <= 15000 tok)
-```
-
-The counts in that line are validator output at this revision, not a hardcoded invariant for tests or docs: derive the live count from `python3 tools/incodafab.py validate` (dynamic discovery of top-level dirs with `manifest.json`) whenever packs change.
-
-- Every pack discovered at this revision carries a `layers/` directory with the 5 required layers (`00-persona.md` through `04-exemplars.md`), a compiled `INCODA.md`, and validates cleanly.
-- `sql-clickhouse-telemetry` and `star-unified-design` are now 5-layer compiled packs: each has the full `layers/` directory and a compiled `INCODA.md`, and both are counted in the validator's 5-layer compiled total above. Neither is a legacy monolithic pack anymore.
-- The stale **27-pack** status predates dynamic discovery of `incoda-router` (Star Fleet Captain InCoDa Router, tier `standard`, 5-layer). Treat the validator's discovered count as the registry truth, not any fixed number quoted in older docs.
-- `CATALOG.json` regeneration is deferred to a single follow-up wave (see "Star Fleet Captain Routing" below): parallel workers must not edit the shared catalog concurrently. When packs or hashes change, one follow-up worker syncs `CATALOG.json` after leaf pack files settle, and `bash gate.sh` (which runs `validate --check-catalog`) verifies the result.
+A `historical_snapshot` preserves prior task and result bytes. Its
+`pack_source_commit` identifies matching compiled bytes present before the
+recorded run. The three file hashes were added retrospectively. The original
+short `receipt_sha256` covered only the ordered task IDs. The historical
+scores do not establish a fresh run or prove the exact inputs used at run time.
 
 ### Upgraded packs
 
@@ -115,7 +117,7 @@ bash _star/star-incoda.sh --incoda kernel-unizero-staros-mindos -- -p "<prompt>"
 python3 tools/incodafab.py validate
 
 # Same, with an explicit root, a minimum pack count, and a CATALOG.json sync check
-python3 tools/incodafab.py validate --root . --min-packs 10 --check-catalog
+python3 tools/incodafab.py validate --root . --min-packs 46 --check-catalog
 
 # Full mechanical gate: validate --check-catalog, repo-wide U+2014 em-dash scan, then unittests
 bash gate.sh
@@ -131,7 +133,7 @@ python3 tools/incodafab.py eval --slug <slug> --split unseen
 python3 tools/incodafab.py climb --slug <slug> --rounds 2
 ```
 
-Notes on the gate: `bash gate.sh` runs `python3 tools/incodafab.py validate --root "$ROOT" --min-packs 10 --check-catalog`, then scans the tree for the U+2014 em-dash byte sequence, then runs the unittest discovery below. It prints `INCODAS_GATE_PASS` on success. A plain `validate` without `--check-catalog` does not check `CATALOG.json` sync, so use the gate form for the full check.
+Notes on the gate: `bash gate.sh` runs `python3 tools/incodafab.py validate --root "$ROOT" --min-packs 46 --check-catalog`, then scans the tree for the U+2014 em-dash byte sequence, then runs the unittest discovery below. It prints `INCODAS_GATE_PASS` on success. A plain `validate` without `--check-catalog` does not check `CATALOG.json` sync, so use the gate form for the full check.
 
 ## Tests
 

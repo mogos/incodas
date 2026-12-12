@@ -1,0 +1,18 @@
+{
+  "slug": "systems-performance-profiling",
+  "total_tested": 100,
+  "passed": 72,
+  "failed": 28,
+  "upstream_content_filter_count": 2,
+  "pass_rate": 0.72,
+  "pass_rate_pct": 72.0,
+  "effort": "max",
+  "ts": "2026-12-10T06:29:45.616617+00:00",
+  "receipt_sha256": "7436a115d882344cb1c7707c",
+  "pack_sha256": "e77fcbcb13285923813c767c54f77bd7ce4b81d41fb94970f1ef2cfc123c95e1",
+  "tasks_sha256": "2e60a91bd0005fe77f172ad60bce70032aa4539ffa0c349f34d979ae95005091",
+  "results_sha256": "d825b902e847cb64015a8085c957449f0d0cdf432c09f4982dfd09f87c102225",
+  "binding_method": "historical_snapshot",
+  "pack_source_commit": "29d4090805cea58e9c358e52c728c969d3f4fbd1",
+  "legacy_receipt_file_sha256": "aee8ef577f98804235e20cd87c4e06402ee83190fba90c7704b081a70d8fcee9"
+}

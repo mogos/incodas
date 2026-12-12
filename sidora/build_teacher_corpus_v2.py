@@ -37,15 +37,22 @@ the ``trajectory_hash`` key itself, matching
 ``sidora/eval_teacher_corpus.py`` and ``evals/teacher_oracle_grader.py``.
 
 Leakage fence (per pack): unseen prompts from ``bench/unseen.jsonl``
-are hashed (normalized SHA-256) and trigram-indexed.  A candidate
-whose user prompt matches an unseen hash, whose prompt trigram
-Jaccard similarity against any unseen prompt is ``>= 0.70``, or whose
-assistant content contains a normalized unseen prompt is excluded
+are hashed (Unicode-normalized SHA-256), trigram-indexed, and indexed
+by exact 13-word contiguous windows.  A candidate whose user prompt
+matches an unseen hash, shares a 13-word window with any unseen
+prompt, whose prompt trigram Jaccard similarity against any unseen
+prompt is ``>= 0.70``, or whose assistant content contains a
+normalized unseen prompt or a 13-word unseen window is excluded
 from the output and counted as ``leaked_blocked`` (never emitted, not
 even in hashed form beyond its own row hashes).  Unseen records are
 never emitted as trajectories in any form.  Duplicate trajectory ids,
 duplicate normalized prompts, or duplicate trajectory hashes within a
 pack fail the build nonzero instead of being silently dropped.
+Packs whose manifest explicitly sets a training eligibility field to
+false are skipped; malformed or contradictory eligibility, duplicate
+bench ids, and contradictory dev receipt verdicts fail the build.
+Passing dev records without an oracle kind and oracle spec are never
+emitted with synthesized evidence.
 
 Determinism: packs, layer files, bench rows, and receipt results are
 consumed in sorted order; output rows are sorted by
@@ -70,6 +77,13 @@ import json
 import pathlib
 import re
 import sys
+import unicodedata
+
+if __package__:
+    from .holdout_index import HoldoutIndex
+else:
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    from holdout_index import HoldoutIndex
 
 
 def _repo_root() -> pathlib.Path:
@@ -86,6 +100,8 @@ SKIP_DIRS = {".git", "tools", "__pycache__", ".github", "docs", "_star", "sidora
 _SKIP_DIRS_CASEFOLD = frozenset(d.casefold() for d in SKIP_DIRS)
 
 JACCARD_REFUSAL_THRESHOLD = 0.70
+WINDOWS_SIZE = 13
+_TRAINING_ELIGIBILITY_KEYS = ("sidora_eligible", "eligible_for_training", "training_eligible", "eligible")
 TEACHER_SYSTEM_TEMPLATE = (
     "You are Ember+InCoDa, an oracle-verified teacher for the {slug} pack "
     "in the mogos/incodas repository. Follow the pack layers exactly, "
@@ -133,7 +149,37 @@ def compute_trajectory_hash(row: dict) -> str:
 
 
 def norm_prompt(prompt: str) -> str:
-    return re.sub(r"\s+", " ", prompt.strip().casefold())
+    normalized = unicodedata.normalize("NFKC", prompt).casefold()
+    normalized = unicodedata.normalize("NFKC", normalized)
+    return re.sub(r"\s+", " ", normalized.strip())
+
+
+def word_windows(text: str, size: int = WINDOWS_SIZE) -> set[tuple[str, ...]]:
+    words = norm_prompt(text).split()
+    if len(words) < size:
+        return set()
+    return {tuple(words[i : i + size]) for i in range(len(words) - size + 1)}
+
+
+def _word_set(text: str) -> set[str]:
+    return set(norm_prompt(text).split())
+
+
+def _manifest_training_eligible(manifest: dict, slug: str, root: pathlib.Path) -> bool:
+    values: set[bool] = set()
+    for key in _TRAINING_ELIGIBILITY_KEYS:
+        if key in manifest:
+            value = manifest[key]
+            if not isinstance(value, bool):
+                raise ValueError(
+                    f"manifest at {_safe_display(pathlib.Path(slug) / 'manifest.json', root)} "
+                    f"has non-boolean '{key}' eligibility"
+                )
+            values.add(value)
+    if len(values) > 1:
+        raise ValueError(f"manifest for pack {slug!r} has contradictory training eligibility")
+    return values.pop() if values else True
+
 
 
 def trigrams(text: str) -> set[str]:
@@ -180,6 +226,11 @@ def _scrub_paths(text: str, prefixes: tuple[str, ...]) -> str:
 
 
 def discover_packs(root: pathlib.Path) -> list[pathlib.Path]:
+    """Only eligible pack directories may produce training trajectories."""
+    return [p for p in _pack_directories(root) if _read_manifest_info(p, root)[1]]
+
+
+def _pack_directories(root: pathlib.Path) -> list[pathlib.Path]:
     """Discover pack dirs under root in deterministic sorted order.
 
     Mirrors tools/incodafab.py: only manifest-bearing top-level
@@ -223,6 +274,11 @@ def discover_packs(root: pathlib.Path) -> list[pathlib.Path]:
 
 
 def _read_manifest_slug(pack_dir: pathlib.Path, root: pathlib.Path) -> str:
+    _slug, _eligible = _read_manifest_info(pack_dir, root)
+    return _slug
+
+
+def _read_manifest_info(pack_dir: pathlib.Path, root: pathlib.Path) -> tuple[str, bool]:
     slug = pack_dir.name
     man_path = pack_dir / "manifest.json"
     try:
@@ -253,7 +309,18 @@ def _read_manifest_slug(pack_dir: pathlib.Path, root: pathlib.Path) -> str:
                 f"manifest slug {man_slug!r} does not match pack directory {slug!r} "
                 f"at {_safe_display(man_path, root)}"
             )
-    return slug
+    if "pack" in manifest:
+        man_pack = manifest.get("pack")
+        if not isinstance(man_pack, str) or not man_pack:
+            raise ValueError(
+                f"manifest at {_safe_display(man_path, root)} must define a non-empty string 'pack' when present"
+            )
+        if man_pack != slug:
+            raise ValueError(
+                f"manifest pack {man_pack!r} does not match pack directory {slug!r} "
+                f"at {_safe_display(man_path, root)}"
+            )
+    return slug, _manifest_training_eligible(manifest, slug, root)
 
 
 def load_bench_records(path: pathlib.Path, root: pathlib.Path) -> list[dict]:
@@ -301,6 +368,14 @@ def load_bench_records(path: pathlib.Path, root: pathlib.Path) -> list[dict]:
         if "oracle_spec" in row and not isinstance(row.get("oracle_spec"), dict):
             raise ValueError(f"expected an object oracle_spec at {loc}")
         records.append(row)
+    seen_ids: dict[str, int] = {}
+    for idx, rec in enumerate(records, 1):
+        rid = rec.get("id")
+        if rid in seen_ids:
+            raise ValueError(
+                f"duplicate trajectory_id {p.parent.parent.name}__{p.stem}__{rid} from duplicate bench id {rid!r} at {_safe_display(p, root)}:{idx} (first at line {seen_ids[rid]})"
+            )
+        seen_ids[rid] = idx
     return records
 
 
@@ -355,10 +430,12 @@ def _load_dev_receipt_outcomes(
 
     def result_sort_key(result: dict) -> tuple[str, int, str]:
         trial = result.get("trial", 0)
-        trial_key = trial if isinstance(trial, int) and not isinstance(trial, bool) else 0
-        return (str(result.get("id")), trial_key, canonical_json(result))
+        if type(trial) is not int or trial < 0:
+            raise ValueError(f"invalid trial at {_safe_display(receipt_path, root)}")
+        return (str(result.get("id")), trial, canonical_json(result))
 
     outcomes: dict[str, tuple[str, object, str]] = {}
+    seen_outcomes: dict[tuple[str, int], str] = {}
     for result in sorted(results, key=result_sort_key):
         rid = result.get("id")
         if not isinstance(rid, str) or not rid:
@@ -366,8 +443,6 @@ def _load_dev_receipt_outcomes(
                 f"expected entries with a non-empty string id in 'adapted.results' "
                 f"at {_safe_display(receipt_path, root)}"
             )
-        if rid in outcomes:
-            continue
         detail = result.get("detail", "")
         if not isinstance(detail, str):
             detail = canonical_json(detail)
@@ -377,24 +452,39 @@ def _load_dev_receipt_outcomes(
                 f"expected boolean 'infra_error' at {_safe_display(receipt_path, root)}"
             )
         if infra:
-            outcomes[rid] = ("infra_error", None, detail or "infra_error")
-            continue
-        if "passed" in result:
-            verdict_raw = result.get("passed")
-        elif "pass" in result:
-            verdict_raw = result.get("pass")
+            candidate = ("infra_error", None, detail or "infra_error")
         else:
+            has_passed = "passed" in result
+            has_pass = "pass" in result
+            if has_passed and has_pass and bool(result["passed"]) != bool(result["pass"]):
+                raise ValueError(
+                    f"contradictory passed/pass verdicts for id {rid!r} "
+                    f"at {_safe_display(receipt_path, root)}"
+                )
+            if has_passed:
+                verdict_raw = result.get("passed")
+            elif has_pass:
+                verdict_raw = result.get("pass")
+            else:
+                raise ValueError(
+                    f"expected boolean 'passed' or 'pass' verdict at {_safe_display(receipt_path, root)}"
+                )
+            if not isinstance(verdict_raw, bool):
+                raise ValueError(
+                    f"expected boolean 'passed' or 'pass' verdict at {_safe_display(receipt_path, root)}"
+                )
+            if verdict_raw:
+                candidate = ("passed", 1.0, detail or "passed")
+            else:
+                candidate = ("failed", 0.0, detail or "failed")
+        trial_key = (rid, result.get("trial", 0))
+        if seen_outcomes.setdefault(trial_key, candidate[0]) != candidate[0]:
             raise ValueError(
-                f"expected boolean 'passed' or 'pass' verdict at {_safe_display(receipt_path, root)}"
+                f"contradictory dev receipt verdicts for id {rid!r} "
+                f"at {_safe_display(receipt_path, root)}"
             )
-        if not isinstance(verdict_raw, bool):
-            raise ValueError(
-                f"expected boolean 'passed' or 'pass' verdict at {_safe_display(receipt_path, root)}"
-            )
-        if verdict_raw:
-            outcomes[rid] = ("passed", 1.0, detail or "passed")
-        else:
-            outcomes[rid] = ("failed", 0.0, detail or "failed")
+        # Sorted order admits only the first trial, even when it failed.
+        outcomes.setdefault(rid, candidate)
     return outcomes
 
 
@@ -440,21 +530,35 @@ def _layer_headings(body: str) -> list[str]:
 
 
 class _LeakageFence:
-    """Per-pack unseen fence: exact hash, trigram Jaccard, containment."""
+    """Per-pack unseen fence: hash, trigram Jaccard, containment, 13-word windows."""
 
-    def __init__(self, unseen_records: list[dict]) -> None:
+    def __init__(self, unseen_records: list[dict], extra_unseen_prompts: list[str] | None = None) -> None:
         self._hashes: set[str] = set()
         self._trigrams: list[set[str]] = []
         self._normalized: list[str] = []
-        for record in sorted(unseen_records, key=lambda r: (r["id"], canonical_json(r))):
+        self._windows: set[tuple[str, ...]] = set()
+        source_records = sorted(unseen_records, key=lambda r: (r["id"], canonical_json(r)))
+        self._source_hashes: set[str] = {source_hash(r) for r in source_records}
+        for record in source_records:
             normalized = norm_prompt(record["prompt"])
             self._hashes.add(sha256_text(normalized))
             self._trigrams.append(trigrams(record["prompt"]))
             self._normalized.append(normalized)
+            self._windows.update(word_windows(record["prompt"]))
+        for prompt in extra_unseen_prompts or []:
+            normalized = norm_prompt(prompt)
+            if not normalized:
+                continue
+            self._hashes.add(sha256_text(normalized))
+            self._trigrams.append(trigrams(prompt))
+            self._normalized.append(normalized)
+            self._windows.update(word_windows(prompt))
 
     def blocks(self, user_prompt: str, assistant_content: str = "") -> bool:
         normalized = norm_prompt(user_prompt)
         if sha256_text(normalized) in self._hashes:
+            return True
+        if word_windows(user_prompt) & self._windows:
             return True
         candidate_tris = trigrams(user_prompt)
         if any(
@@ -464,23 +568,43 @@ class _LeakageFence:
             return True
         if assistant_content:
             haystack = norm_prompt(assistant_content)
+            if word_windows(assistant_content) & self._windows:
+                return True
             for needle in self._normalized:
                 if needle and needle in haystack:
                     return True
         return False
 
+    def blocks_source(self, record: dict) -> bool:
+        return source_hash(record) in self._source_hashes
 
-def _check_duplicates(trajectories: list[dict]) -> None:
-    """Fail on duplicate trajectory id, prompt, or hash within a pack."""
+
+def _check_duplicates(trajectories: list[dict], global_scope: bool = False) -> None:
+    """Fail on duplicate trajectory id, prompt, or hash.
+
+    Prompt duplicates are scoped per pack by default. Global scope
+    additionally fails only when rows in different packs share both
+    the normalized prompt and the normalized assistant content;
+    per-pack prompt duplicates fail in either scope.
+    """
     by_id: dict[tuple[str, str], list[dict]] = {}
     by_prompt: dict[tuple[str, str], list[dict]] = {}
     by_hash: dict[str, list[dict]] = {}
+    by_global_pair: dict[tuple[str, str], list[dict]] = {}
     for traj in trajectories:
         by_id.setdefault((traj["pack_slug"], traj["trajectory_id"]), []).append(traj)
         by_prompt.setdefault(
             (traj["pack_slug"], norm_prompt(traj["prompt"])), []
         ).append(traj)
         by_hash.setdefault(traj["trajectory_hash"], []).append(traj)
+        assistant_text = ""
+        for message in traj.get("messages", []):
+            if isinstance(message, dict) and message.get("role") == "assistant":
+                assistant_text = str(message.get("content", ""))
+                break
+        by_global_pair.setdefault(
+            (norm_prompt(traj["prompt"]), norm_prompt(assistant_text)), []
+        ).append(traj)
 
     def describe(group: list[dict]) -> str:
         return ", ".join(sorted(t["trajectory_id"] for t in group))
@@ -496,6 +620,13 @@ def _check_duplicates(trajectories: list[dict]) -> None:
             raise ValueError(
                 f"leakage: duplicate prompt in pack {key[0]!r} ({describe(by_prompt[key])})"
             )
+    if global_scope:
+        for key in sorted(by_global_pair):
+            group = by_global_pair[key]
+            if len(group) > 1 and len({t["pack_slug"] for t in group}) > 1:
+                raise ValueError(
+                    f"leakage: duplicate prompt across packs ({describe(group)})"
+                )
     for key in sorted(by_hash):
         if len(by_hash[key]) > 1:
             raise ValueError(
@@ -549,7 +680,7 @@ def build_corpus(
         raise ValueError("invalid --root path") from exc
     if not root_resolved.is_dir():
         raise ValueError("--root must be an existing directory containing pack manifests (*/manifest.json)")
-    packs = discover_packs(root_resolved)
+    packs = _pack_directories(root_resolved)
     if not packs:
         raise ValueError(
             "--root contains no pack manifests (*/manifest.json); refusing to emit an empty corpus"
@@ -558,8 +689,22 @@ def build_corpus(
     trajectories: list[dict] = []
     slugs: list[str] = []
     leaked_blocked = 0
+    # First pass: read manifests and collect global unseen fence inputs so a
+    # candidate in one pack is also checked against every pack unseen row.
+    pack_infos: list[tuple[pathlib.Path, str, bool]] = []
+    all_unseen_records: list[dict] = []
     for pack_dir in packs:
-        slug = _read_manifest_slug(pack_dir, root_resolved)
+        slug, eligible = _read_manifest_info(pack_dir, root_resolved)
+        pack_infos.append((pack_dir, slug, eligible))
+        all_unseen_records.extend(
+            load_bench_records(pack_dir / "bench" / "unseen.jsonl", root_resolved)
+        )
+    all_unseen_prompts = [record["prompt"] for record in all_unseen_records]
+    # The legacy format also supports layer-only fixtures with no benchmarks.
+    holdouts = HoldoutIndex.from_root(root_resolved, require_texts=False)
+    for pack_dir, slug, eligible in pack_infos:
+        if not eligible:
+            continue
         slugs.append(slug)
         try:
             pack_resolved = pack_dir.resolve()
@@ -567,7 +712,8 @@ def build_corpus(
             pack_resolved = pack_dir
         prefixes = tuple({root_resolved.as_posix(), pack_resolved.as_posix()})
         fence = _LeakageFence(
-            load_bench_records(pack_dir / "bench" / "unseen.jsonl", root_resolved)
+            load_bench_records(pack_dir / "bench" / "unseen.jsonl", root_resolved),
+            extra_unseen_prompts=all_unseen_prompts,
         )
         layers = _load_pack_layers(pack_dir, root_resolved)
         context_pairs = [[stem, sha256_text(body)] for stem, body in layers]
@@ -589,12 +735,21 @@ def build_corpus(
                 # Oracle-verified subset only: failed, infra_error, and
                 # unverified dev records never become teacher rows.
                 continue
+            if fence.blocks_source(record):
+                leaked_blocked += 1
+                continue
+            oracle_kind = record.get("oracle_kind")
+            oracle_spec = record.get("oracle_spec")
+            if not isinstance(oracle_kind, str) or not oracle_kind.strip() or not isinstance(oracle_spec, dict):
+                leaked_blocked += 1
+                continue
             prompt = _scrub_paths(record["prompt"], prefixes)
             assistant = _scrub_paths(
                 _dev_assistant_content(slug, record, verdict, score, detail, layer_stems),
                 prefixes,
             )
-            if fence.blocks(prompt, assistant):
+            if (fence.blocks(prompt, assistant) or
+                    holdouts and any(holdouts.overlaps(text) for text in (system_content, prompt, assistant))):
                 leaked_blocked += 1
                 continue
             trajectory_id = f"{slug}__dev__{record['id']}"
@@ -632,7 +787,8 @@ def build_corpus(
             )
             prompt = _scrub_paths(prompt, prefixes)
             assistant = _scrub_paths(body, prefixes)
-            if fence.blocks(prompt, assistant):
+            if (fence.blocks(prompt, assistant) or
+                    holdouts and any(holdouts.overlaps(text) for text in (system_content, prompt, assistant))):
                 leaked_blocked += 1
                 continue
             trajectory_id = f"{slug}__layer__{stem}"
@@ -663,6 +819,8 @@ def build_corpus(
             trajectories.append(trajectory)
 
     trajectories.sort(key=lambda t: t["trajectory_id"])
+    if not slugs:
+        raise ValueError("coverage: no eligible pack(s) with training eligibility; refusing empty corpus")
     covered = {t["pack_slug"] for t in trajectories}
     uncovered = sorted(set(slugs) - covered)
     if uncovered:
@@ -672,7 +830,7 @@ def build_corpus(
         )
     if not trajectories:
         raise ValueError("no bench records found under --root; refusing to emit an empty corpus")
-    _check_duplicates(trajectories)
+    _check_duplicates(trajectories, global_scope=True)
     stats = {"leaked_blocked": leaked_blocked, "packs": sorted(slugs)}
     return trajectories, stats
 

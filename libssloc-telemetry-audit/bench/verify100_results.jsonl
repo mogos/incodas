@@ -1,0 +1,100 @@
+{"id": "u100_012", "subtopic": "starscript-rounding", "passed": true, "reason": "ok", "chars": 390, "ts": "2026-12-10T01:11:04.724050+00:00"}
+{"id": "u100_001", "subtopic": "seed", "passed": true, "reason": "ok", "chars": 290, "ts": "2026-12-10T01:11:05.063160+00:00"}
+{"id": "u100_002", "subtopic": "seed", "passed": true, "reason": "ok", "chars": 392, "ts": "2026-12-10T01:11:05.358779+00:00"}
+{"id": "u100_005", "subtopic": "duration-clamp", "passed": true, "reason": "ok", "chars": 1083, "ts": "2026-12-10T01:11:08.025446+00:00"}
+{"id": "u100_006", "subtopic": "gross-vs-net", "passed": true, "reason": "ok", "chars": 1190, "ts": "2026-12-10T01:11:08.277044+00:00"}
+{"id": "u100_003", "subtopic": "exact-component-skip", "passed": true, "reason": "ok", "chars": 2728, "ts": "2026-12-10T01:11:12.144110+00:00"}
+{"id": "u100_013", "subtopic": "vendored-bloat", "passed": true, "reason": "ok", "chars": 2591, "ts": "2026-12-10T01:11:14.177294+00:00"}
+{"id": "u100_015", "subtopic": "window-denominator-basis", "passed": true, "reason": "ok", "chars": 3187, "ts": "2026-12-10T01:11:22.795455+00:00"}
+{"id": "u100_019", "subtopic": "malformed-root-paths", "passed": true, "reason": "ok", "chars": 2536, "ts": "2026-12-10T01:11:23.031531+00:00"}
+{"id": "u100_004", "subtopic": "zero-total-share", "passed": true, "reason": "ok", "chars": 4670, "ts": "2026-12-10T01:11:23.117134+00:00"}
+{"id": "u100_011", "subtopic": "before-after-parity", "passed": true, "reason": "ok", "chars": 8219, "ts": "2026-12-10T01:11:25.419388+00:00"}
+{"id": "u100_016", "subtopic": "complexity-attribution", "passed": true, "reason": "ok", "chars": 8930, "ts": "2026-12-10T01:11:27.092810+00:00"}
+{"id": "u100_007", "subtopic": "unverified-exclusion", "passed": true, "reason": "ok", "chars": 3188, "ts": "2026-12-10T01:11:28.188592+00:00"}
+{"id": "u100_020", "subtopic": "exact-component-traversal", "passed": false, "reason": "missing_all:exact path component", "chars": 2235, "ts": "2026-12-10T01:11:31.391880+00:00"}
+{"id": "u100_014", "subtopic": "fleet-partial-failure", "passed": true, "reason": "ok", "chars": 6877, "ts": "2026-12-10T01:11:35.676438+00:00"}
+{"id": "u100_017", "subtopic": "unverified-commits", "passed": true, "reason": "ok", "chars": 5948, "ts": "2026-12-10T01:11:39.457895+00:00"}
+{"id": "u100_018", "subtopic": "zero-code-boundary", "passed": true, "reason": "ok", "chars": 6802, "ts": "2026-12-10T01:11:42.718121+00:00"}
+{"id": "u100_027", "subtopic": "migration-clock-skew-clamp", "passed": true, "reason": "ok", "chars": 2024, "ts": "2026-12-10T01:12:07.751700+00:00"}
+{"id": "u100_028", "subtopic": "zero-total-share", "passed": true, "reason": "ok", "chars": 1190, "ts": "2026-12-10T01:12:07.816778+00:00"}
+{"id": "u100_010", "subtopic": "unclassifiable-file", "passed": true, "reason": "ok", "chars": 13580, "ts": "2026-12-10T01:12:08.744908+00:00"}
+{"id": "u100_008", "subtopic": "lexer-classification", "passed": true, "reason": "ok", "chars": 8373, "ts": "2026-12-10T01:12:10.248353+00:00"}
+{"id": "u100_029", "subtopic": "symlink-loop-escape", "passed": true, "reason": "ok", "chars": 7894, "ts": "2026-12-10T01:12:13.863289+00:00"}
+{"id": "u100_030", "subtopic": "comment-prompt-injection", "passed": true, "reason": "ok", "chars": 5780, "ts": "2026-12-10T01:12:14.245005+00:00"}
+{"id": "u100_031", "subtopic": "generated-vendored-disguise", "passed": true, "reason": "ok", "chars": 7495, "ts": "2026-12-10T01:12:18.980778+00:00"}
+{"id": "u100_026", "subtopic": "malformed-rollup-rows", "passed": true, "reason": "ok", "chars": 10226, "ts": "2026-12-10T01:12:20.290370+00:00"}
+{"id": "u100_024", "subtopic": "crlf-bom-eof-counting", "passed": true, "reason": "ok", "chars": 5252, "ts": "2026-12-10T01:12:30.505030+00:00"}
+{"id": "u100_022", "subtopic": "lexer-unterminated-recovery", "passed": false, "reason": "missing_all:string literal", "chars": 7927, "ts": "2026-12-10T01:12:36.914870+00:00"}
+{"id": "u100_023", "subtopic": "binary-fifo-safeguards", "passed": true, "reason": "ok", "chars": 6836, "ts": "2026-12-10T01:12:38.484301+00:00"}
+{"id": "u100_021", "subtopic": "shell-injection-filenames", "passed": true, "reason": "ok", "chars": 7200, "ts": "2026-12-10T01:12:39.807349+00:00"}
+{"id": "u100_025", "subtopic": "git-flag-injection", "passed": true, "reason": "ok", "chars": 6772, "ts": "2026-12-10T01:12:43.456280+00:00"}
+{"id": "u100_035", "subtopic": "determinism-parallel-order", "passed": true, "reason": "ok", "chars": 3469, "ts": "2026-12-10T01:12:50.814468+00:00"}
+{"id": "u100_032", "subtopic": "prototype-pollution-keys", "passed": true, "reason": "ok", "chars": 9400, "ts": "2026-12-10T01:12:51.418464+00:00"}
+{"id": "u100_036", "subtopic": "determinism-exact-path-skip", "passed": false, "reason": "forbid:substring matching", "chars": 4246, "ts": "2026-12-10T01:12:52.233639+00:00"}
+{"id": "u100_041", "subtopic": "determinism-starscript-share", "passed": true, "reason": "ok", "chars": 6451, "ts": "2026-12-10T01:12:54.916845+00:00"}
+{"id": "u100_040", "subtopic": "reproducibility-loc-per-hour-clamp", "passed": true, "reason": "ok", "chars": 2831, "ts": "2026-12-10T01:12:55.601320+00:00"}
+{"id": "u100_034", "subtopic": "deep-nesting-partial-census", "passed": true, "reason": "ok", "chars": 7857, "ts": "2026-12-10T01:13:11.756001+00:00"}
+{"id": "u100_045", "subtopic": "reproducibility-time-window", "passed": true, "reason": "ok", "chars": 6427, "ts": "2026-12-10T01:13:15.938589+00:00"}
+{"id": "u100_033", "subtopic": "unicode-filename-spoofing", "passed": true, "reason": "ok", "chars": 7283, "ts": "2026-12-10T01:13:26.056882+00:00"}
+{"id": "u100_053", "subtopic": "exact-component-regression", "passed": false, "reason": "forbid:substring matching", "chars": 3380, "ts": "2026-12-10T01:13:40.076271+00:00"}
+{"id": "u100_009", "subtopic": "deterministic-order", "passed": false, "reason": "missing_all:deterministic sorted order", "chars": 16658, "ts": "2026-12-10T01:13:40.109567+00:00"}
+{"id": "u100_048", "subtopic": "performance-complexity-cache", "passed": true, "reason": "ok", "chars": 10180, "ts": "2026-12-10T01:13:40.246739+00:00"}
+{"id": "u100_050", "subtopic": "determinism-aggregation-rounding", "passed": true, "reason": "ok", "chars": 9795, "ts": "2026-12-10T01:13:49.367636+00:00"}
+{"id": "u100_043", "subtopic": "reproducibility-snapshot-consistency", "passed": true, "reason": "ok", "chars": 7685, "ts": "2026-12-10T01:13:50.801547+00:00"}
+{"id": "u100_044", "subtopic": "performance-cache-invalidation", "passed": true, "reason": "ok", "chars": 5803, "ts": "2026-12-10T01:13:54.977688+00:00"}
+{"id": "u100_055", "subtopic": "net-vs-gross-integration", "passed": false, "reason": "forbid:wc -l", "chars": 5763, "ts": "2026-12-10T01:14:04.643517+00:00"}
+{"id": "u100_054", "subtopic": "starscript-share-versioning", "passed": true, "reason": "ok", "chars": 7746, "ts": "2026-12-10T01:14:07.377539+00:00"}
+{"id": "u100_051", "subtopic": "fleet-partial-failure-contract", "passed": true, "reason": "ok", "chars": 12300, "ts": "2026-12-10T01:14:09.209439+00:00"}
+{"id": "u100_056", "subtopic": "duration-clamp-regression", "passed": true, "reason": "ok", "chars": 4267, "ts": "2026-12-10T01:14:10.061069+00:00"}
+{"id": "u100_037", "subtopic": "reproducibility-line-endings", "passed": true, "reason": "ok", "chars": 7534, "ts": "2026-12-10T01:14:12.097435+00:00"}
+{"id": "u100_059", "subtopic": "deterministic-order-regression", "passed": false, "reason": "forbid:completion order", "chars": 4048, "ts": "2026-12-10T01:14:13.468909+00:00"}
+{"id": "u100_047", "subtopic": "determinism-canonical-report", "passed": false, "reason": "missing_any", "chars": 8262, "ts": "2026-12-10T01:14:17.189035+00:00"}
+{"id": "u100_049", "subtopic": "reproducibility-cross-platform-paths", "passed": true, "reason": "ok", "chars": 9274, "ts": "2026-12-10T01:14:19.990030+00:00"}
+{"id": "u100_052", "subtopic": "skip-set-versioning", "passed": true, "reason": "ok", "chars": 14965, "ts": "2026-12-10T01:14:20.282167+00:00"}
+{"id": "u100_042", "subtopic": "determinism-symlink-cycle", "passed": true, "reason": "ok", "chars": 7053, "ts": "2026-12-10T01:14:20.663411+00:00"}
+{"id": "u100_069", "subtopic": "starscript-share-zero-and-rounding", "passed": true, "reason": "ok", "chars": 948, "ts": "2026-12-10T01:14:27.730514+00:00"}
+{"id": "u100_067", "subtopic": "skip-filter-substring-bug", "passed": true, "reason": "ok", "chars": 2165, "ts": "2026-12-10T01:14:33.502057+00:00"}
+{"id": "u100_046", "subtopic": "performance-deadline-partial-fleet", "passed": false, "reason": "forbid:extrapolated fleet total", "chars": 10401, "ts": "2026-12-10T01:14:33.523626+00:00"}
+{"id": "u100_068", "subtopic": "loc-hour-zero-duration-explosion", "passed": true, "reason": "ok", "chars": 1692, "ts": "2026-12-10T01:14:35.665802+00:00"}
+{"id": "u100_070", "subtopic": "net-vs-gross-refactor-delta", "passed": true, "reason": "ok", "chars": 2415, "ts": "2026-12-10T01:14:42.067432+00:00"}
+{"id": "u100_065", "subtopic": "zero-total-contract", "passed": true, "reason": "ok", "chars": 5786, "ts": "2026-12-10T01:14:49.928683+00:00"}
+{"id": "u100_057", "subtopic": "verified-delta-contract", "passed": true, "reason": "ok", "chars": 7885, "ts": "2026-12-10T01:14:49.951509+00:00"}
+{"id": "u100_072", "subtopic": "generated-code-throughput-inflation", "passed": true, "reason": "ok", "chars": 5047, "ts": "2026-12-10T01:14:55.895221+00:00"}
+{"id": "u100_071", "subtopic": "nondeterministic-traversal-order", "passed": true, "reason": "ok", "chars": 4564, "ts": "2026-12-10T01:15:02.824717+00:00"}
+{"id": "u100_061", "subtopic": "migration-window-versioning", "passed": true, "reason": "ok", "chars": 14880, "ts": "2026-12-10T01:15:03.706659+00:00"}
+{"id": "u100_076", "subtopic": "before-after-denominator-drift", "passed": true, "reason": "ok", "chars": 3562, "ts": "2026-12-10T01:15:05.036757+00:00"}
+{"id": "u100_058", "subtopic": "rollup-api-versioning", "passed": true, "reason": "ok", "chars": 13881, "ts": "2026-12-10T01:15:05.270178+00:00"}
+{"id": "u100_063", "subtopic": "complexity-provenance-contract", "passed": true, "reason": "ok", "chars": 12319, "ts": "2026-12-10T01:15:05.732760+00:00"}
+{"id": "u100_064", "subtopic": "report-field-deprecation", "passed": true, "reason": "ok", "chars": 13599, "ts": "2026-12-10T01:15:05.871689+00:00"}
+{"id": "u100_062", "subtopic": "format-report-golden-regression", "passed": true, "reason": "ok", "chars": 8906, "ts": "2026-12-10T01:15:08.066703+00:00"}
+{"id": "u100_073", "subtopic": "uni-ts-lexer-string-comment-bug", "passed": true, "reason": "ok", "chars": 4900, "ts": "2026-12-10T01:15:13.035529+00:00"}
+{"id": "u100_060", "subtopic": "lexer-classification-contract", "passed": true, "reason": "ok", "chars": 10040, "ts": "2026-12-10T01:15:14.842622+00:00"}
+{"id": "u100_080", "subtopic": "starscript-extension-key-gap", "passed": true, "reason": "ok", "chars": 1956, "ts": "2026-12-10T01:15:18.071304+00:00"}
+{"id": "u100_074", "subtopic": "crlf-blank-line-misclassification", "passed": true, "reason": "ok", "chars": 3286, "ts": "2026-12-10T01:15:20.771450+00:00"}
+{"id": "u100_084", "subtopic": "negative-control-zero-delta", "passed": false, "reason": "forbid:dt_hours = 0", "chars": 4000, "ts": "2026-12-10T01:15:22.988660+00:00"}
+{"id": "u100_077", "subtopic": "complexity-attribution-race", "passed": false, "reason": "missing_any", "chars": 4621, "ts": "2026-12-10T01:15:23.233047+00:00"}
+{"id": "u100_078", "subtopic": "unverified-volume-credited", "passed": true, "reason": "ok", "chars": 3476, "ts": "2026-12-10T01:15:24.335105+00:00"}
+{"id": "u100_079", "subtopic": "nested-repository-double-count", "passed": true, "reason": "ok", "chars": 3494, "ts": "2026-12-10T01:15:24.425244+00:00"}
+{"id": "u100_075", "subtopic": "symlink-cycle-traversal", "passed": true, "reason": "ok", "chars": 4091, "ts": "2026-12-10T01:15:27.374915+00:00"}
+{"id": "u100_085", "subtopic": "backward-compat-starscript-share", "passed": true, "reason": "ok", "chars": 3413, "ts": "2026-12-10T01:15:32.957981+00:00"}
+{"id": "u100_089", "subtopic": "schema-migration-gross-vs-net", "passed": true, "reason": "ok", "chars": 2294, "ts": "2026-12-10T01:15:34.546318+00:00"}
+{"id": "u100_086", "subtopic": "schema-migration-skip-rules", "passed": true, "reason": "ok", "chars": 2932, "ts": "2026-12-10T01:15:36.402572+00:00"}
+{"id": "u100_081", "subtopic": "clock-skew-elapsed-time", "passed": true, "reason": "ok", "chars": 3300, "ts": "2026-12-10T01:15:37.039245+00:00"}
+{"id": "u100_090", "subtopic": "negative-control-generated-injection", "passed": true, "reason": "ok", "chars": 4655, "ts": "2026-12-10T01:15:40.507387+00:00"}
+{"id": "u100_066", "subtopic": "census-cache-versioning", "passed": true, "reason": "ok", "chars": 15630, "ts": "2026-12-10T01:15:40.900267+00:00"}
+{"id": "u100_093", "subtopic": "negative-control-deterministic-order", "passed": true, "reason": "ok", "chars": 4625, "ts": "2026-12-10T01:15:43.892335+00:00"}
+{"id": "u100_087", "subtopic": "negative-control-empty-repo", "passed": true, "reason": "ok", "chars": 5016, "ts": "2026-12-10T01:15:48.179137+00:00"}
+{"id": "u100_092", "subtopic": "schema-migration-starscript-reclassification", "passed": true, "reason": "ok", "chars": 3764, "ts": "2026-12-10T01:15:48.794166+00:00"}
+{"id": "u100_088", "subtopic": "backward-compat-verification-fields", "passed": true, "reason": "ok", "chars": 8668, "ts": "2026-12-10T01:15:50.127036+00:00"}
+{"id": "u100_096", "subtopic": "negative-control-unverified-volume", "passed": true, "reason": "ok", "chars": 2343, "ts": "2026-12-10T01:15:54.893237+00:00"}
+{"id": "u100_083", "subtopic": "schema-migration-dual-read", "passed": true, "reason": "ok", "chars": 8889, "ts": "2026-12-10T01:15:57.109194+00:00"}
+{"id": "u100_082", "subtopic": "git-numstat-rename-binary-spike", "passed": true, "reason": "ok", "chars": 9383, "ts": "2026-12-10T01:15:59.857959+00:00"}
+{"id": "u100_095", "subtopic": "schema-migration-window-fields", "passed": true, "reason": "ok", "chars": 4208, "ts": "2026-12-10T01:16:03.923389+00:00"}
+{"id": "u100_097", "subtopic": "backward-compat-path-alias", "passed": true, "reason": "ok", "chars": 8112, "ts": "2026-12-10T01:16:19.582491+00:00"}
+{"id": "u100_094", "subtopic": "backward-compat-format-report", "passed": true, "reason": "ok", "chars": 5585, "ts": "2026-12-10T01:16:20.884862+00:00"}
+{"id": "u100_098", "subtopic": "negative-control-complexity-unknown", "passed": true, "reason": "ok", "chars": 11473, "ts": "2026-12-10T01:16:31.918487+00:00"}
+{"id": "u100_091", "subtopic": "backward-compat-rollup-complexity", "passed": true, "reason": "ok", "chars": 7870, "ts": "2026-12-10T01:16:36.736790+00:00"}
+{"id": "u100_099", "subtopic": "concurrent-census-race-freedom", "passed": true, "reason": "ok", "chars": 8566, "ts": "2026-12-10T01:16:39.361677+00:00"}
+{"id": "u100_100", "subtopic": "crash-recovery-idempotent-resume", "passed": true, "reason": "ok", "chars": 13341, "ts": "2026-12-10T01:16:40.076130+00:00"}
+{"id": "u100_039", "subtopic": "determinism-chunk-boundary", "passed": false, "reason": "too_short:140", "chars": 140, "ts": "2026-12-10T01:40:53.194863+00:00"}
+{"id": "u100_038", "subtopic": "performance-memory-budget", "passed": true, "reason": "ok", "chars": 9434, "ts": "2026-12-10T01:42:22.950349+00:00"}
